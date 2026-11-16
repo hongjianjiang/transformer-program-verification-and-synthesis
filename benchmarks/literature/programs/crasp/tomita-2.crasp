@@ -1,0 +1,7 @@
+ALPHABET: a b
+
+PrevA = 1 <= #<(1) a
+PrevB = 1 <= #<(1) b
+First = (#(a | b) = 1)
+Bad = (First & a) | (a & PrevA) | (b & PrevB)
+Out = a & (#Bad = 0)

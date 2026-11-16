@@ -1,0 +1,11 @@
+ALPHABET: n p q
+
+B4 = n
+C1 = #(p)
+C3 = #<(1,1)(q) - 1
+B1 = !C1 <= 2
+B2 = B1
+B3 = B2
+C2 = B3 ? 0 : C1
+Out = C2 = #(p)
+

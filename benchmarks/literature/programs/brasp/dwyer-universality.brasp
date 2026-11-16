@@ -1,0 +1,9 @@
+# Dwyer universality, global: G p
+alphabet n p q
+
+is_bos = bos
+is_p = symbol p
+seen_other = rightmost(!is_p@j & !is_bos@j, true)
+accept = is_p & !seen_other
+
+output accept

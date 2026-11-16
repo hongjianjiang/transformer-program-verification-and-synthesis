@@ -194,15 +194,29 @@ object LtlText:
       if !atEnd then fail(s"unexpected trailing text: '${text.substring(pos)}'")
       result
 
+    // Associative chains are flattened: `((a & b) & c)` parses to one n-ary
+    // Conjunction(a, b, c), not a tree whose depth is the chain length. Generated
+    // inputs nest hundreds of thousands of parenthesized `&`s (two_var monotone_past
+    // at sigma = 1000), and every recursive pass over such a tree -- even hashCode --
+    // overflows the stack. Operands are collected in a buffer: appending to a List
+    // is linear, so a long chain would also parse in quadratic time.
     private def orExpr(): Formula =
-      var operands = List(andExpr())
-      while tryChar('|') do operands = operands :+ andExpr()
-      if operands.length == 1 then operands.head else Disjunction(operands)
+      val operands = scala.collection.mutable.ListBuffer.empty[Formula]
+      def add(f: Formula): Unit = f match
+        case Disjunction(inner) => operands ++= inner
+        case other => operands += other
+      add(andExpr())
+      while tryChar('|') do add(andExpr())
+      if operands.length == 1 then operands.head else Disjunction(operands.toList)
 
     private def andExpr(): Formula =
-      var operands = List(notExpr())
-      while tryChar('&') do operands = operands :+ notExpr()
-      if operands.length == 1 then operands.head else Conjunction(operands)
+      val operands = scala.collection.mutable.ListBuffer.empty[Formula]
+      def add(f: Formula): Unit = f match
+        case Conjunction(inner) => operands ++= inner
+        case other => operands += other
+      add(notExpr())
+      while tryChar('&') do add(notExpr())
+      if operands.length == 1 then operands.head else Conjunction(operands.toList)
 
     private def notExpr(): Formula =
       if tryChar('!') then Negation(notExpr()) else sinceUntilExpr()

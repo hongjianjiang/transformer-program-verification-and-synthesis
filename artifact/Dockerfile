@@ -1,0 +1,54 @@
+# RASPV artifact: the shared CLI, both Scala projects, and the pinned solvers.
+#
+#   docker build -f artifact/Dockerfile -t raspv .        # from the repository root,
+#                                                         # after git submodule update --init
+#   docker run --rm -it raspv bash artifact/smoke.sh      # ~5 minutes
+#
+# Included solvers: ABC (submodule commit), Kind2 v3.0.0 (release binary) with
+# Z3, Aalta (submodule, patched for current compilers), NuSMV 2.7.1 (release
+# binary). Not included: BLACK, Lisa and Lydia (routes black / lisa / lydia),
+# whose build (brasp/scripts/ltlf_solvers/install.sh) needs Spot, MONA, CUDD
+# and a C++20 LLVM toolchain; those routes report an error in the container.
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      openjdk-21-jdk-headless python3 python3-pip git make gcc g++ bison flex \
+      zlib1g-dev libreadline-dev curl ca-certificates xz-utils patch \
+      z3 libxml2 libedit2 libgmp10 \
+    && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSL https://github.com/sbt/sbt/releases/download/v1.12.0/sbt-1.12.0.tgz | tar xz -C /opt \
+    && ln -s /opt/sbt/bin/sbt /usr/local/bin/sbt
+RUN pip3 install --break-system-packages lark==1.3.1
+
+WORKDIR /rasp
+COPY . /rasp
+
+# ABC: the pinned submodule commit.
+RUN make -C abc -j"$(nproc)" ABC_USE_NO_READLINE=1 abc
+
+# Kind2 v3.0.0, the version the kind2/ submodule pins; the CLI finds kind2/bin/kind2.
+RUN mkdir -p /tmp/kind2 kind2/bin \
+    && curl -fsSL https://github.com/kind2-mc/kind2/releases/download/v3.0.0/kind2-v3.0.0-linux-x86_64.tar.gz \
+       | tar xz -C /tmp/kind2 \
+    && find /tmp/kind2 -type f -name kind2 -exec cp {} kind2/bin/kind2 \; \
+    && chmod +x kind2/bin/kind2 && kind2/bin/kind2 --version
+
+# Aalta: apply the MiniSat patch unless the copied tree already has it.
+RUN cd aaltaf \
+    && if patch -p1 -N --dry-run < ../brasp/scripts/ltlf_solvers/aaltaf.patch > /dev/null; then \
+         patch -p1 -N < ../brasp/scripts/ltlf_solvers/aaltaf.patch; fi \
+    && make -j"$(nproc)" FLAG="-I./ -I./minisat/ -D __STDC_LIMIT_MACROS -D __STDC_FORMAT_MACROS -std=gnu++98 -w"
+
+# NuSMV 2.7.1 into nusmv/, where the NuSMV scripts look by default.
+RUN mkdir -p /tmp/nusmv nusmv \
+    && curl -fsSL https://nusmv.fbk.eu/distrib/2.7.1/NuSMV-2.7.1-linux64.tar.xz | tar xJ -C /tmp/nusmv \
+    && cp -R /tmp/nusmv/NuSMV-2.7.1-*/* nusmv/ && nusmv/bin/NuSMV -h 2>&1 | head -1
+
+# Build both Scala projects and the B-RASP assembly jar once, so runs start warm.
+RUN ./rasp build all && (cd brasp && sbt -batch assembly)
+
+# Literature benchmark datasets (deterministic; checksums in data/manifest.json).
+RUN python3 benchmarks/literature/generate.py > /dev/null
+
+CMD ["bash"]

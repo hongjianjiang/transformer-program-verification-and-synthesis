@@ -1,0 +1,10 @@
+# Dwyer response, global: G(p -> F q): the last p (if any) is followed by a q
+alphabet n p q
+
+is_p = symbol p
+is_q = symbol q
+seen_p = rightmost(is_p@j, true)
+last_pq_is_q = rightmost(is_p@j | is_q@j, is_q@j)
+accept = is_q | (!is_p & (last_pq_is_q | !seen_p))
+
+output accept

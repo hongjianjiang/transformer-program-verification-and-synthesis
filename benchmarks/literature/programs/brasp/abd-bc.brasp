@@ -1,0 +1,12 @@
+# {a,b}* d {b,c}* (Bhattamishra et al. 2020)
+alphabet a b c d
+
+is_a = symbol a
+is_c = symbol c
+is_d = symbol d
+seen_d = rightmost(is_d@j, true)
+bad = (is_d & seen_d) | (is_c & !seen_d) | (is_a & seen_d)
+seen_bad = rightmost(bad@j, true)
+accept = (is_d | seen_d) & !bad & !seen_bad
+
+output accept

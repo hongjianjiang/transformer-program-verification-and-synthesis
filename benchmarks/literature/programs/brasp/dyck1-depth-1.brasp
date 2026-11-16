@@ -1,0 +1,15 @@
+# D_1 = (ab)*: starts with a, alternates, ends with b
+alphabet a b
+
+is_bos = bos
+seen_symbol = rightmost(!is_bos@j, true)
+at_first = !is_bos & !seen_symbol
+is_a = symbol a
+is_b = symbol b
+prev_a = rightmost(true, is_a@j)
+prev_b = rightmost(true, is_b@j)
+bad = (at_first & is_b) | (is_a & prev_a) | (is_b & prev_b)
+seen_bad = rightmost(bad@j, true)
+accept = is_b & !bad & !seen_bad
+
+output accept

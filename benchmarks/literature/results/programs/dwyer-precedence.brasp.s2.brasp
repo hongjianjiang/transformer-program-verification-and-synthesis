@@ -1,0 +1,7 @@
+alphabet n p q
+
+symbol_1 = symbol p
+symbol_2 = symbol q
+node_4 = leftmost(symbol_2@j | symbol_1@j, symbol_2@j)
+
+output node_4

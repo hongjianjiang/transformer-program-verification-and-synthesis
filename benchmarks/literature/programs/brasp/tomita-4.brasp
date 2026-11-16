@@ -1,0 +1,11 @@
+# Tomita 4: no 000 factor (a = 0, b = 1)
+alphabet a b
+
+is_a = symbol a
+prev_a = rightmost(true, is_a@j)
+prev2_a = rightmost(true, prev_a@j)
+triple = is_a & prev_a & prev2_a
+seen_triple = rightmost(triple@j, true)
+accept = !triple & !seen_triple
+
+output accept

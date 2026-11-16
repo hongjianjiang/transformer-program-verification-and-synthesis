@@ -1,0 +1,22 @@
+# Host build outputs and binaries: the container builds its own.
+**/target/
+**/.bloop/
+**/.bsp/
+**/__pycache__/
+abc/abc
+abc/**/*.o
+abc/**/*.d
+abc/libabc.a
+aaltaf/aaltaf
+aaltaf/**/*.o
+kind2/bin/
+kind2/_build/
+nusmv/
+# Generated data (recreated inside the image) and large raw results. The
+# Figure 2 inputs (brasp/results/**/inputs/, git-ignored) are kept when present.
+benchmarks/literature/data/
+benchmarks/literature/results/work/
+benchmarks/learning/flare/*/
+brasp/results/**/logs/
+brasp/results/**/artifacts/
+brasp/tmp/

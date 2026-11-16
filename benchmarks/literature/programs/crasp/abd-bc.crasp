@@ -1,0 +1,5 @@
+ALPHABET: a b c d
+
+SeenD = 1 <= #d
+Bad = (a & SeenD) | (c & !SeenD)
+Out = (#d = 1) & (#Bad = 0)

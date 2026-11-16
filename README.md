@@ -65,6 +65,10 @@ machine-readable output):
 ```
 
 Learning benchmarks (FLaRe) live in [`benchmarks/learning/`](benchmarks/learning/README.md).
+Further languages from the literature (Tomita, Bhattamishra et al. 2020, Dyck
+variants, Dwyer specification patterns, subregular classes), with datasets and
+checked B-RASP/C-RASP reference programs, live in
+[`benchmarks/literature/`](benchmarks/literature/README.md).
 
 C-RASP `eval`, `score` and `translate` accept `--output-rule NAME` (default `Out`).
 Evaluation uses each learner's existing semantics: B-RASP inserts BOS and can
@@ -89,6 +93,7 @@ relations work with every route):
 | `one-variable`, `one-variable-shared`, `one-variable-realizable` | 2LTL → one-variable LTL → circuit → ABC | ABC |
 | `aalta`, `lydia`, `lisa`, `black` | 2LTL → one-variable LTLf → LTLf solver | the solver (see below) |
 | `nusmv-bdd`, `nusmv-bmc` | 2LTL → one-variable LTL → NuSMV | NuSMV |
+| `nusmv-circuit-bdd`, `nusmv-circuit-kind` | 2LTL → direct summary circuit → NuSMV (BDD reachability / SAT k-induction) | NuSMV |
 
 `nusmv-bmc` is bounded: it can refute but never prove, so a true property
 reports UNKNOWN. On NOT PROVED, `aalta` prints a replayed witness word to

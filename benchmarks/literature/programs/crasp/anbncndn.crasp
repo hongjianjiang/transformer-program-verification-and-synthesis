@@ -1,0 +1,11 @@
+ALPHABET: a b c d
+
+Ca = #a
+Cb = #b
+Cc = #c
+Cd = #d
+Latea = a & (1 <= Cb + Cc + Cd)
+Lateb = b & (1 <= Cc + Cd)
+Latec = c & (1 <= Cd)
+Bad = Latea | Lateb | Latec
+Out = (#Bad = 0) & (1 <= Ca) & (1 <= Cb) & (1 <= Cc) & (1 <= Cd) & (Ca = Cb) & (Cb = Cc) & (Cc = Cd)

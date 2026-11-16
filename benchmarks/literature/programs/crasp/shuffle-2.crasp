@@ -1,0 +1,8 @@
+ALPHABET: a b c d
+
+Ca = #a
+Cb = #b
+Cc = #c
+Cd = #d
+Viol = (Ca < Cb) | (Cc < Cd)
+Out = (Ca = Cb) & (Cc = Cd) & (#Viol = 0)

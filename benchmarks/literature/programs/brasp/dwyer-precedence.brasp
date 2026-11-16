@@ -1,0 +1,11 @@
+# Dwyer precedence, global: q precedes p (!p W q)
+alphabet n p q
+
+is_p = symbol p
+is_q = symbol q
+seen_q = rightmost(is_q@j, true)
+bad = is_p & !seen_q
+seen_bad = rightmost(bad@j, true)
+accept = !bad & !seen_bad
+
+output accept

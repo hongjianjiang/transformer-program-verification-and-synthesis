@@ -1,0 +1,8 @@
+# Dwyer absence, global: G !p
+alphabet n p q
+
+is_p = symbol p
+seen_p = rightmost(is_p@j, true)
+accept = !is_p & !seen_p
+
+output accept

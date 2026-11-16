@@ -1,0 +1,4 @@
+ALPHABET: a b
+
+Triple = a & (#<(1) a = 1) & (#<(2) a = 1)
+Out = (#Triple = 0)

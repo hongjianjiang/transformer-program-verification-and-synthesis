@@ -211,11 +211,15 @@ object CRASPParser {
   // Program parsing
   // ============================================================================================
   private def parseProgramInternal(input: String, enforceOrder: Boolean): CRASP = {
+    // Accept both comment styles anywhere, as the Lustre/Kind2 front end does:
+    // /* ... */ (possibly spanning lines) and // to the end of the line.
+    val uncommented = "(?s)/\\*.*?\\*/".r.replaceAllIn(input, m => m.matched.filter(_ == '\n'))
     val lines =
-      input.linesIterator
+      uncommented.linesIterator
         .map(_.replace('\u00A0', ' '))
+        .map(l => l.indexOf("//") match { case -1 => l; case k => l.substring(0, k) })
         .map(_.stripTrailing)
-        .filter(l => l.nonEmpty && !l.stripLeading.startsWith("//"))
+        .filter(l => l.trim.nonEmpty)
         .toVector
 
     if (lines.isEmpty) throw ParseError("Empty program")

@@ -1,0 +1,6 @@
+ALPHABET: a b c
+
+L1 = 1 <= #a
+Q2 = b & L1
+L2 = 1 <= #Q2
+Out = L2

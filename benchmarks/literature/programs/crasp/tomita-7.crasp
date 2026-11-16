@@ -1,0 +1,6 @@
+ALPHABET: a b
+
+PrevA = 1 <= #<(1) a
+PrevB = 1 <= #<(1) b
+Descent = a & PrevB
+Out = (#Descent <= 1)

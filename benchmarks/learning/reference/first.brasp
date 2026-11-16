@@ -1,0 +1,11 @@
+# FLaRe first: the first symbol is b (FLaRe token 1). The empty word is rejected.
+alphabet a b
+
+is_bos = bos
+is_b = symbol b
+seen_symbol = rightmost(!is_bos@j, true)
+at_first = !is_bos & !seen_symbol
+first_is_b = rightmost(at_first@j, is_b@j)
+accept = (at_first & is_b) | first_is_b
+
+output accept

@@ -1,0 +1,26 @@
+# aa*bb*cc*dd*ee* (Bhattamishra et al. 2020)
+alphabet a b c d e
+
+is_bos = bos
+seen_symbol = rightmost(!is_bos@j, true)
+at_first = !is_bos & !seen_symbol
+is_a = symbol a
+is_b = symbol b
+is_c = symbol c
+is_d = symbol d
+is_e = symbol e
+prev_a = rightmost(true, is_a@j)
+prev_b = rightmost(true, is_b@j)
+prev_c = rightmost(true, is_c@j)
+prev_d = rightmost(true, is_d@j)
+prev_e = rightmost(true, is_e@j)
+bad_a = is_a & !at_first & !prev_a
+bad_b = is_b & !prev_a & !prev_b
+bad_c = is_c & !prev_b & !prev_c
+bad_d = is_d & !prev_c & !prev_d
+bad_e = is_e & !prev_d & !prev_e
+bad = (at_first & !is_a) | bad_a | bad_b | bad_c | bad_d | bad_e
+seen_bad = rightmost(bad@j, true)
+accept = is_e & !bad & !seen_bad
+
+output accept

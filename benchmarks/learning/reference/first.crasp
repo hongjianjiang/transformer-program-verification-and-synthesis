@@ -1,0 +1,5 @@
+ALPHABET: a b
+
+// FLaRe first: the first symbol is b. C-RASP rejects the empty word, as FLaRe does.
+FirstB = b & (#(a | b) = 1)
+Out = (1 <= #FirstB)

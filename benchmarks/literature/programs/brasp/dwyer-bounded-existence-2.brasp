@@ -1,0 +1,11 @@
+# Dwyer bounded existence, global: at most 2 occurrences of p
+alphabet n p q
+
+is_p = symbol p
+seen_p = rightmost(is_p@j, true)
+two_before = rightmost(is_p@j, seen_p@j)
+third = is_p & two_before
+seen_third = rightmost(third@j, true)
+accept = !third & !seen_third
+
+output accept

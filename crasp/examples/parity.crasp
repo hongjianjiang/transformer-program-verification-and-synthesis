@@ -2,6 +2,8 @@
 // The exact encoding requires the RunParity primitive (rp(b)), which is
 // generated programmatically by the learner.  This file defines the
 // alphabet so that RunPL can drive passive learning for the target.
+// STUB, not a reference program: Out = (Cb = 0) means "no b", not parity.
+// Do not use as a verification input.
 ALPHABET: a b
 
 B = b

@@ -1,2 +1,6 @@
+// STUB, not a reference program: Main.scala requires examples/<target>.crasp
+// to exist; for tomita-5 only the alphabet is used (training data comes from
+// Dataset.generateTomita5). Out = a is a placeholder. Do not use as a
+// verification input.
 ALPHABET: a b
 Out = a

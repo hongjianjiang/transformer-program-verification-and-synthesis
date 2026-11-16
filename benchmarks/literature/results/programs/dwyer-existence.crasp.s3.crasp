@@ -1,0 +1,11 @@
+ALPHABET: n p q
+
+B1 = n
+B2 = p
+C1 = 3 + 3
+B3 = B2
+C2 = min(C1, 2)
+B4 = B1 | B3
+C3 = B4 ? 0 : 4
+Out = 0 < #(p)
+

@@ -35,8 +35,10 @@ GRAMMAR = """
     UNAME: ("_" | UCASE_LETTER) ("_" | UCASE_LETTER | LCASE_LETTER | DIGIT)*
     LNAME: ("_" | LCASE_LETTER) ("_" | LCASE_LETTER | DIGIT)*
 
-    COMMENT: "/*" /.*/s "*/"
+    COMMENT: "/*" /.*?/s "*/"
+    LINE_COMMENT: "//" /[^\\n]*/
     %ignore COMMENT
+    %ignore LINE_COMMENT
 
     crasp: alphabet rule*
 

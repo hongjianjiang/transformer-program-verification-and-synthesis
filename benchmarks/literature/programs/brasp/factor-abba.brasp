@@ -1,0 +1,15 @@
+# Contains abba as a factor
+alphabet a b
+
+is_a = symbol a
+is_b = symbol b
+prev_a = rightmost(true, is_a@j)
+prev_b = rightmost(true, is_b@j)
+prev2_a = rightmost(true, prev_a@j)
+prev2_b = rightmost(true, prev_b@j)
+prev3_a = rightmost(true, prev2_a@j)
+here = is_a & prev_b & prev2_b & prev3_a
+seen_here = rightmost(here@j, true)
+accept = here | seen_here
+
+output accept

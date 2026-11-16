@@ -1,0 +1,14 @@
+# Dwyer absence, between q and r: no p inside a q ... r segment closed by r
+alphabet n p q r
+
+is_p = symbol p
+is_q = symbol q
+is_r = symbol r
+q_open = rightmost(is_q@j | is_r@j, is_q@j)
+p_open = is_p & q_open
+last_rp_is_p = rightmost(is_r@j | p_open@j, p_open@j)
+violation = is_r & last_rp_is_p
+seen_violation = rightmost(violation@j, true)
+accept = !violation & !seen_violation
+
+output accept

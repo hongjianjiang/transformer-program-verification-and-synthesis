@@ -1,0 +1,10 @@
+# {a,b,c}* a c*: the last non-c symbol exists and is a
+alphabet a b c
+
+is_bos = bos
+is_a = symbol a
+is_c = symbol c
+last_non_c_is_a = rightmost(!is_c@j & !is_bos@j, is_a@j)
+accept = is_a | (is_c & last_non_c_is_a)
+
+output accept

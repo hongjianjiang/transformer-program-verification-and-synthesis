@@ -1,0 +1,15 @@
+# Tomita 2: (10)* (a = 0, b = 1): starts with b, alternates, ends with a
+alphabet a b
+
+is_bos = bos
+seen_symbol = rightmost(!is_bos@j, true)
+at_first = !is_bos & !seen_symbol
+is_a = symbol a
+is_b = symbol b
+prev_a = rightmost(true, is_a@j)
+prev_b = rightmost(true, is_b@j)
+bad = (at_first & is_a) | (is_a & prev_a) | (is_b & prev_b)
+seen_bad = rightmost(bad@j, true)
+accept = is_a & !bad & !seen_bad
+
+output accept

@@ -1,0 +1,4 @@
+ALPHABET: n p q
+
+Bad = p & (#q = 0)
+Out = (#Bad = 0)

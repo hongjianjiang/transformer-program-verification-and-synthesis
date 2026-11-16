@@ -390,6 +390,8 @@ object LocalSearchSA {
     outName: String
   ): Int = {
     try {
+      // Kind2/Lustre reject same-position cycles even when evaluation never follows them.
+      if (StaticCycles.hasCycle(p)) throw new IllegalArgumentException("same-position dependency cycle")
       val ev = new CRASPEvaluator(p)
       var bad = 0
       var j = 0
@@ -415,6 +417,8 @@ object LocalSearchSA {
     val unreachable = reach.unreachableTotal(p)
 
     try {
+      // Kind2/Lustre reject same-position cycles even when evaluation never follows them.
+      if (StaticCycles.hasCycle(p)) throw new IllegalArgumentException("same-position dependency cycle")
       val ev = new CRASPEvaluator(p)
       var bad = 0
       var j = 0

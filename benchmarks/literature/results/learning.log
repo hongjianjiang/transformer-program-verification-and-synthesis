@@ -1,0 +1,197 @@
+150 runs to do (0 already recorded)
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/usr/local/Cellar/sbt/1.12.0/libexec/bin/sbt-launch.jar)
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/usr/local/Cellar/sbt/1.12.0/libexec/bin/sbt-launch.jar)
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.sun.jna.Native in an unnamed module (file:/Users/alexander/.sbt/boot/scala-2.12.21/org.scala-sbt/sbt/1.12.0/jna-5.12.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+[info] welcome to sbt 1.12.0 (Oracle Corporation Java 24)
+[info] loading settings for project brasp-build from plugins.sbt...
+[info] loading project definition from /Users/alexander/work/cav27/brasp/project
+[info] loading settings for project root from build.sbt...
+[info] set current project to brasp-verification (in build file:/Users/alexander/work/cav27/brasp/)
+[info] Executing in batch mode. For better performance use sbt's shell
+[success] Total time: 1 s, completed 16 Nov 2026, 15:19:12
+/Users/alexander/work/cav27/brasp/target/scala-3.5.1/classes:/Users/alexander/Library/Caches/Coursier/v1/https/repo1.maven.org/maven2/org/scala-lang/scala3-library_3/3.5.1/scala3-library_3-3.5.1.jar:/Users/alexander/Library/Caches/Coursier/v1/https/repo1.maven.org/maven2/org/scala-lang/scala-library/2.13.14/scala-library-2.13.14.jar
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/usr/local/Cellar/sbt/1.12.0/libexec/bin/sbt-launch.jar)
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/usr/local/Cellar/sbt/1.12.0/libexec/bin/sbt-launch.jar)
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.sun.jna.Native in an unnamed module (file:/Users/alexander/.sbt/boot/scala-2.12.20/org.scala-sbt/sbt/1.11.4/jna-5.12.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+[info] welcome to sbt 1.11.4 (Oracle Corporation Java 24)
+[info] loading settings for project crasp-build-build from metals.sbt...
+[info] loading project definition from /Users/alexander/work/cav27/crasp/project/project
+[info] loading settings for project crasp-build from metals.sbt...
+[info] loading project definition from /Users/alexander/work/cav27/crasp/project
+[success] Generated .bloop/crasp-build.json
+[success] Total time: 2 s, completed 16 Nov 2026, 15:19:19
+[info] loading settings for project root from build.sbt...
+[info] set current project to sls-automata-learning (in build file:/Users/alexander/work/cav27/crasp/)
+[info] Executing in batch mode. For better performance use sbt's shell
+[success] Total time: 0 s, completed 16 Nov 2026, 15:19:20
+/Users/alexander/work/cav27/crasp/target/scala-3.7.3/classes:/Users/alexander/Library/Caches/Coursier/v1/https/repo1.maven.org/maven2/org/scala-lang/scala3-library_3/3.7.3/scala3-library_3-3.7.3.jar:/Users/alexander/Library/Caches/Coursier/v1/https/repo1.maven.org/maven2/org/typelevel/cats-parse_3/0.3.10/cats-parse_3-0.3.10.jar:/Users/alexander/Library/Caches/Coursier/v1/https/repo1.maven.org/maven2/org/scala-lang/scala-library/2.13.16/scala-library-2.13.16.jar:/Users/alexander/Library/Caches/Coursier/v1/https/repo1.maven.org/maven2/org/typelevel/cats-core_3/2.9.0/cats-core_3-2.9.0.jar:/Users/alexander/Library/Caches/Coursier/v1/https/repo1.maven.org/maven2/org/typelevel/cats-kernel_3/2.9.0/cats-kernel_3-2.9.0.jar
+abd-bc                       brasp s1 fits      test 1.0  verify PROVED
+abcde-plus                   brasp s2 exhausted test 0.929  verify NOT PROVED
+abcde-plus                   brasp s1 exhausted test 0.953  verify NOT PROVED
+abd-bc                       brasp s3 fits      test 1.0  verify NOT PROVED
+abcde-plus                   brasp s3 exhausted test 0.956  verify NOT PROVED
+abd-bc                       brasp s2 exhausted test 1.0  verify NOT PROVED
+dwyer-absence-between        brasp s1 exhausted test 0.98  verify NOT PROVED
+dwyer-absence                brasp s1 fits      test 1.0  verify NOT PROVED
+dwyer-absence                brasp s3 fits      test 1.0  verify PROVED
+dwyer-absence                brasp s2 fits      test 1.0  verify NOT PROVED
+dwyer-bounded-existence-2    brasp s1 fits      test 1.0  verify PROVED
+dwyer-bounded-existence-2    brasp s2 fits      test 1.0  verify NOT PROVED
+dwyer-existence              brasp s1 fits      test 1.0  verify PROVED
+dwyer-absence-between        brasp s2 exhausted test 0.951  verify NOT PROVED
+dwyer-absence-between        brasp s3 exhausted test 0.952  verify NOT PROVED
+dwyer-existence              brasp s2 fits      test 1.0  verify PROVED
+dwyer-precedence             brasp s1 fits      test 1.0  verify NOT PROVED
+dwyer-existence              brasp s3 fits      test 1.0  verify PROVED
+dwyer-response               brasp s1 fits      test 1.0  verify PROVED
+dwyer-precedence             brasp s3 fits      test 1.0  verify NOT PROVED
+dwyer-response               brasp s3 fits      test 1.0  verify NOT PROVED
+dwyer-bounded-existence-2    brasp s3 fits      test 1.0  verify NOT PROVED
+dwyer-universality           brasp s2 fits      test 1.0  verify NOT PROVED
+dwyer-universality           brasp s1 fits      test 1.0  verify PROVED
+dwyer-universality           brasp s3 fits      test 1.0  verify NOT PROVED
+dyck1-depth-1                brasp s2 fits      test 0.925  verify NOT PROVED
+dwyer-response               brasp s2 fits      test 1.0  verify NOT PROVED
+dyck1-depth-1                brasp s1 exhausted test 0.8  verify NOT PROVED
+dyck1-depth-1                brasp s3 exhausted test 0.8  verify NOT PROVED
+dwyer-precedence             brasp s2 exhausted test 0.968  verify NOT PROVED
+ends-ac-star                 brasp s1 fits      test 1.0  verify PROVED
+ends-ac-star                 brasp s2 fits      test 1.0  verify PROVED
+ends-ac-star                 brasp s3 fits      test 1.0  verify PROVED
+dyck1-depth-2                brasp s1 exhausted test 0.751  verify NOT PROVED
+factor-aba                   brasp s1 fits      test 1.0  verify PROVED
+factor-aba                   brasp s2 fits      test 1.0  verify PROVED
+factor-aba                   brasp s3 fits      test 1.0  verify PROVED
+dyck1-depth-2                brasp s3 exhausted test 0.842  verify NOT PROVED
+dyck1-depth-2                brasp s2 exhausted test 0.793  verify NOT PROVED
+subseq-ab                    brasp s1 fits      test 1.0  verify PROVED
+subseq-ab                    brasp s2 fits      test 1.0  verify PROVED
+subseq-ab                    brasp s3 fits      test 1.0  verify NOT PROVED
+subseq-abc                   brasp s1 fits      test 1.0  verify NOT PROVED
+subseq-abc                   brasp s2 fits      test 1.0  verify PROVED
+subseq-abc                   brasp s3 fits      test 1.0  verify PROVED
+subseq-abcd                  brasp s1 fits      test 1.0  verify PROVED
+factor-abba                  brasp s1 exhausted test 0.79  verify NOT PROVED
+factor-abba                  brasp s3 exhausted test 0.79  verify NOT PROVED
+tomita-1                     brasp s1 fits      test 1.0  verify NOT PROVED
+tomita-1                     brasp s2 fits      test 1.0  verify NOT PROVED
+factor-abba                  brasp s2 exhausted test 0.79  verify NOT PROVED
+tomita-1                     brasp s3 fits      test 1.0  verify NOT PROVED
+tomita-2                     brasp s1 fits      test 0.95  verify NOT PROVED
+tomita-2                     brasp s3 fits      test 0.95  verify NOT PROVED
+tomita-2                     brasp s2 exhausted test 0.75  verify NOT PROVED
+subseq-abcd                  brasp s2 fits      test 1.0  verify PROVED
+tomita-4                     brasp s3 fits      test 1.0  verify NOT PROVED
+tomita-4                     brasp s1 fits      test 1.0  verify NOT PROVED
+tomita-4                     brasp s2 fits      test 1.0  verify PROVED
+tomita-7                     brasp s1 fits      test 1.0  verify PROVED
+aa-star                      crasp s1 fits      test 1.0  verify PROVED
+aa-star                      crasp s2 fits      test 1.0  verify PROVED
+aa-star                      crasp s3 fits      test 1.0  verify PROVED
+aaaa-star                    crasp s1 fits      test 0.9  verify NOT PROVED
+aaaa-star                    crasp s2 fits      test 0.9  verify NOT PROVED
+aaaa-star                    crasp s3 fits      test 0.9  verify NOT PROVED
+abab-star                    crasp s1 fits      test 0.95  verify NOT PROVED
+abab-star                    crasp s2 fits      test 0.95  verify NOT PROVED
+abab-star                    crasp s3 fits      test 0.95  verify NOT PROVED
+tomita-7                     brasp s2 fits      test 1.0  verify NOT PROVED
+tomita-7                     brasp s3 fits      test 1.0  verify NOT PROVED
+abcde-plus                   crasp s1 exhausted test 0.947  verify NOT PROVED
+subseq-abcd                  brasp s3 exhausted test 0.988  verify NOT PROVED
+abcde-plus                   crasp s2 exhausted test 0.947  verify NOT PROVED
+abcde-plus                   crasp s3 exhausted test 0.947  verify NOT PROVED
+abd-bc                       crasp s1 exhausted test 0.945  verify NOT PROVED
+anbn                         crasp s2 fits      test 1.0  verify NOT PROVED
+anbn                         crasp s3 fits      test 1.0  verify PROVED
+anbncn                       crasp s1 fits      test 0.8928571428571429  verify NOT PROVED
+anbncn                       crasp s2 fits      test 1.0  verify NOT PROVED
+anbncn                       crasp s3 fits      test 0.9642857142857143  verify NOT PROVED
+anbncndn                     crasp s1 fits      test 0.95  verify NOT PROVED
+anbncndn                     crasp s2 fits      test 0.8  verify NOT PROVED
+anbn                         crasp s1 fits      test 1.0  verify UNKNOWN
+anbncndn                     crasp s3 fits      test 0.9  verify NOT PROVED
+dwyer-absence                crasp s2 fits      test 1.0  verify PROVED
+dwyer-absence                crasp s1 fits      test 1.0  verify PROVED
+dwyer-absence                crasp s3 fits      test 1.0  verify NOT PROVED
+dwyer-bounded-existence-2    crasp s1 fits      test 1.0  verify PROVED
+dwyer-bounded-existence-2    crasp s2 fits      test 1.0  verify PROVED
+dwyer-bounded-existence-2    crasp s3 fits      test 1.0  verify PROVED
+dwyer-existence              crasp s1 fits      test 1.0  verify PROVED
+dwyer-existence              crasp s2 fits      test 1.0  verify PROVED
+dwyer-existence              crasp s3 fits      test 1.0  verify PROVED
+abd-bc                       crasp s3 exhausted test 0.986  verify NOT PROVED
+abd-bc                       crasp s2 exhausted test 0.986  verify NOT PROVED
+dwyer-universality           crasp s1 fits      test 1.0  verify NOT PROVED
+dwyer-universality           crasp s2 fits      test 1.0  verify PROVED
+dwyer-universality           crasp s3 fits      test 0.9625  verify NOT PROVED
+dyck-1                       crasp s1 fits      test 1.0  verify PROVED
+dwyer-precedence             crasp s2 fits      test 1.0  verify PROVED
+dyck-1                       crasp s3 fits      test 0.994  verify NOT PROVED
+dyck1-depth-1                crasp s1 fits      test 0.975  verify NOT PROVED
+dyck1-depth-1                crasp s2 fits      test 0.95  verify NOT PROVED
+dyck-1                       crasp s2 fits      test 0.994  verify NOT PROVED
+dyck1-depth-1                crasp s3 fits      test 0.9  verify NOT PROVED
+dwyer-precedence             crasp s1 fits      test 1.0  verify PROVED
+dyck1-depth-12               crasp s3 fits      test 0.997  verify NOT PROVED
+dyck1-depth-2                crasp s1 fits      test 1.0  verify NOT PROVED
+dyck1-depth-2                crasp s2 fits      test 1.0  verify NOT PROVED
+dyck1-depth-12               crasp s2 fits      test 0.997  verify NOT PROVED
+dwyer-precedence             crasp s3 fits      test 1.0  verify PROVED
+dyck1-depth-12               crasp s1 fits      test 0.997  verify NOT PROVED
+dyck1-depth-2                crasp s3 fits      test 1.0  verify UNKNOWN
+dyck1-depth-3                crasp s1 exhausted test 0.958  verify NOT PROVED
+dyck1-depth-3                crasp s2 exhausted test 0.958  verify NOT PROVED
+dyck1-depth-3                crasp s3 exhausted test 0.99  verify NOT PROVED
+dyck1-depth-4                crasp s2 exhausted test 0.996  verify NOT PROVED
+dyck1-depth-4                crasp s1 exhausted test 0.987  verify NOT PROVED
+dyck1-depth-4                crasp s3 exhausted test 0.996  verify NOT PROVED
+factor-aba                   crasp s3 fits      test 1.0  verify PROVED
+factor-aba                   crasp s1 fits      test 1.0  verify PROVED
+factor-aba                   crasp s2 fits      test 1.0  verify PROVED
+factor-abba                  crasp s1 exhausted test 0.68  verify NOT PROVED
+shuffle-2                    crasp s1 exhausted test 0.987  verify NOT PROVED
+factor-abba                  crasp s3 exhausted test 0.709  verify NOT PROVED
+factor-abba                  crasp s2 exhausted test 0.68  verify NOT PROVED
+subseq-ab                    crasp s1 fits      test 1.0  verify PROVED
+shuffle-2                    crasp s2 exhausted test 0.994  verify NOT PROVED
+subseq-ab                    crasp s3 fits      test 1.0  verify PROVED
+shuffle-2                    crasp s3 exhausted test 0.994  verify NOT PROVED
+subseq-ab                    crasp s2 fits      test 1.0  verify PROVED
+subseq-abc                   crasp s1 exhausted test 1.0  verify NOT PROVED
+subseq-abc                   crasp s2 exhausted test 0.99  verify NOT PROVED
+subseq-abc                   crasp s3 exhausted test 0.999  verify NOT PROVED
+tomita-1                     crasp s1 fits      test 1.0  verify PROVED
+tomita-1                     crasp s2 fits      test 1.0  verify PROVED
+tomita-1                     crasp s3 fits      test 1.0  verify PROVED
+tomita-2                     crasp s1 fits      test 0.9  verify NOT PROVED
+tomita-2                     crasp s2 fits      test 0.775  verify NOT PROVED
+subseq-abcd                  crasp s1 exhausted test 0.98  verify NOT PROVED
+tomita-2                     crasp s3 fits      test 0.825  verify NOT PROVED
+subseq-abcd                  crasp s2 exhausted test 0.98  verify NOT PROVED
+subseq-abcd                  crasp s3 exhausted test 0.992  verify NOT PROVED
+tomita-7                     crasp s1 fits      test 1.0  verify PROVED
+tomita-4                     crasp s1 exhausted test 0.853  verify NOT PROVED
+tomita-4                     crasp s2 exhausted test 0.853  verify NOT PROVED
+tomita-7                     crasp s2 exhausted test 0.982  verify NOT PROVED
+tomita-4                     crasp s3 exhausted test 0.853  verify NOT PROVED
+tomita-7                     crasp s3 exhausted test 0.982  verify NOT PROVED

@@ -1,0 +1,13 @@
+ALPHABET: a b c d e
+
+Ca = #a
+Cb = #b
+Cc = #c
+Cd = #d
+Ce = #e
+Latea = a & (1 <= Cb + Cc + Cd + Ce)
+Lateb = b & (1 <= Cc + Cd + Ce)
+Latec = c & (1 <= Cd + Ce)
+Lated = d & (1 <= Ce)
+Bad = Latea | Lateb | Latec | Lated
+Out = (#Bad = 0) & (1 <= Ca) & (1 <= Cb) & (1 <= Cc) & (1 <= Cd) & (1 <= Ce)

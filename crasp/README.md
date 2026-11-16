@@ -181,4 +181,11 @@ for the other properties. See `rasp-translation/README.md` for details.
 
 See LICENSE for details.
 
+## Stub examples
 
+`examples/tomita-3.crasp`, `tomita-5.crasp`, `tomita-6.crasp` and `parity.crasp`
+are placeholders, not reference programs: `Main.scala` requires
+`examples/<target>.crasp` to exist, and for these targets only the alphabet is
+read (training data comes from the `Dataset` generators). Their `Out` rules do
+not define the named languages; do not use them as verification inputs. Checked
+C-RASP reference programs live in `../benchmarks/literature/programs/crasp/`.

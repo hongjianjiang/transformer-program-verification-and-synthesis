@@ -1,0 +1,12 @@
+# Contains ab as a subsequence
+alphabet a b c
+
+is_a = symbol a
+is_b = symbol b
+is_c = symbol c
+seen_a = rightmost(is_a@j, true)
+stage2 = is_b & seen_a
+seen_stage2 = rightmost(stage2@j, true)
+accept = stage2 | seen_stage2
+
+output accept

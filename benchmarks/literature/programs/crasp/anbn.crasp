@@ -1,0 +1,7 @@
+ALPHABET: a b
+
+Ca = #a
+Cb = #b
+Latea = a & (1 <= Cb)
+Bad = Latea
+Out = (#Bad = 0) & (1 <= Ca) & (1 <= Cb) & (Ca = Cb)

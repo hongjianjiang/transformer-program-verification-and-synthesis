@@ -1,0 +1,90 @@
+{"language": "crasp", "relation": "subset", "left": "dyck1-depth-1", "right": "dyck1-depth-2", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 2.72, "repetitions": 3}
+{"language": "brasp", "relation": "subset", "left": "dyck1-depth-1", "right": "dyck1-depth-2", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.14, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "dyck1-depth-2", "right": "dyck1-depth-3", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 3.54, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "dyck1-depth-3", "right": "dyck1-depth-4", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 3.65, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "dyck1-depth-4", "right": "dyck1-depth-12", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 3.44, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "dyck1-depth-12", "right": "dyck-1", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 3.47, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "dyck1-depth-2", "right": "dyck1-depth-1", "expected": "NOT PROVED", "verdict": "NOT PROVED", "correct": true, "median_seconds": 1.02, "repetitions": 3}
+{"language": "brasp", "relation": "subset", "left": "dyck1-depth-2", "right": "dyck1-depth-1", "expected": "NOT PROVED", "verdict": "NOT PROVED", "correct": true, "median_seconds": 1.09, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "dyck1-depth-4", "right": "dyck1-depth-3", "expected": "NOT PROVED", "verdict": "NOT PROVED", "correct": true, "median_seconds": 1.85, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "dyck-1", "right": "dyck1-depth-12", "expected": "NOT PROVED", "verdict": "NOT PROVED", "correct": true, "median_seconds": 60.26, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "anbn", "right": "dyck-1", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 3.39, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "dyck-1", "right": "anbn", "expected": "NOT PROVED", "verdict": "NOT PROVED", "correct": true, "median_seconds": 1.09, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "tomita-1", "right": "tomita-4", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.58, "repetitions": 3}
+{"language": "brasp", "relation": "subset", "left": "tomita-1", "right": "tomita-4", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.09, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "tomita-1", "right": "tomita-7", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.44, "repetitions": 3}
+{"language": "brasp", "relation": "subset", "left": "tomita-1", "right": "tomita-7", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.09, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "tomita-2", "right": "tomita-4", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 2.66, "repetitions": 3}
+{"language": "brasp", "relation": "subset", "left": "tomita-2", "right": "tomita-4", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 0.99, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "tomita-2", "right": "tomita-7", "expected": "NOT PROVED", "verdict": "NOT PROVED", "correct": true, "median_seconds": 1.0, "repetitions": 3}
+{"language": "brasp", "relation": "subset", "left": "tomita-2", "right": "tomita-7", "expected": "NOT PROVED", "verdict": "NOT PROVED", "correct": true, "median_seconds": 1.08, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "tomita-7", "right": "tomita-4", "expected": "NOT PROVED", "verdict": "NOT PROVED", "correct": true, "median_seconds": 1.03, "repetitions": 3}
+{"language": "brasp", "relation": "subset", "left": "tomita-7", "right": "tomita-4", "expected": "NOT PROVED", "verdict": "NOT PROVED", "correct": true, "median_seconds": 1.07, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "aaaa-star", "right": "aa-star", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.33, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "aa-star", "right": "aaaa-star", "expected": "NOT PROVED", "verdict": "NOT PROVED", "correct": true, "median_seconds": 0.99, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "dwyer-universality", "right": "dwyer-existence", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.67, "repetitions": 3}
+{"language": "brasp", "relation": "subset", "left": "dwyer-universality", "right": "dwyer-existence", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.35, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "dwyer-absence", "right": "dwyer-bounded-existence-2", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.16, "repetitions": 3}
+{"language": "brasp", "relation": "subset", "left": "dwyer-absence", "right": "dwyer-bounded-existence-2", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.18, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "dwyer-absence", "right": "dwyer-precedence", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.51, "repetitions": 3}
+{"language": "brasp", "relation": "subset", "left": "dwyer-absence", "right": "dwyer-precedence", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.1, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "dwyer-existence", "right": "dwyer-universality", "expected": "NOT PROVED", "verdict": "NOT PROVED", "correct": true, "median_seconds": 1.02, "repetitions": 3}
+{"language": "brasp", "relation": "subset", "left": "dwyer-existence", "right": "dwyer-universality", "expected": "NOT PROVED", "verdict": "NOT PROVED", "correct": true, "median_seconds": 1.17, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "dwyer-precedence", "right": "dwyer-absence", "expected": "NOT PROVED", "verdict": "NOT PROVED", "correct": true, "median_seconds": 1.0, "repetitions": 3}
+{"language": "brasp", "relation": "subset", "left": "dwyer-precedence", "right": "dwyer-absence", "expected": "NOT PROVED", "verdict": "NOT PROVED", "correct": true, "median_seconds": 1.09, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "subseq-abc", "right": "subseq-ab", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 2.0, "repetitions": 3}
+{"language": "brasp", "relation": "subset", "left": "subseq-abc", "right": "subseq-ab", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.06, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "subseq-ab", "right": "subseq-abc", "expected": "NOT PROVED", "verdict": "NOT PROVED", "correct": true, "median_seconds": 1.02, "repetitions": 3}
+{"language": "brasp", "relation": "subset", "left": "subseq-ab", "right": "subseq-abc", "expected": "NOT PROVED", "verdict": "NOT PROVED", "correct": true, "median_seconds": 1.02, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "factor-aba", "right": "factor-abba", "expected": "NOT PROVED", "verdict": "NOT PROVED", "correct": true, "median_seconds": 1.16, "repetitions": 3}
+{"language": "brasp", "relation": "subset", "left": "factor-aba", "right": "factor-abba", "expected": "NOT PROVED", "verdict": "NOT PROVED", "correct": true, "median_seconds": 1.1, "repetitions": 3}
+{"language": "crasp", "relation": "subset", "left": "factor-abba", "right": "factor-aba", "expected": "NOT PROVED", "verdict": "NOT PROVED", "correct": true, "median_seconds": 1.19, "repetitions": 3}
+{"language": "brasp", "relation": "subset", "left": "factor-abba", "right": "factor-aba", "expected": "NOT PROVED", "verdict": "NOT PROVED", "correct": true, "median_seconds": 1.24, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "aa-star", "right": "aa-star", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.32, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "aaaa-star", "right": "aaaa-star", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.59, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "abab-star", "right": "abab-star", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 3.38, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "abcde-plus", "right": "abcde-plus", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 3.93, "repetitions": 3}
+{"language": "brasp", "relation": "equivalent", "left": "abcde-plus", "right": "abcde-plus", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.11, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "abd-bc", "right": "abd-bc", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.81, "repetitions": 3}
+{"language": "brasp", "relation": "equivalent", "left": "abd-bc", "right": "abd-bc", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.12, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "anbn", "right": "anbn", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.84, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "anbncn", "right": "anbncn", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 2.2, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "anbncndn", "right": "anbncndn", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 2.88, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "dwyer-absence", "right": "dwyer-absence", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.16, "repetitions": 3}
+{"language": "brasp", "relation": "equivalent", "left": "dwyer-absence", "right": "dwyer-absence", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.19, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "dwyer-bounded-existence-2", "right": "dwyer-bounded-existence-2", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.22, "repetitions": 3}
+{"language": "brasp", "relation": "equivalent", "left": "dwyer-bounded-existence-2", "right": "dwyer-bounded-existence-2", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.19, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "dwyer-existence", "right": "dwyer-existence", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.25, "repetitions": 3}
+{"language": "brasp", "relation": "equivalent", "left": "dwyer-existence", "right": "dwyer-existence", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.15, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "dwyer-precedence", "right": "dwyer-precedence", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.56, "repetitions": 3}
+{"language": "brasp", "relation": "equivalent", "left": "dwyer-precedence", "right": "dwyer-precedence", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.09, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "dwyer-universality", "right": "dwyer-universality", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.23, "repetitions": 3}
+{"language": "brasp", "relation": "equivalent", "left": "dwyer-universality", "right": "dwyer-universality", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.14, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "dyck-1", "right": "dyck-1", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.93, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "dyck1-depth-1", "right": "dyck1-depth-1", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.9, "repetitions": 3}
+{"language": "brasp", "relation": "equivalent", "left": "dyck1-depth-1", "right": "dyck1-depth-1", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.23, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "dyck1-depth-12", "right": "dyck1-depth-12", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.95, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "dyck1-depth-2", "right": "dyck1-depth-2", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.73, "repetitions": 3}
+{"language": "brasp", "relation": "equivalent", "left": "dyck1-depth-2", "right": "dyck1-depth-2", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.19, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "dyck1-depth-3", "right": "dyck1-depth-3", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.95, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "dyck1-depth-4", "right": "dyck1-depth-4", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.95, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "factor-aba", "right": "factor-aba", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 2.1, "repetitions": 3}
+{"language": "brasp", "relation": "equivalent", "left": "factor-aba", "right": "factor-aba", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.2, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "factor-abba", "right": "factor-abba", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 3.61, "repetitions": 3}
+{"language": "brasp", "relation": "equivalent", "left": "factor-abba", "right": "factor-abba", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.14, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "shuffle-2", "right": "shuffle-2", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 2.92, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "subseq-ab", "right": "subseq-ab", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.99, "repetitions": 3}
+{"language": "brasp", "relation": "equivalent", "left": "subseq-ab", "right": "subseq-ab", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.36, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "subseq-abc", "right": "subseq-abc", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 3.07, "repetitions": 3}
+{"language": "brasp", "relation": "equivalent", "left": "subseq-abc", "right": "subseq-abc", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 2.01, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "subseq-abcd", "right": "subseq-abcd", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 3.06, "repetitions": 3}
+{"language": "brasp", "relation": "equivalent", "left": "subseq-abcd", "right": "subseq-abcd", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.5, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "tomita-1", "right": "tomita-1", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.46, "repetitions": 3}
+{"language": "brasp", "relation": "equivalent", "left": "tomita-1", "right": "tomita-1", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.82, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "tomita-2", "right": "tomita-2", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 2.93, "repetitions": 3}
+{"language": "brasp", "relation": "equivalent", "left": "tomita-2", "right": "tomita-2", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.82, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "tomita-4", "right": "tomita-4", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 2.48, "repetitions": 3}
+{"language": "brasp", "relation": "equivalent", "left": "tomita-4", "right": "tomita-4", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.34, "repetitions": 3}
+{"language": "crasp", "relation": "equivalent", "left": "tomita-7", "right": "tomita-7", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 2.01, "repetitions": 3}
+{"language": "brasp", "relation": "equivalent", "left": "tomita-7", "right": "tomita-7", "expected": "PROVED", "verdict": "PROVED", "correct": true, "median_seconds": 1.24, "repetitions": 3}
+89 checks, 0 not as expected

@@ -17,7 +17,8 @@ CIRCUIT_ROUTES = ('direct-support', 'direct-realizable', 'one-variable', 'one-va
                   'one-variable-realizable')
 LTLF_ROUTES = ('aalta', 'lydia', 'lisa', 'black')
 NUSMV_ROUTES = ('nusmv-bdd', 'nusmv-bmc')
-BRASP_ROUTES = ('circuit', *CIRCUIT_ROUTES, *LTLF_ROUTES, *NUSMV_ROUTES)
+NUSMV_CIRCUIT_ROUTES = ('nusmv-circuit-bdd', 'nusmv-circuit-kind')
+BRASP_ROUTES = ('circuit', *CIRCUIT_ROUTES, *LTLF_ROUTES, *NUSMV_ROUTES, *NUSMV_CIRCUIT_ROUTES)
 
 
 def absolute(value):
@@ -85,11 +86,15 @@ def parser():
             local_abc = ROOT / 'abc/abc'
             verify.add_argument('--abc', default=os.environ.get('ABC_BIN', str(local_abc) if local_abc.is_file() else 'abc'),
                                 help='ABC executable (default: ABC_BIN, workspace abc/abc, or PATH)')
+            verify.add_argument('--nonempty', action='store_true',
+                                help='compare nonempty words only (default: the empty word, accepted or '
+                                     'rejected at BOS, is part of the language)')
             verify.add_argument('--route', choices=BRASP_ROUTES, default='circuit',
                                 help='circuit (default): B-RASP -> 2LTL -> direct circuit -> ABC; '
                                      'direct-*/one-variable*: other circuit encodings -> ABC; '
                                      'aalta/lydia/lisa/black: one-variable LTLf -> LTLf solver; '
-                                     'nusmv-bdd/nusmv-bmc: one-variable LTL -> NuSMV')
+                                     'nusmv-bdd/nusmv-bmc: one-variable LTL -> NuSMV; '
+                                     'nusmv-circuit-bdd/-kind: direct circuit -> NuSMV BDD / k-induction')
         else:
             verify.add_argument('--output-rule', default='Out')
             verify.add_argument('--other-output-rule', default='Out')
@@ -260,10 +265,18 @@ def run_baseline(args, bad, directory, deadline):
         script, extra = 'aalta_baseline.py', ['--witness']
     elif args.route in LTLF_ROUTES:
         script, extra = 'ltlf_solver_baseline.py', ['--solver', args.route]
+    elif args.route in NUSMV_CIRCUIT_ROUTES:
+        # Same direct circuit as the default route, checked by NuSMV instead of ABC.
+        engine = args.route.removeprefix('nusmv-circuit-')
+        out = Path(directory) / 'nusmv-circuit'
+        records = out / engine / 'records.jsonl'
+        script, extra = 'nusmv_circuit.py', ['--engine', engine, '--heap', '4g', '--out', str(out)]
     else:
         script, extra = 'nusmv_baseline.py', ['--engine', args.route.removeprefix('nusmv-')]
     command = [sys.executable, f'scripts/{script}', str(bad), *extra, '--jar', str(brasp_jar()),
-               '--repetitions', '1', '--timeout', str(remaining), '--out', str(records)]
+               '--timeout', str(remaining)]
+    if args.route not in NUSMV_CIRCUIT_ROUTES:
+        command += ['--repetitions', '1', '--out', str(records)]
     solved = subprocess.run(command, cwd=ROOT / 'brasp', capture_output=True, text=True,
                             timeout=remaining + 30)
     print(solved.stdout + solved.stderr, file=sys.stderr, end='')
@@ -276,6 +289,25 @@ def run_baseline(args, bad, directory, deadline):
     return classify_baseline(record)
 
 
+def brasp_accepts_empty(cp, program, deadline):
+    import time
+    result = subprocess.run(['java', '-Xss16m', '-cp', cp, 'brasp.Translator', program, '--word', ''],
+                            capture_output=True, text=True, timeout=max(.001, deadline - time.monotonic()))
+    answer = result.stdout.strip().splitlines()[-1:] if result.returncode == 0 else []
+    if answer not in (['true'], ['false']):
+        raise RuntimeError(f'cannot evaluate the empty word on {program}: {result.stderr.strip()[-200:]}')
+    return answer == ['true']
+
+
+def empty_word_violates(args, cp, deadline):
+    """True iff the empty word is in the bad language of the requested relation."""
+    left = brasp_accepts_empty(cp, args.input, deadline)
+    if args.relation == 'empty':
+        return left
+    right = brasp_accepts_empty(cp, args.other, deadline)
+    return left and not right if args.relation == 'subset' else left != right
+
+
 def verify_brasp(args):
     import time
     deadline = time.monotonic() + args.timeout
@@ -284,6 +316,14 @@ def verify_brasp(args):
     if uses_abc and not abc:
         raise RuntimeError('ABC not found; pass --abc /path/to/abc or set ABC_BIN')
     cp = classpath('brasp')
+    # Every route decides the bad language over NONEMPTY words (acceptance at the
+    # last ordinary position), while B-RASP evaluation also accepts or rejects the
+    # empty word at BOS. Decide the empty word here so a difference there is
+    # never reported as PROVED.
+    if not args.nonempty and empty_word_violates(args, cp, deadline):
+        print('counterexample: the empty word', file=sys.stderr)
+        print('NOT PROVED')
+        return 2
     with tempfile.TemporaryDirectory(prefix='rasp-verify-') as directory:
         # Relative fixed file name avoids embedding user paths in ABC's command language.
         model = str(Path(directory) / 'model.aig')

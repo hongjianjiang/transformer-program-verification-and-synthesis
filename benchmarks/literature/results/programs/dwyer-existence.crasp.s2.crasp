@@ -1,0 +1,11 @@
+ALPHABET: n p q
+
+B1 = 0 = #(p)
+B2 = !q
+B3 = q | %2=1
+B4 = n
+C1 = 0
+C3 = 2
+C2 = B3 ? 2 : #(q)
+Out = !B1
+

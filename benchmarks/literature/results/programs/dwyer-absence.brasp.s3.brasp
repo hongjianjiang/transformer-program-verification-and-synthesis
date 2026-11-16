@@ -1,0 +1,8 @@
+alphabet n p q
+
+symbol_0 = symbol n
+symbol_1 = symbol p
+node_0 = leftmost(true & symbol_1@j, !symbol_0@j)
+node_5 = !(node_0 | symbol_1)
+
+output node_5

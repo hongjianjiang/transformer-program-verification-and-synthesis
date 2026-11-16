@@ -36,6 +36,9 @@ object DatasetLearning:
           alphabetOverride = Some(alphabet.toSet))
         if best.forall(_.accuracy < result.accuracy) then best = Some(result)
       val program = best.get.program
+      StaticCycles.findCycle(program).foreach { name =>
+        throw new IllegalArgumentException(s"learned program has a same-position dependency cycle through '$name'")
+      }
       val evaluator = new CRASPEvaluator(program)
       val errors = rows.count { (w, label) => evaluator.classifyWith("Out", w.toVector.map(_.toString)) != label }
       val output = Path.of(args(2))

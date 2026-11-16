@@ -60,5 +60,11 @@ The runner defaults (300 training words, 20,000 iterations × 5 restarts,
 With raw error counts, `repeat-01` is stuck at exactly the 20 non-empty
 positives: its 300 training words contain only 21 distinct positives against
 147 distinct negatives, so "accept only the empty word" is a deep local
-minimum. Weighting errors by class size removes it. Every run that fit its
-samples scored 100% on the length-500 test split.
+minimum. Weighting errors by class size removes it.
+
+Fitting the samples is not the same as being correct. Of the five balanced
+runs that fit (`bal-big`), four score 100% on the length-500 test split and
+are proved equivalent to the reference program. The fifth, `even-pairs` seed
+2, scores 99.98% (one error in 5,010 words), and `rasp brasp verify
+equivalent` refutes it in under a second with the counterexample `aa`: the
+learned program rejects it, and `aa` never occurs in its 300 training words.

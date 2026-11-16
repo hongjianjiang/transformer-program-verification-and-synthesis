@@ -44,9 +44,21 @@ class CliTests(unittest.TestCase):
     def test_brasp_route_defaults_to_circuit_and_lists_baselines(self):
         args = rasp.parser().parse_args(['brasp', 'verify', 'empty', 'p.brasp'])
         self.assertEqual(args.route, 'circuit')
-        for route in ('one-variable', 'aalta', 'lydia', 'nusmv-bdd', 'nusmv-bmc'):
+        for route in ('one-variable', 'aalta', 'lydia', 'nusmv-bdd', 'nusmv-bmc', 'nusmv-circuit-bdd', 'nusmv-circuit-kind'):
             self.assertEqual(rasp.parser().parse_args(['brasp', 'verify', 'empty', 'p.brasp', '--route', route]).route,
                              route)
+
+    def test_empty_word_decides_relations_the_routes_cannot_see(self):
+        # Routes only decide nonempty words; the empty word is checked separately.
+        cases = [('empty', (True,), True), ('empty', (False,), False),
+                 ('subset', (True, False), True), ('subset', (False, True), False), ('subset', (True, True), False),
+                 ('equivalent', (True, False), True), ('equivalent', (False, True), True),
+                 ('equivalent', (False, False), False)]
+        for relation, accepts, violated in cases:
+            args = rasp.parser().parse_args(['brasp', 'verify', relation, 'l.brasp'] +
+                                            (['r.brasp'] if relation != 'empty' else []))
+            with patch.object(rasp, 'brasp_accepts_empty', side_effect=list(accepts)):
+                self.assertEqual(rasp.empty_word_violates(args, '/cp', 0), violated, (relation, accepts))
 
     def test_baseline_verdict_needs_a_decided_status(self):
         self.assertEqual(rasp.classify_baseline({'status': 'empty'}), ('PROVED', 0))

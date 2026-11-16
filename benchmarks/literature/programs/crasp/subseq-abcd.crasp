@@ -1,0 +1,10 @@
+ALPHABET: a b c d
+
+L1 = 1 <= #a
+Q2 = b & L1
+L2 = 1 <= #Q2
+Q3 = c & L2
+L3 = 1 <= #Q3
+Q4 = d & L3
+L4 = 1 <= #Q4
+Out = L4

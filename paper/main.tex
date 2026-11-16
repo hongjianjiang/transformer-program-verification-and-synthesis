@@ -19,9 +19,14 @@
 \begin{document}
 \title{\tool: Learning and Verifying Transformer Programs}
 \titlerunning{\tool: Learning and Verifying Transformer Programs}
-\author{\todo{authors}}
-\authorrunning{\todo{authors}}
-\institute{\todo{affiliations}}
+\author{Hongjian Jiang\inst{1}\and Matthew Hague\inst{2} \and
+Philipp R\"ummer\inst{3,4} \and Anthony W. Lin\inst{1,5}}
+\authorrunning{H. Jiang et al.}
+\institute{University of Kaiserslautern-Landau, Kaiserslautern, Germany \and
+Royal Holloway, University of London, Egham, United Kingdom \and
+Uppsala University, Uppsala, Sweden \and
+University of Regensburg, Regensburg, Germany \and
+Max Planck Institute for Software Systems, Kaiserslautern, Germany}
 \maketitle
 
 \begin{abstract}
@@ -141,14 +146,9 @@ output accept
 \end{lstlisting}
 \end{example}
 
-\noindent Every \brasp program can be translated into past LTL with two position
-variables, which we call 2LTL: an attention operation becomes a strict-past
-operator whose body may refer both to the key position $j$ and, through unary
-predicates, to the query position $i$. The second variable can always be
-eliminated, yielding ordinary past LTL, but the elimination must case-split on the
-facts about $i$ that each body reads and can therefore increase the formula size
-exponentially. This is the central difficulty for verification, and the reason
-\tool encodes 2LTL directly (Section~\ref{sec:encode}).
+\noindent Every \brasp program translates into past LTL with two position
+variables (2LTL); eliminating the second variable can increase the formula size
+exponentially, which is why \tool encodes 2LTL directly (Section~\ref{sec:encode}).
 
 \subsection{\crasp}
 \begin{definition}[\crasp]
@@ -189,84 +189,92 @@ added independently.
 
 \begin{figure}[t]
 \centering
-\resizebox{0.98\linewidth}{!}{%
+\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[font=\scriptsize, >={Stealth[length=1.4mm]},
   box/.style={draw=black!70, fill=white, rounded corners=2pt, align=center,
               inner sep=2pt, minimum height=7mm, text width=#1},
-  box/.default=1.8cm,
+  box/.default=2.0cm,
   ext/.style={box=#1, fill=black!12},
   ext/.default=1.8cm,
   main/.style={box=#1, draw=blue!65!black, fill=blue!10, very thick},
-  main/.default=1.8cm,
+  main/.default=2.0cm,
   flow/.style={->, black!70},
-  alt/.style={->, black!40},
+  alt/.style={->, black!45},
+  over/.style={preaction={draw=white, line width=2.2pt}},
   route/.style={->, blue!65!black, very thick},
   lane/.style={draw=black!20, fill=black!3, rounded corners=4pt},
-  head/.style={font=\scriptsize\itshape, text=black!55}]
-% headers
-\foreach \x/\t in {2.4/learn, 4.35/program, 6.3/reduce to emptiness, 8.75/intermediate form, 11.15/back end, 13.5/verdict}
-  \node[head] at (\x,0.25) {\t};
+  head/.style={font=\scriptsize\itshape, text=black!55, align=center, anchor=south}]
+% column headers (one per layer)
+\node[head] at (3.0,0.0) {front end\\(learn, evaluate)};
+\node[head] at (6.0,0.0) {reduce to\\emptiness};
+\node[head] at (8.8,0.0) {intermediate\\form};
+\node[head] at (11.85,0.0) {back end};
+\node[head] at (14.3,0.0) {verdict};
 % lanes
-\draw[lane] (1.05,-0.05) rectangle (12.25,-2.25);
-\draw[lane] (1.05,-2.45) rectangle (12.25,-3.6);
-\node[anchor=west, font=\scriptsize\bfseries] at (1.1,-0.22) {\brasp};
-\node[anchor=west, font=\scriptsize\bfseries] at (1.1,-2.62) {\crasp};
+\draw[lane] (1.0,-0.1) rectangle (12.95,-2.6);
+\draw[lane] (1.0,-2.8) rectangle (12.95,-4.0);
+\node[anchor=north west, font=\scriptsize\bfseries, inner sep=2pt] at (1.0,-0.1) {\brasp};
+\node[anchor=north west, font=\scriptsize\bfseries, inner sep=2pt] at (1.0,-2.8) {\crasp};
 % input
-\node[align=center, font=\scriptsize] (w) at (0.35,-2.1) {labelled\\ words\\[2pt] \texttt{+,w}\\ \texttt{-,w}};
+\node[align=center] (w) at (0.35,-2.7) {labelled\\ words\\[2pt] \texttt{+,w}\\ \texttt{-,w}};
 % B-RASP lane
-\node[box=1.9cm] (lb) at (2.4,-1.15) {local search\\ balanced error};
-\node[box=1.0cm] (pb) at (4.35,-1.15) {$P$, $R$};
-\node[box=1.9cm] (rb) at (6.3,-1.15) {$P$, $P\setminus R$, $P\mathbin{\triangle}R$\\ + empty word};
-\node[main=1.8cm] (eb1) at (8.75,-0.55) {2LTL$\to$AIGER\\ keeps $i$, $j$};
-\node[box=1.8cm] (eb2) at (8.75,-1.65) {eliminate $j$: LTL,\\ LTLf, SMV};
-\node[ext, minimum height=5.5mm] (abc) at (11.15,-0.55) {ABC (PDR)};
-\node[ext, minimum height=5.5mm] (nusmv) at (11.15,-1.2) {NuSMV};
-\node[ext, minimum height=5.5mm] (ltlf) at (11.15,-1.87) {Aalta, Lydia,\\ Lisa, BLACK};
+\node[box] (lb) at (2.25,-1.35) {local search,\\ balanced error};
+\node[box=0.8cm] (pb) at (4.0,-1.35) {$P$};
+\node[box=2.2cm] (rb) at (6.0,-1.35) {$P$, $P\setminus R$, $P\mathbin{\triangle}R$\\ + empty word};
+\node[main=2.3cm] (ir1) at (8.8,-0.75) {2LTL $\to$ AIGER\\ (keeps $i$, $j$)};
+\node[box=2.3cm] (ir2) at (8.8,-1.95) {eliminate $j$:\\ LTL, LTLf, SMV};
+\node[ext, minimum height=5.5mm] (abc) at (11.85,-0.7) {ABC (PDR)};
+\node[ext, minimum height=5.5mm] (nusmv) at (11.85,-1.35) {NuSMV};
+\node[ext, minimum height=6.5mm] (ltlf) at (11.85,-2.05) {Aalta, Lydia,\\ Lisa, BLACK};
 % C-RASP lane
-\node[box=1.9cm, minimum height=6mm] (lc) at (2.4,-3.12) {annealing~\cite{jiang2026synthesis}\\ acyclic};
-\node[box=1.0cm, minimum height=6mm] (pc) at (4.35,-3.12) {$P$, $R$};
-\node[box=4.2cm, minimum height=6mm] (lus) at (7.55,-3.12) {Lustre~\cite{jiang2026synthesis}: check,\\ subset, equivalent, disjoint};
-\node[ext, minimum height=6mm] (k2) at (11.15,-3.12) {Kind2 + Z3};
-% reference / specification inputs
-\draw[flow] (4.35,-0.12) node[left, font=\scriptsize, inner sep=1.5pt] {$R$} -- (pb.north);
-\draw[flow] (4.35,-3.78) node[left, font=\scriptsize, inner sep=1.5pt] {$R$} -- (pc.south);
+\node[box] (lc) at (2.25,-3.45) {annealing~\cite{jiang2026synthesis},\\ acyclic};
+\node[box=0.8cm] (pc) at (4.0,-3.45) {$P$};
+\node[box=2.2cm] (rc) at (6.0,-3.45) {$P\setminus R$, $P\mathbin{\triangle}R$,\\ $P\cap R$, $\overline{P}$};
+\node[box=2.3cm] (ir3) at (8.8,-3.45) {Lustre~\cite{jiang2026synthesis}};
+\node[ext, minimum height=6.5mm] (k2) at (11.85,-3.45) {Kind2 + Z3};
+% user-supplied reference / specification
+\node[inner sep=1pt] (R) at (5.3,-0.45) {$R$};
+\draw[flow] (R) -- (R|-rb.north);
+\node[inner sep=1pt] (R2) at (5.3,-4.3) {$R$};
+\draw[flow] (R2) -- (R2|-rc.south);
 % verdict
-\node[box=1.95cm, minimum height=3.3cm] (v) at (13.5,-1.75)
-  {\textcolor{green!45!black}{\textbf{PROVED}}\\ exit 0\\[5pt] \textcolor{red!65!black}{\textbf{NOT PROVED}}\\ + counter-\\example\\ exit 2\\[5pt] \textcolor{orange!75!black}{\textbf{UNKNOWN}}\\ timeout\\ exit 3};
+\node[box=2.15cm, minimum height=3.7cm] (v) at (14.3,-2.05)
+  {\textcolor{green!45!black}{\textbf{PROVED}}\\ exit 0\\[6pt] \textcolor{red!65!black}{\textbf{NOT PROVED}}\\ + witness word\\ exit 2\\[6pt] \textcolor{orange!75!black}{\textbf{UNKNOWN}}\\ timeout, exit 3};
 % input arrows
 \draw[flow] (w.north) |- (lb.west);
 \draw[flow] (w.south) |- (lc.west);
 % B-RASP flow
 \draw[flow] (lb) -- (pb);
 \draw[flow] (pb) -- (rb);
-\draw[route] (rb.east) -- (7.6,-1.15) |- (eb1.west);
-\draw[alt] (7.6,-1.15) |- (eb2.west);
-\draw[route] ([yshift=2.5pt]eb1.east) -- ([yshift=2.5pt]abc.west);
-\draw[black!40] ([yshift=-3pt]eb1.east) -- (10.0,-0.655) -- (10.0,-1.87);
-\draw[black!40] (eb2.east) -- (10.0,-1.65);
-\draw[alt] (10.0,-0.655) -- ([yshift=-3pt]abc.west);
-\draw[alt] (10.0,-1.2) -- (nusmv.west);
-\draw[alt] (10.0,-1.87) -- (ltlf.west);
-\fill[black!40] (10.0,-0.655) circle (0.8pt) (10.0,-1.2) circle (0.8pt) (10.0,-1.65) circle (0.8pt);
+\draw[route] (rb.east) -- ++(0.2,0) |- (ir1.west);
+\draw[alt] ([xshift=0.2cm]rb.east) |- (ir2.west);
+% IR -> back ends: the circuit goes to ABC (default) and NuSMV; eliminating j feeds all three
+\draw[route] ([yshift=0.5mm]ir1.east) -- ([yshift=0.5mm]ir1.east-|abc.west);
+\draw[alt] ([yshift=1.5mm]ir2.east) -- ++(0.75,0) coordinate (bus) |- ([yshift=-1.5mm]abc.west);
+\draw[alt] (bus) |- ([yshift=-1mm]nusmv.west);
+\draw[alt] ([yshift=-1mm]ir2.east) -- ([yshift=-1mm]ir2.east-|ltlf.west);
+\draw[alt, over] ([yshift=-2.5mm]ir1.east) -- ++(0.3,0) |- ([yshift=1mm]nusmv.west);
+\fill[black!45] (bus|-nusmv.west) ++(0,-1mm) circle (0.7pt);
 \foreach \n in {abc, nusmv, ltlf} \draw[flow] (\n.east) -- (\n.east-|v.west);
 % C-RASP flow
 \draw[flow] (lc) -- (pc);
-\draw[flow] (pc) -- (lus);
-\draw[flow] (lus) -- (k2);
+\draw[flow] (pc) -- (rc);
+\draw[flow] (rc) -- (ir3);
+\draw[flow] (ir3) -- (k2);
 \draw[flow] (k2.east) -- (k2.east-|v.west);
 % legend
-\node[box=3mm, minimum height=2.5mm, inner sep=0] (l1) at (1.3,-4.1) {};
+\node[box=3mm, minimum height=2.5mm, inner sep=0] (l1) at (1.2,-4.75) {};
 \node[anchor=west] at (l1.east) {\tool component};
-\node[ext=3mm, minimum height=2.5mm, inner sep=0] (l2) at (4.4,-4.1) {};
+\node[ext=3mm, minimum height=2.5mm, inner sep=0] (l2) at (4.4,-4.75) {};
 \node[anchor=west] at (l2.east) {external solver};
-\draw[route] (6.9,-4.1) -- ++(0.5,0) node[anchor=west, black] {default route};
-\draw[alt] (9.3,-4.1) -- ++(0.5,0) node[anchor=west, black] {\texttt{-{}-route} alternatives};
+\draw[route] (7.3,-4.75) -- ++(0.5,0) node[anchor=west, black] {default route};
+\draw[alt] (10.4,-4.75) -- ++(0.5,0) node[anchor=west, black] {\texttt{-{}-route} alternatives};
 \end{tikzpicture}}%
-\caption{Architecture of \tool. Front ends (one lane per dialect) produce a
-program $P$; a reference or specification $R$ may be supplied by the user. Every
-question is reduced to emptiness of one bad program, which is compiled into an
-intermediate form and decided by a back end; all routes report the same three
-verdicts and exit codes.}\label{fig:arch}
+\caption{Architecture of \tool. Front ends (one lane per dialect) produce a program
+$P$; a reference or specification $R$ may be supplied by the user. Every question
+is reduced to emptiness of one bad program, which is compiled into an intermediate
+form and decided by a back end; all routes report the same three verdicts and exit
+codes.}\label{fig:arch}
 \end{figure}
 
 \paragraph{Front ends.} A front end implements one RASP dialect: a parser, a
@@ -583,10 +591,9 @@ so Kind2 must unroll the system at least that far.
 
 \section{Conclusions}\label{sec:concl}
 We introduced \tool, a framework that learns transformer programs and ships them,
-through a common reduction and standard intermediate forms, to a range of model
-checkers. For \brasp, keeping the second position variable decides more instances
-than any route through standard temporal-logic tools; for both dialects, learned
-programs that are perfect on held-out data are refuted by one-letter words.
+through a common reduction and standard intermediate forms, to existing model
+checkers. Keeping the second variable decides the most \brasp instances, and
+learned programs that are perfect on held-out data are refuted by one-letter words.
 Future work includes further dialects, feeding counterexamples back to the
 learners, and verifying programs extracted from trained transformers. Source code, benchmarks and a container with all solvers
 are at \todo{Zenodo DOI}.

@@ -458,11 +458,15 @@ lines of Python; ABC, Kind2~3.0.0, Aalta and NuSMV~2.7.1 are pinned.
 In this section, we evaluate \tool on three questions: how the direct encoding
 compares with the alternative routes for \brasp verification, whether the learners
 find correct programs and whether verification tells the correct ones apart, and
-how \crasp verification performs. Every run had a limit of 900\,s end to end,
+how \crasp verification performs. All experiments ran on an Intel Core
+i7-1068NG7 (2.3\,GHz, 4 cores) with 16\,GB of memory under macOS~15.7 and Java~24,
+one run at a time. Every run had a limit of 900\,s end to end,
 including the start-up of the Java virtual machine (about 0.45\,s), unless stated
-otherwise. Several \brasp families were designed to expose the cost of
-elimination. \todo{machine; quiet rerun with \texttt{scripts/rerun\_figure2.sh}, 3
-repetitions}.
+otherwise. For the route comparison, each engine first ran every instance once;
+the instances it decided were then run twice more, and we report the median of
+the three times (a run that times out once is not repeated, since it cannot
+change the number of decided instances). Several \brasp families were designed to
+expose the cost of elimination.
 
 Our benchmarks come from three sources: 102 \brasp verification instances from
 10 parameterized families with size parameters up to 64{,}000; the 18 FLaRe
@@ -561,6 +565,17 @@ words while agreeing with the ground truth on all other 9{,}838 words up to leng
 8. Verification took at most 1.7\,s for \brasp. For \crasp, two of 87 checks
 reached the time limit and returned UNKNOWN, and all others finished within 2\,s.
 
+These errors are short. Evaluating each of the 84 refuted programs on all words
+up to length 6--20, depending on the language (the exhaustive splits), finds a misclassified word for every
+one of them; the shortest has length at most 2 for 44 programs, at most 5 for 81,
+and at most 10 for all 84, and at most 4 for the 13 programs that are perfect on
+the test split. On these benchmarks exhaustive testing of short words would also
+have exposed the errors; it is the held-out test split, sampled at lengths
+21--60, that misses them. Verification gives in addition what testing cannot: the
+\SweepProved{} PROVED programs are correct on words of every length.
+Section~\ref{sec:crasp-eval} shows instances whose shortest counterexample is
+beyond the reach of testing.
+
 \begin{table}[t]
 \caption{Learning followed by verification on the literature languages (3 seeds per
 language and learner). ``Fit'' counts programs consistent with their training
@@ -575,7 +590,7 @@ Learner & Language class & Runs & Fit & PROVED & Fit, refuted & Test acc.\\\midr
 \end{tabular}
 \end{table}
 
-\subsection{\crasp Verification}
+\subsection{\crasp Verification}\label{sec:crasp-eval}
 To evaluate \crasp verification independently of learning, we ran 89 checks among
 the reference programs whose answers follow from the language definitions: 26
 inclusions and 29 self-equivalences for \crasp with Kind2 (median 1.5\,s and

@@ -572,9 +572,8 @@ and at most 10 for all 84, and at most 4 for the 13 programs that are perfect on
 the test split. On these benchmarks exhaustive testing of short words would also
 have exposed the errors; it is the held-out test split, sampled at lengths
 21--60, that misses them. Verification gives in addition what testing cannot: the
-\SweepProved{} PROVED programs are correct on words of every length.
-Section~\ref{sec:crasp-eval} shows instances whose shortest counterexample is
-beyond the reach of testing.
+\SweepProved{} PROVED programs are correct on words of every length, which no
+finite test can establish (Section~\ref{sec:crasp-eval}).
 
 \begin{table}[t]
 \caption{Learning followed by verification on the literature languages (3 seeds per
@@ -598,9 +597,43 @@ inclusions and 29 self-equivalences for \crasp with Kind2 (median 1.5\,s and
 1.1\,s and 1.2\,s, at most 2.0\,s). All 89 verdicts are as expected. The proved inclusions
 include the chain $D_1\subseteq D_2\subseteq D_3\subseteq D_4\subseteq
 D_{12}\subseteq$ Dyck-1 of bounded-depth Dyck languages and $a^nb^n\subseteq$
-Dyck-1, each within 4\,s. The slowest check refutes Dyck-1 $\subseteq D_{12}$ in
-60\,s: the shortest counterexample needs nesting depth 13 and hence has length 26,
-so Kind2 must unroll the system at least that far.
+Dyck-1, each within 4\,s.
+
+\paragraph{Scaling.} To see how \crasp verification scales, we checked five
+parameterized families for $k$ from 2 to 128, with a limit of 300\,s and four
+Kind2 configurations: the default portfolio, BMC alone, BMC with $k$-induction,
+and IC3 alone (Fig.~\ref{fig:scaling}). For $D_k\subseteq D_{k+1}$,
+$D_k\subseteq$ Dyck-1 and $T_{k+1}\subseteq T_k$, where $T_k=\{w : |w|_a\geq k\}$,
+the default portfolio proves every instance in under 7\,s, independently of
+$k$; IC3 alone proves $D_k\subseteq D_{k+1}$ only up to $k=4$, and $k$-induction
+alone proves none of them, so the invariant generation in the portfolio does the
+work. Refutation scales with the length of the shortest counterexample, which
+the unrolling must reach. Dyck-1 $\not\subseteq D_k$ needs a word of length
+$2k+2$; the default portfolio refutes it up to $k=16$ (length 34, 225\,s) and
+times out at $k=24$. For $T_k\not\subseteq T_{k+1}$ (shortest witness $a^k$),
+BMC alone reaches $k=128$ in 47\,s, while the portfolio stops at $k=64$. All
+returned witnesses are valid counterexamples.
+
+Refutation is where testing competes. Exhaustive testing in length-lexicographic
+order, with membership functions in Python that are much faster than any program
+evaluator, finds the Dyck counterexample up to $k=12$ (length 26, 66\,s) and
+covers only words up to length 28 in 300\,s. Random testing with word lengths up
+to $\max(100, 2(2k{+}2))$, a range chosen with knowledge of the answer, finds it
+up to $k=16$ in 1.3\,s and fails at $k=24$, like Kind2, and finds the threshold
+counterexamples for every $k$ in under 0.1\,s. On these families, a model
+checker's refutations are thus not out of reach for testing; what testing cannot
+provide are the proofs in the right half of Fig.~\ref{fig:scaling}, which hold for words of
+every length.
+
+\begin{figure}[t]
+\centering
+\input{scaling-figure}
+\caption{\crasp scaling (300\,s limit, single runs). Left: refuting Dyck-1
+$\subseteq D_k$, whose shortest counterexample has length $2k{+}2$, with four
+Kind2 configurations and two testing baselines. Right: proving $D_k\subseteq
+D_{k+1}$; BMC cannot prove and $k$-induction alone proves no instance. Missing
+points are timeouts.}\label{fig:scaling}
+\end{figure}
 
 
 

@@ -1,0 +1,4 @@
+ALPHABET: a b
+
+Ca = #a
+Out = (128 < Ca)

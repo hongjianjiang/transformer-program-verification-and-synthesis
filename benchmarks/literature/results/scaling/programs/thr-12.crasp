@@ -1,0 +1,4 @@
+ALPHABET: a b
+
+Ca = #a
+Out = (11 < Ca)

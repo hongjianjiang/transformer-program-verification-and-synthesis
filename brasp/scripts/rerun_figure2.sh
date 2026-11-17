@@ -7,7 +7,8 @@
 #
 # 102 instances (results/{nusmv_figure3_20260923,alphabet_1k_3k_20260924,
 # eq_family_20260924}/instances.tsv), 8 engines, REPS independent passes per
-# engine (each pass one run per instance), TIMEOUT seconds end to end per run,
+# engine (pass 1 runs every instance; later passes re-time only what that engine
+# decided in pass 1 unless REPEAT_UNDECIDED=1), TIMEOUT seconds end to end per run,
 # larger family members skipped after a timeout or size limit within a pass.
 # LANES engines run concurrently (default 1 = no contention: use this for the
 # paper on a quiet machine). Writes OUT/machine.txt (hardware, OS, tool
@@ -20,6 +21,7 @@ OUT=${1:?usage: rerun_figure2.sh OUT_DIR}
 REPS=${REPS:-3}
 TIMEOUT=${TIMEOUT:-900}
 LANES=${LANES:-1}
+REPEAT_UNDECIDED=${REPEAT_UNDECIDED:-0}  # 1 = also repeat pass-1 timeouts/failures
 HEAP=${HEAP:-4g}
 JAR=${JAR:-target/scala-3.5.1/brasp-verification.jar}
 NUSMV=${NUSMV:-$(command -v NuSMV || echo ../nusmv/bin/NuSMV)}
@@ -53,43 +55,60 @@ sbt -batch assembly > "$OUT/build.log" 2>&1 || { echo "build failed, see $OUT/bu
   echo "abc: $(git -C ../abc rev-parse HEAD 2> /dev/null)"
   echo "aaltaf: $(git -C ../aaltaf rev-parse HEAD 2> /dev/null)"
   echo "nusmv: $("$NUSMV" -h 2>&1 | head -1)"
-  echo "settings: REPS=$REPS TIMEOUT=$TIMEOUT LANES=$LANES HEAP=$HEAP"
+  echo "settings: REPS=$REPS TIMEOUT=$TIMEOUT LANES=$LANES HEAP=$HEAP REPEAT_UNDECIDED=$REPEAT_UNDECIDED"
   echo "load at start: $(uptime | sed 's/.*load average[s]*: //')"
 } > "$OUT/machine.txt"
 cat "$OUT/machine.txt"
 
 # --- engines ------------------------------------------------------------------------
 COMMON="--timeout $TIMEOUT --skip-after-failure --reference $OUT/reference.jsonl"
-engine() {  # name, then the command for one pass writing to $REC
+engine() {  # name, then the command for one pass writing to $REC (reads $MAN and $INS)
   local name=$1; shift
   mkdir -p "$OUT/$name"
   for k in $(seq 1 "$REPS"); do
     REC="$OUT/$name/rep$k.jsonl"
+    MAN="$OUT/instances.tsv"
+    if [ "$k" -gt 1 ] && [ "$REPEAT_UNDECIDED" = 0 ]; then
+      # Passes 2.. re-time only what pass 1 decided: repeating a 900 s timeout
+      # costs the most and changes no count (a pass-1 timeout stays undecided).
+      MAN="$OUT/$name/decided_rep1.tsv"
+      python3 - "$OUT/instances.tsv" "$OUT/$name/rep1.jsonl" > "$MAN" <<'PY'
+import json, sys
+from pathlib import Path
+done = {Path(json.loads(l)["input"]).name for l in open(sys.argv[2]) if l.strip()
+        and json.loads(l).get("status") in ("empty", "nonempty")}
+for line in open(sys.argv[1]):
+    if line.split("\t")[1] in done:
+        sys.stdout.write(line)
+PY
+      [ -s "$MAN" ] || { : > "$REC"; continue; }
+    fi
+    INS=$(cut -f3 "$MAN" | tr "\n" " ")
     eval "$@" > "$OUT/$name/rep$k.log" 2>&1
   done
   echo "finished $name"
 }
 run_engines() {
-  engine direct-abc "python3 scripts/direct_circuit.py $IN --jar $JAR --timeout $TIMEOUT --repetitions 1 --heap $HEAP \
+  engine direct-abc "python3 scripts/direct_circuit.py \$INS --jar $JAR --timeout $TIMEOUT --repetitions 1 --heap $HEAP \
       --reference $OUT/reference.jsonl --out $OUT/direct-abc/out\$k && cp $OUT/direct-abc/out\$k/records.jsonl \$REC" &
   wait_lanes
-  engine elim-abc "python3 scripts/circuit_one_variable_baseline.py --manifest $OUT/instances.tsv --jar $JAR --abc ../abc/abc \
+  engine elim-abc "python3 scripts/circuit_one_variable_baseline.py --manifest \$MAN --jar $JAR --abc ../abc/abc \
       --repetitions 1 --heap $HEAP $COMMON --out \$REC" &
   wait_lanes
-  engine direct-nusmv "python3 scripts/nusmv_circuit.py $IN --engine bdd --nusmv $NUSMV --jar $JAR --timeout $TIMEOUT --heap $HEAP \
+  engine direct-nusmv "python3 scripts/nusmv_circuit.py \$INS --engine bdd --nusmv $NUSMV --jar $JAR --timeout $TIMEOUT --heap $HEAP \
       --reference $OUT/reference.jsonl --out $OUT/direct-nusmv/out\$k && cp $OUT/direct-nusmv/out\$k/bdd/records.jsonl \$REC" &
   wait_lanes
-  engine aalta "python3 scripts/ltlf_solver_baseline.py $IN --jar $JAR --solver aalta --repetitions 1 --witness $COMMON --out \$REC" &
+  engine aalta "python3 scripts/ltlf_solver_baseline.py \$INS --jar $JAR --solver aalta --repetitions 1 --witness $COMMON --out \$REC" &
   wait_lanes
-  engine circuit-nusmv-kind "python3 scripts/nusmv_circuit.py $IN --engine kind --nusmv $NUSMV --jar $JAR --timeout $TIMEOUT --heap $HEAP \
+  engine circuit-nusmv-kind "python3 scripts/nusmv_circuit.py \$INS --engine kind --nusmv $NUSMV --jar $JAR --timeout $TIMEOUT --heap $HEAP \
       --reference $OUT/reference.jsonl --out $OUT/circuit-nusmv-kind/out\$k && cp $OUT/circuit-nusmv-kind/out\$k/kind/records.jsonl \$REC" &
   wait_lanes
-  engine elim-nusmv-bdd "python3 scripts/nusmv_baseline.py --manifest $OUT/instances.tsv --nusmv $NUSMV --jar $JAR --engine bdd \
+  engine elim-nusmv-bdd "python3 scripts/nusmv_baseline.py --manifest \$MAN --nusmv $NUSMV --jar $JAR --engine bdd \
       --repetitions 1 --heap $HEAP $COMMON --out \$REC" &
   wait_lanes
-  engine lisa "python3 scripts/ltlf_solver_baseline.py $IN --jar $JAR --solver lisa --lisa-args='-nap 1000' --repetitions 1 $COMMON --out \$REC" &
+  engine lisa "python3 scripts/ltlf_solver_baseline.py \$INS --jar $JAR --solver lisa --lisa-args='-nap 1000' --repetitions 1 $COMMON --out \$REC" &
   wait_lanes
-  engine elim-nusmv-bmc "python3 scripts/nusmv_baseline.py --manifest $OUT/instances.tsv --nusmv $NUSMV --jar $JAR --engine bmc \
+  engine elim-nusmv-bmc "python3 scripts/nusmv_baseline.py --manifest \$MAN --nusmv $NUSMV --jar $JAR --engine bmc \
       --repetitions 1 --heap $HEAP $COMMON --out \$REC" &
   wait
 }

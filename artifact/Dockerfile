@@ -34,11 +34,14 @@ RUN mkdir -p /tmp/kind2 kind2/bin \
     && find /tmp/kind2 -type f -name kind2 -exec cp {} kind2/bin/kind2 \; \
     && chmod +x kind2/bin/kind2 && kind2/bin/kind2 --version
 
-# Aalta: apply the MiniSat patch unless the copied tree already has it.
+# Aalta: MiniSat mkLit fix and a 64 MiB input buffer (the stock 100 kB buffer
+# truncates large exported formulas, which aaltaf reports as a syntax error);
+# hunks already present in the copied tree are skipped. YYMAXDEPTH raises the
+# Bison stack past its 10000 default ("memory exhausted" on deep formulas).
 RUN cd aaltaf \
-    && if patch -p1 -N --dry-run < ../brasp/scripts/ltlf_solvers/aaltaf.patch > /dev/null; then \
-         patch -p1 -N < ../brasp/scripts/ltlf_solvers/aaltaf.patch; fi \
-    && make -j"$(nproc)" FLAG="-I./ -I./minisat/ -D __STDC_LIMIT_MACROS -D __STDC_FORMAT_MACROS -std=gnu++98 -w"
+    && (patch -p1 -N -r - < ../brasp/scripts/ltlf_solvers/aaltaf.patch || true) \
+    && grep -q "MAXN (1 << 26)" main.cpp \
+    && make -j"$(nproc)" FLAG="-I./ -I./minisat/ -D __STDC_LIMIT_MACROS -D __STDC_FORMAT_MACROS -DYYMAXDEPTH=100000000 -std=gnu++98 -w"
 
 # NuSMV 2.7.1 into nusmv/, where the NuSMV scripts look by default.
 RUN mkdir -p /tmp/nusmv nusmv \

@@ -1,3 +1,20 @@
+diff --git a/main.cpp b/main.cpp
+index f3b2853..a9ee178 100644
+--- a/main.cpp
++++ b/main.cpp
+@@ -6,7 +6,11 @@
+ #include <string.h>
+ 
+ 
+-#define MAXN 100000
++/* RASPV: exported formulas exceed 100 kB; fgets silently truncated them,
++   which aaltaf then reported as a syntax error. */
++#ifndef MAXN
++#define MAXN (1 << 26)
++#endif
+ char in[MAXN];
+ 
+ using namespace aalta;
 diff --git a/minisat/core/SolverTypes.h b/minisat/core/SolverTypes.h
 index 1ebcc73..709caa7 100644
 --- a/minisat/core/SolverTypes.h

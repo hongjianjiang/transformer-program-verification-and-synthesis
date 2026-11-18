@@ -20,7 +20,8 @@ import sys
 import time
 
 from aalta_baseline import alphabet_of, classify_export, export_command, proposition_names
-from ltlf_solver_baseline import check_propositions, expand_inputs, load_reference, run_isolated
+from ltlf_solver_baseline import (MEMORY_LIMIT_CODE, check_propositions, expand_inputs, load_reference,
+                                  run_isolated)
 
 TOKEN = re.compile(r"\s+|->|[()!&|]|[A-Za-z_][A-Za-z0-9_]*")
 UNARY = {"!", "X", "N", "F", "G"}
@@ -186,7 +187,7 @@ def measure(args, source: Path) -> dict:
         command = [str(args.nusmv), "-s", "-source", "commands.smv", "model.smv"]
         code, solve_s, output = run_isolated(command, None, remaining, work)
         (work / f"solver-{rep}.log").write_text(output)
-        status = classify(code, output, args.engine)
+        status = "memory_limit" if code == MEMORY_LIMIT_CODE else classify(code, output, args.engine)
         wall = time.monotonic() - start
         sample = dict(status=status, export_seconds=export_s, encode_seconds=encode_s,
                       solve_seconds=solve_s, wall_seconds=wall, returncode=code)

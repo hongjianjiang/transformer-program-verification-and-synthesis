@@ -142,6 +142,29 @@ def with_large_stack(command: list[str]) -> list[str]:
     return ["/bin/sh", "-c", f'ulimit -s {STACK_KB} 2>/dev/null; exec "$@"', "sh", *command]
 
 
+# Memory guard: a solver whose process group exceeds MEMORY_LIMIT_GB of resident
+# memory is killed and recorded as `memory_limit`. Without it, one Lisa/mona run
+# can exhaust a 16 GB laptop and take the whole benchmark job down with it
+# (macOS ignores RLIMIT_AS, so polling is the portable option).
+MEMORY_LIMIT_KB = int(float(os.environ.get("RASP_MEMORY_LIMIT_GB", "6")) * 1024 * 1024)
+MEMORY_LIMIT_CODE = -998
+POLL_SECONDS = 1.0
+
+
+def group_rss_kb(pgid: int) -> int:
+    """Total resident memory (KiB) of the processes in process group `pgid`."""
+    try:
+        out = subprocess.run(["ps", "-A", "-o", "pgid=,rss="], capture_output=True, text=True, timeout=10).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return 0
+    total = 0
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[0] == str(pgid):
+            total += int(parts[1])
+    return total
+
+
 def run_isolated(command: list[str], stdin_text: str | None, timeout: float, cwd: Path) -> tuple[int, float, str]:
     """Run in its own process group so a timeout also kills children (Lisa shells out to `mona`)."""
     start = time.monotonic()
@@ -154,13 +177,23 @@ def run_isolated(command: list[str], stdin_text: str | None, timeout: float, cwd
         cwd=cwd,
         start_new_session=True,
     )
-    try:
-        output, _ = process.communicate(stdin_text, timeout=max(0.01, timeout))
-        return process.returncode, time.monotonic() - start, output
-    except subprocess.TimeoutExpired:
-        os.killpg(process.pid, signal.SIGKILL)
-        process.communicate()
-        return -999, time.monotonic() - start, ""
+    pending = stdin_text
+    while True:
+        elapsed = time.monotonic() - start
+        try:
+            output, _ = process.communicate(pending, timeout=max(0.01, min(POLL_SECONDS, timeout - elapsed)))
+            return process.returncode, time.monotonic() - start, output
+        except subprocess.TimeoutExpired:
+            pending = None  # input already handed over; later calls must not resend it
+            if time.monotonic() - start >= timeout:
+                code = -999
+            elif group_rss_kb(process.pid) > MEMORY_LIMIT_KB:
+                code = MEMORY_LIMIT_CODE
+            else:
+                continue
+            os.killpg(process.pid, signal.SIGKILL)
+            process.communicate()
+            return code, time.monotonic() - start, ""
 
 
 def parse_black_witness(output: str, alphabet: list[str]) -> list[str] | None:
@@ -229,7 +262,7 @@ def measure(args: argparse.Namespace, input_path: Path) -> dict:
             code, solve_wall, solver_output = run_isolated(command, text + "\n" if on_stdin else None, remaining, workdir)
         finally:
             shutil.rmtree(workdir, ignore_errors=True)
-        status = classify_solver(args.solver, code, solver_output)
+        status = "memory_limit" if code == MEMORY_LIMIT_CODE else classify_solver(args.solver, code, solver_output)
         if status not in {"empty", "nonempty"}:
             record.update(status=status, stage="solve", export_seconds=export_wall,
                           detail=solver_output.strip().splitlines()[-3:])

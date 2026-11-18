@@ -22,6 +22,8 @@ REPS=${REPS:-3}
 TIMEOUT=${TIMEOUT:-900}
 LANES=${LANES:-1}
 REPEAT_UNDECIDED=${REPEAT_UNDECIDED:-0}  # 1 = also repeat pass-1 timeouts/failures
+ENGINES=${ENGINES:-}  # e.g. "aalta lisa" re-runs only these engines into an existing OUT
+export RASP_MEMORY_LIMIT_GB=${RASP_MEMORY_LIMIT_GB:-6}  # solver killed above this RSS -> memory_limit
 HEAP=${HEAP:-4g}
 JAR=${JAR:-target/scala-3.5.1/brasp-verification.jar}
 NUSMV=${NUSMV:-$(command -v NuSMV || echo ../nusmv/bin/NuSMV)}
@@ -37,6 +39,8 @@ IN=$(cut -f3 "$OUT/instances.tsv" | tr "\n" " ")
 echo "$(wc -l < "$OUT/instances.tsv") instances, $REPS passes, ${TIMEOUT}s, $LANES lane(s)"
 
 # --- machine record -----------------------------------------------------------------
+MACHINE=machine.txt
+[ -n "$ENGINES" ] && [ -f "$OUT/machine.txt" ] && MACHINE="machine_resume_$(date +%Y%m%d%H%M).txt"
 sbt -batch assembly > "$OUT/build.log" 2>&1 || { echo "build failed, see $OUT/build.log"; exit 1; }
 {
   echo "date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -57,13 +61,15 @@ sbt -batch assembly > "$OUT/build.log" 2>&1 || { echo "build failed, see $OUT/bu
   echo "nusmv: $("$NUSMV" -h 2>&1 | head -1)"
   echo "settings: REPS=$REPS TIMEOUT=$TIMEOUT LANES=$LANES HEAP=$HEAP REPEAT_UNDECIDED=$REPEAT_UNDECIDED"
   echo "load at start: $(uptime | sed 's/.*load average[s]*: //')"
-} > "$OUT/machine.txt"
-cat "$OUT/machine.txt"
+  echo "engines: ${ENGINES:-all}; memory limit: ${RASP_MEMORY_LIMIT_GB} GB"
+} > "$OUT/$MACHINE"
+cat "$OUT/$MACHINE"
 
 # --- engines ------------------------------------------------------------------------
 COMMON="--timeout $TIMEOUT --skip-after-failure --reference $OUT/reference.jsonl"
 engine() {  # name, then the command for one pass writing to $REC (reads $MAN and $INS)
   local name=$1; shift
+  if [ -n "$ENGINES" ] && ! echo " $ENGINES " | grep -q " $name "; then return 0; fi
   mkdir -p "$OUT/$name"
   for k in $(seq 1 "$REPS"); do
     REC="$OUT/$name/rep$k.jsonl"

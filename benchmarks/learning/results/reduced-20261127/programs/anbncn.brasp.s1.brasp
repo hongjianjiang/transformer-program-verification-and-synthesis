@@ -1,0 +1,8 @@
+alphabet a b c
+
+bos_input = bos
+symbol_2 = symbol c
+node_0 = rightmost(!bos_input@j, symbol_2@j)
+node_2 = node_0 & symbol_2 | bos_input
+
+output node_2

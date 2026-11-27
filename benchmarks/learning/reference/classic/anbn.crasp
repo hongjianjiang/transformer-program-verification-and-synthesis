@@ -1,0 +1,10 @@
+ALPHABET: a b
+
+Qa = a
+Qb = b
+Ca = #Qa
+Cb = #Qb
+SeenB = 1 <= Cb
+AafterB = Qa & SeenB
+CAafterB = #AafterB
+Out = (CAafterB = 0) & (Ca = Cb)

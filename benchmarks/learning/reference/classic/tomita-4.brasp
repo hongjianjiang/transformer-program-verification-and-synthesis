@@ -1,0 +1,12 @@
+# classic tomita-4: Tomita grammar from brasp/examples/brasp/tomita_4.brasp, renamed 0 -> a, 1 -> b
+# Tomita 4: no factor 000.
+alphabet a b
+
+is_a = symbol a
+prev_a = rightmost(true, is_a@j)
+prev_prev_a = rightmost(true, prev_a@j)
+three_as = is_a & prev_a & prev_prev_a
+seen_three = rightmost(three_as@j, true)
+accept = !three_as & !seen_three
+
+output accept

@@ -1,0 +1,15 @@
+# classic tomita-2: Tomita grammar from brasp/examples/brasp/tomita_2.brasp, renamed 0 -> a, 1 -> b
+# Tomita 2: (10)*, here (ba)*: starts with b, ends with a, never repeats a symbol.
+# The empty word is in Tomita 2; brasp/examples/brasp/tomita_2.brasp rejects it,
+# so this copy also accepts at BOS.
+alphabet a b
+
+is_a = symbol a
+is_b = symbol b
+is_bos = bos
+first_is_b = leftmost(!is_bos@j, is_b@j)
+same_as_prev = rightmost(true, is_a@i & is_a@j | is_b@i & is_b@j)
+seen_same = rightmost(same_as_prev@j, true)
+accept = is_a & first_is_b & !same_as_prev & !seen_same | is_bos
+
+output accept

@@ -1,0 +1,19 @@
+binary-addition            brasp s1 exhausted    55.8s validation-short=0.858 validation-long=0.840 test=0.852 
+binary-addition            crasp s1 exhausted     8.4s validation-short=0.892 validation-long=0.896 test=0.912 
+binary-multiplication      brasp s1 exhausted    54.4s validation-short=0.826 validation-long=0.827 test=0.806 
+binary-multiplication      crasp s1 exhausted    18.1s validation-short=0.924 validation-long=0.926 test=0.917 
+bucket-sort                brasp s1 exhausted    20.3s validation-short=0.676 validation-long=0.706 test=0.719 
+bucket-sort                crasp s1 exhausted     6.4s validation-short=0.933 validation-long=0.929 test=0.921 
+compute-sqrt               brasp s1 exhausted    59.1s validation-short=0.714 validation-long=0.699 test=0.723 
+compute-sqrt               crasp s1 exhausted     8.0s validation-short=0.870 validation-long=0.870 test=0.885 
+cycle-navigation           brasp s1 exhausted    73.9s validation-short=0.871 validation-long=0.905 test=0.910 
+cycle-navigation           crasp s1 exhausted     9.0s validation-short=0.792 validation-long=0.837 test=0.841 
+dyck-2-3                   brasp s1 exhausted    48.7s validation-short=0.659 validation-long=0.675 test=0.633 
+dyck-2-3                   crasp s1 exhausted     5.6s validation-short=0.877 validation-long=0.896 test=0.905 
+even-pairs                 brasp s1 exhausted    86.1s validation-short=0.753 validation-long=0.760 test=0.748 NOT PROVED
+even-pairs                 crasp s1 exhausted    20.3s validation-short=0.521 validation-long=0.515 test=0.465 
+first                      brasp s1 fits          7.6s validation-short=0.982 validation-long=0.993 test=1.000 
+first                      crasp s1 fits          3.4s validation-short=0.982 validation-long=0.993 test=1.000 
+majority                   brasp s1 exhausted    42.0s validation-short=0.739 validation-long=0.745 test=0.693 
+majority                   crasp s1 fits          1.4s validation-short=0.996 validation-long=0.999 test=1.000 
+done

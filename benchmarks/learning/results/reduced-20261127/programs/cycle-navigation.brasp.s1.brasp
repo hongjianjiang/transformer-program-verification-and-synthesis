@@ -1,0 +1,11 @@
+alphabet a b c d e f g h
+
+bos_input = bos
+symbol_0 = symbol a
+symbol_1 = symbol b
+symbol_2 = symbol c
+symbol_4 = symbol e
+node_1 = leftmost((symbol_4@j | symbol_2@j) | (symbol_1@j | symbol_0@j), true)
+node_4 = !(bos_input | node_1)
+
+output node_4

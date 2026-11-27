@@ -1,0 +1,7 @@
+alphabet a b c
+
+symbol_2 = symbol c
+node_0 = leftmost(symbol_2@i & symbol_2@j | false, symbol_2@i)
+node_1 = rightmost(!!symbol_2@j, false | !node_0@j)
+
+output node_1

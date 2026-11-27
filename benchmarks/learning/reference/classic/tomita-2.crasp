@@ -1,0 +1,6 @@
+ALPHABET: a b
+
+Good = (b & %2=0) | (a & %2=1)
+Bad  = #(!Good)
+
+Out = (%2=1) & (Bad = 0)

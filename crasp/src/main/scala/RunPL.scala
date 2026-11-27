@@ -526,6 +526,9 @@ object RunPL {
     val saveProgs = getBool(args, "--saveProgs", default = true)
     val progDir   = getStr(args, "--progDir", "learned_passive")
     val outName   = getStr(args, "--outName", "Out")
+    // --warmStart false disables the hand-written seed programs (piecewise-testtable-*,
+    // tomita-4, tomita-7, anbncn, next_max, next_all), so results can be reported unseeded.
+    val warmStart = getBool(args, "--warmStart", default = true)
 
     // accuracy mode knobs
     val allowSpaces    = getBool(args, "--allowSpaces", default = true)
@@ -537,12 +540,17 @@ object RunPL {
 
     if (saveProgs) new File(progDir).mkdirs()
 
+    def isSeeded(t: String): Boolean =
+      warmStart && (t.startsWith("piecewise-testtable-") || Set("tomita-4", "tomita-7", "anbncn", "next_max", "next_all")(t))
+
     val cfg = UniversalLearnerConfig(sa = LocalSearchSA.SAConfig(iters = iters, hardIterCap = iters))
 
     val pw = new PrintWriter(new File(outCsv))
     try {
       // keep old columns + add timeout like optimize
-      pw.println("target,ok,train_acc,eval_acc,learn_ms,program_size,timeout")
+      // ok = the search returned a program (it need not fit the sample); fits_train = train_acc == 1;
+      // seeded = the search started from a hand-written program.
+      pw.println("target,ok,train_acc,eval_acc,learn_ms,program_size,timeout,seeded,fits_train")
       println(targets.mkString(", "))
 
       for (t <- targets) {
@@ -550,7 +558,7 @@ object RunPL {
         val f = new File(oracleFile)
         if (!f.exists()) {
           println(s"[RunPL] SKIP: file not found: $oracleFile")
-          pw.println(s"$t,false,0.0,0.0,0,0,false")
+          pw.println(s"$t,false,0.0,0.0,0,0,false,false,false")
           pw.flush()
         } else {
 
@@ -606,7 +614,7 @@ object RunPL {
                     )
 
                     // Build a warm-start seed for targets that have a known structure.
-                    val chainSeed: Option[CRASP] = t match {
+                    val chainSeed: Option[CRASP] = if (!warmStart) None else t match {
                       case s if s.startsWith("piecewise-testtable-") && alphabet.size >= 2 =>
                         Some(buildPiecewiseChainSeed(alphabet, outName))
                       case "tomita-4"  => Some(buildTomita4Seed(outName))
@@ -704,15 +712,15 @@ object RunPL {
               checkpointAcc match {
                 case Some((tr, ev2)) =>
                   println(f"[RunPL] TIMEOUT: $t — best checkpoint: train=$tr%.4f eval=$ev2%.4f ($toMsg)")
-                  pw.println(f"$t,false,$tr,$ev2,0,0,true")
+                  pw.println(f"$t,false,$tr,$ev2,0,0,true,${isSeeded(t)},${tr == 1.0}")
                 case None =>
                   println(s"[RunPL] TIMEOUT: $t ($toMsg)")
-                  pw.println(s"$t,false,0.0,0.0,0,0,true")
+                  pw.println(s"$t,false,0.0,0.0,0,0,true,${isSeeded(t)},false")
               }
               pw.flush()
 
             case Right((ok, trainAcc, evalAcc, learnMs, size)) =>
-              pw.println(s"$t,$ok,$trainAcc,$evalAcc,$learnMs,$size,false")
+              pw.println(s"$t,$ok,$trainAcc,$evalAcc,$learnMs,$size,false,${isSeeded(t)},${ok && trainAcc == 1.0}")
               pw.flush()
           }
         }

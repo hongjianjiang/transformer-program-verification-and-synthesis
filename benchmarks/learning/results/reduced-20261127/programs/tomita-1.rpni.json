@@ -1,0 +1,1 @@
+{"alphabet": ["a", "b"], "start": 0, "accepting": [0], "delta": {"0": {"b": 0, "a": 1}, "1": {"a": 1, "b": 1}}}

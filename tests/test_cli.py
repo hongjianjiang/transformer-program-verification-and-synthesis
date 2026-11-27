@@ -41,6 +41,24 @@ class CliTests(unittest.TestCase):
         self.assertEqual(rasp.classify_abc(0, 'Property proved. Time = 0.1'), ('PROVED', 0))
         self.assertEqual(rasp.classify_abc(0, 'Output 0 of miter "model" was asserted in frame 2.'), ('NOT PROVED', 2))
 
+    def test_brasp_empty_word_counterexample_is_not_proved_on_every_route(self):
+        # The compiler decides the empty word itself; no backend may run or claim a proof.
+        for route in rasp.BRASP_ROUTES:
+            args = rasp.parser().parse_args(['brasp', 'verify', 'equivalent', 'a.brasp', 'b.brasp', '--route', route])
+            done = rasp.subprocess.CompletedProcess([], rasp.EMPTY_WORD_COUNTEREXAMPLE)
+            out = io.StringIO()
+            with patch.object(rasp, 'classpath', return_value='/classes'), \
+                    patch.object(rasp, 'empty_word_violates', return_value=False), \
+                    patch.object(rasp.shutil, 'which', return_value='/bin/abc'), \
+                    patch.object(rasp.subprocess, 'run', return_value=done) as run, \
+                    patch.object(rasp, 'run_abc') as abc, patch.object(rasp, 'run_baseline') as baseline, \
+                    contextlib.redirect_stdout(out):
+                self.assertEqual(rasp.verify_brasp(args), 2, route)
+            self.assertEqual(out.getvalue().strip(), 'NOT PROVED', route)
+            self.assertEqual(run.call_count, 1, route)
+            abc.assert_not_called()
+            baseline.assert_not_called()
+
     def test_brasp_route_defaults_to_circuit_and_lists_baselines(self):
         args = rasp.parser().parse_args(['brasp', 'verify', 'empty', 'p.brasp'])
         self.assertEqual(args.route, 'circuit')
@@ -125,3 +143,12 @@ class CliTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+    def test_brasp_nonempty_flag_reaches_the_compiler(self):
+        args = rasp.parser().parse_args(['brasp', 'verify', 'equivalent', 'a.brasp', 'b.brasp', '--nonempty'])
+        done = rasp.subprocess.CompletedProcess([], 1)
+        with patch.object(rasp, 'classpath', return_value='/classes'), \
+                patch.object(rasp.shutil, 'which', return_value='/bin/abc'), \
+                patch.object(rasp.subprocess, 'run', return_value=done) as run:
+            rasp.verify_brasp(args)
+        self.assertEqual(run.call_args.args[0][-1], '--nonempty')

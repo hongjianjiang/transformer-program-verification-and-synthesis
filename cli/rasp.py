@@ -19,6 +19,8 @@ LTLF_ROUTES = ('aalta', 'lydia', 'lisa', 'black')
 NUSMV_ROUTES = ('nusmv-bdd', 'nusmv-bmc')
 NUSMV_CIRCUIT_ROUTES = ('nusmv-circuit-bdd', 'nusmv-circuit-kind')
 BRASP_ROUTES = ('circuit', *CIRCUIT_ROUTES, *LTLF_ROUTES, *NUSMV_ROUTES, *NUSMV_CIRCUIT_ROUTES)
+# brasp.synthesis.VerificationModel exit code: the bad language contains the empty word.
+EMPTY_WORD_COUNTEREXAMPLE = 2
 
 
 def absolute(value):
@@ -334,7 +336,13 @@ def verify_brasp(args):
             target = str(Path(directory) / 'bad.brasp')
         compile_cmd = ['java', '-Xss16m', '-cp', cp, 'brasp.synthesis.VerificationModel',
                        args.relation, args.input, args.other or '-', target]
+        if args.nonempty:
+            compile_cmd.append('--nonempty')
         compiled = subprocess.run(compile_cmd, timeout=max(.001, deadline - time.monotonic()))
+        if compiled.returncode == EMPTY_WORD_COUNTEREXAMPLE:
+            # Decided by the evaluator: no backend sees the empty word (see VerificationModel).
+            print('NOT PROVED')
+            return 2
         if compiled.returncode:
             return 1
         if args.route in CIRCUIT_ROUTES:

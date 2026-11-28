@@ -12,6 +12,8 @@
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 % Literature sweep: filled from benchmarks/literature/results/learning.jsonl
 \input{sweep-numbers}
+% FLaRe/classic sweep and synthesis: filled from benchmarks/learning/results by summarize_paper.py
+\input{learning-numbers}
 
 \lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,keepspaces=true,
         commentstyle=\itshape\color{gray},morecomment=[l]{\#}}
@@ -45,7 +47,11 @@ most 88 for any route that eliminates that variable first. For \crasp, \tool
 integrates and hardens the verifier and learner of our earlier work. On 32
 languages from the literature, verification refutes \SweepFitWrong{} learned
 programs that fit their training data, 13 of which score 100\% on held-out data.
-We release 36 benchmark languages with datasets and checked reference programs.
+Counterexamples feed back into learning: \tool's synthesis loop adds each
+refuting word to the sample and learns again, and ends with a program proved
+equivalent to the reference in \SynthProved{} of \SynthRuns{} runs.
+We release 36 benchmark languages with datasets and checked reference programs,
+and a suite of 19 classic languages in the FLaRe format.
 \end{abstract}
 
 \section{Introduction}
@@ -100,9 +106,10 @@ second variable, as off-the-shelf LTL and LTLf tools require, can blow the formu
 up exponentially; as both approaches are routes of one framework, they can be
 compared on identical inputs.
 
-Our third contribution is a learn-then-verify workflow with a new \brasp learner
-and the \crasp learner of~\cite{jiang2026synthesis}, made to compose with
-verification. Our fourth is a set of 36 benchmark languages from the literature,
+Our third contribution is a counterexample-guided synthesis loop: \tool learns a
+program with a new \brasp learner or the \crasp learner
+of~\cite{jiang2026synthesis}, verifies it, and adds each counterexample word to
+the sample until the program is proved correct. Our fourth is a set of 36 benchmark languages from the literature,
 from Tomita grammars~\cite{tomita1982} to Dwyer patterns~\cite{dwyer1999}, with
 ground truths, datasets and checked reference programs. Our experiments show that the direct encoding decides
 eleven more \brasp instances than any elimination route, and that verification
@@ -451,6 +458,30 @@ followed at run time, but Lustre rejects every such cycle (a learned
 worst score and refuses to save one; cycles through earlier positions
 (\texttt{\#<(}$k$\texttt{)}, $k\geq1$) remain allowed.
 
+\paragraph{Scoring.} Every search step scores the whole sample, so scoring
+dominates learning time. \tool scores \brasp candidates with a compiled
+evaluator: words are arrays of symbol indices, the values of each definition over
+a word form one Boolean array, an attention scans the strict past only up to its
+first (leftmost) or last (rightmost) match, and a candidate that differs from the
+current program in one slot reuses the arrays of every definition that does not
+depend on that slot. Scores are exact, so a seed yields the same search and the
+same program as the reference evaluator; on FLaRe's \texttt{marked-copy} and
+\texttt{even-pairs}, 20{,}000 evaluations take 11\,s and 4.6\,s instead of
+247\,s and 104\,s.
+
+\paragraph{Counterexample-guided synthesis.}
+\texttt{rasp }\textit{dialect}\texttt{ synthesize} closes the loop between learning
+and verification in the style of CEGIS~\cite{solarlezama2006sketching} and of
+equivalence queries~\cite{angluin1987lstar}. Given a sample $S$ and a reference
+program $R$, it learns $P$ from $S$ and checks $L(P)=L(R)$; if the check returns a
+counterexample $w$, it adds $w$ to $S^+$ if $w\in L(R)$ and to $S^-$ otherwise, and
+learns again, until the check succeeds or a round limit is reached. The
+counterexample is decoded from the back end's trace (ABC's input trace through
+the circuit's symbol encoding, Kind2's input stream up to the end-of-stream
+marker) and replayed on both programs before it is added. Since $w$ is a word on
+which $P$ errs, it is never already in $S$ when $P$ fits $S$; when the learner
+exhausts its budget without fitting $S$, the next round retries with a new seed.
+
 \paragraph{Implementation.} \tool has about 13{,}000 lines of Scala~3 and 5{,}600
 lines of Python; ABC, Kind2~3.0.0, Aalta and NuSMV~2.7.1 are pinned.
 
@@ -476,7 +507,13 @@ literature~\cite{tomita1982,bhattamishra2020,weiss2021rasp,dwyer1999,vanderpoel2
 (Tomita grammars, Dyck languages, counter languages, Dwyer patterns, subregular
 classes), each with a Python ground truth, training (lengths 1--20), test (21--60)
 and exhaustive splits, and 21 \brasp and 29 \crasp reference programs checked
-against the ground truth.
+against the ground truth. In addition, we generated 19 classic languages in
+FLaRe's format (Tomita grammars, star-free tasks such as \texttt{contains-aba},
+$(aa)^*$, Dyck-1, $\#_a=\#_b$, $a^nb^n$ and $a^nb^nc^n$), sampled exactly from each
+language's automaton with near-miss negatives, with 23 checked \brasp and \crasp
+reference programs. The learning sweep and the synthesis runs ran four processes
+in parallel on the same machine, which throttled its clock to 56--75\% of the
+nominal speed; their times are comparable only within those experiments.
 
 \subsection{Comparison of \brasp Verification Routes}
 Figure~\ref{fig:decided} shows the number of instances decided by each engine. The
@@ -534,18 +571,53 @@ still much cheaper to solve; on dot-depth with $k=3{,}200$, the direct circuit t
 however: on \texttt{since} with $k=3{,}000$, elimination is 2.5 times faster.
 
 \subsection{Learning and Verifying Learned Programs}
-\paragraph{FLaRe.}
-We verified all 34 \brasp and \crasp programs learned on the FLaRe tasks
-\texttt{first}, \texttt{repeat-01} and \texttt{even-pairs}, for which reference
-programs exist. Twelve are proved equivalent to their reference and 22 are refuted,
-each within 1.8\,s (median of 3 runs). Every proved program scores 100\% on the
-length-500 test split. One refuted program fits all of its training words: the
-\texttt{even-pairs} program of Example~\ref{ex:session}, with 99.98\% on test. Two further
-\texttt{even-pairs} programs score 99.86\% and differ from the reference
-\emph{only} on the empty word; an earlier version of \tool reported them as
-equivalent, which led to the separate treatment of the empty word described in
-Section~\ref{sec:reduction}.
+\paragraph{FLaRe and classic suites.}
+We ran \brasp, \crasp and, as a baseline, the RPNI state-merging DFA
+learner~\cite{oncina1992rpni} on the 18 FLaRe tasks and the 19 classic
+languages: 5 seeds per program learner (RPNI is deterministic), each on the first
+300 training words with the default budget (20{,}000 iterations $\times$ 5
+restarts, 2\,h limit), and verified every learned program for which a reference
+exists. Table~\ref{tab:flare} summarizes the \LearnRuns{} runs. Expressiveness
+shows up exactly: \brasp fits its sample only on star-free languages (0 of
+\LearnBraspNonSfRuns{} runs otherwise), while \crasp fits every counting language
+of the suites ($(aa)^*$, $a^nb^n$, $a^nb^nc^n$, $\#_a=\#_b$, Dyck-1, majority).
+Of the \LearnFitWithRef{} fitting programs with a reference, \LearnFitProved{} are
+proved equivalent and \LearnFitRefuted{} are refuted; every refuted one scores at
+least 99\% on the test split, which reaches length 500 on FLaRe.
+Table~\ref{tab:cex} lists decoded counterexamples. All five \brasp programs for
+\texttt{first} reject the word $b$: it occurs 121 times in FLaRe's training set,
+but not among the 300 words the learner saw. The \crasp programs for $a^nb^n$,
+$(ba)^*$ and $a^nb^nc^n$ fit their samples and score 99.8--99.9\%, yet accept
+$ababab$, $abba$ and $bac$: they compare counts without checking order. RPNI fits
+every sample, but its automata generalize only on regular languages (mean test
+accuracy 0.59 on non-regular ones), and all four with a reference are refuted.
+Kind2 returned UNKNOWN within 600\,s for \LearnFitUnknown{} fitting \crasp programs
+(all five for Dyck-1). Verification took at most \LearnVerifyMaxBrasp\,s for
+\brasp and \LearnVerifyMaxCrasp\,s for decided \crasp checks.
 
+\begin{table}[t]
+\caption{Learning followed by verification on FLaRe and the classic suite (5 seeds
+per language and program learner, one RPNI run). ``Ref.'' counts runs with a
+reference program; ``Fit, refuted'' programs fit their sample but are refuted;
+the last column is the mean accuracy on the test split.}\label{tab:flare}
+\centering\scriptsize
+\input{learning-table}
+\end{table}
+
+\begin{table}[t]
+\caption{Counterexamples decoded by \tool for learned programs that fit their
+sample (seed 1 unless stated), with the answers of the learned and the reference
+program.}\label{tab:cex}
+\centering\scriptsize
+\begin{tabular}{@{}lllcc@{}}\toprule
+Language & Learner & Word & Learned & Reference\\\midrule
+\texttt{first} (FLaRe) & \brasp, seeds 1--5 & $b$ & reject & accept\\
+\texttt{even-pairs} (FLaRe) & \brasp, seed 2 & $aa$ & reject & accept\\
+$a^nb^n$ & \crasp & $ababab$ & accept & reject\\
+$(ba)^*$ (Tomita 2) & \crasp & $abba$ & accept & reject\\
+$a^nb^nc^n$ & \crasp & $bac$ & accept & reject\\\bottomrule
+\end{tabular}
+\end{table}
 
 \paragraph{Literature languages.}
 We ran both learners with 3 seeds on every literature language that has a
@@ -642,8 +714,10 @@ We introduced \tool, a framework that learns transformer programs and ships them
 through a common reduction and standard intermediate forms, to existing model
 checkers. Keeping the second variable decides the most \brasp instances, and
 learned programs that are perfect on held-out data are refuted by one-letter words.
-Future work includes further dialects, feeding counterexamples back to the
-learners, and verifying programs extracted from trained transformers. Source code, benchmarks and a container with all solvers
+Feeding counterexamples back into the learner turns most refuted programs into
+proved ones within a few rounds. Future work includes further dialects, replacing
+the reference program by other oracles, and verifying programs extracted from
+trained transformers. Source code, benchmarks and a container with all solvers
 are at \todo{Zenodo DOI}.
 
 \bibliographystyle{splncs04}

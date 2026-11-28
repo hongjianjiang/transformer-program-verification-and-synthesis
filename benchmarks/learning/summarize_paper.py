@@ -149,6 +149,10 @@ def main():
         out += macro('SynthFirstProved', sum(1 for r in syn if r['first_round'] and
                                              r['first_round'].get('verify') == 'PROVED'))
         out += macro('SynthMaxRounds', max((r['rounds'] for r in allp), default=0))
+    else:  # synthesis results not yet available
+        for name in ('SynthRuns', 'SynthProved', 'SynthFirstProved', 'SynthMaxRounds'):
+            out += macro(name, '\\textbf{??}')
+        (args.out / 'synth-table.tex').write_text('\\textbf{(synthesis runs pending)}\n')
     (args.out / 'learning-numbers.tex').write_text(out)
     print(out + table)
 

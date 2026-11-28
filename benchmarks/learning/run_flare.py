@@ -25,6 +25,8 @@ Example (smoke test):
 """
 import argparse
 import json
+import os
+import signal
 from pathlib import Path
 import subprocess
 import sys
@@ -37,6 +39,20 @@ RASP = ROOT / 'rasp'
 SPLITS = ('validation-short', 'validation-long', 'test')
 LEARN_STATUS = {0: 'fits', 2: 'exhausted', 1: 'error'}
 VERDICT = {0: 'PROVED', 2: 'NOT PROVED', 3: 'UNKNOWN'}
+
+
+def run_group(cmd, timeout):
+    """subprocess.run with a timeout that kills the whole process group:
+    `rasp` starts a JVM, and killing only the wrapper on timeout leaves the
+    JVM running (and competing for CPU with the next run)."""
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
+    try:
+        out, err = proc.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        os.killpg(proc.pid, signal.SIGKILL)
+        proc.communicate()
+        raise
+    return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
 
 
 def subset(src, dst, limit, drop_empty):
@@ -72,7 +88,7 @@ def run_one(args, lang, learner, seed, alphabet, work):
               'config': vars(args).get('tag')}
     start = time.monotonic()
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=args.timeout)
+        proc = run_group(cmd, args.timeout)
         record['learn_status'] = LEARN_STATUS.get(proc.returncode, f'exit {proc.returncode}')
         record['learn_log'] = proc.stderr.strip().splitlines()[-1:] if proc.stderr.strip() else []
     except subprocess.TimeoutExpired:
@@ -108,7 +124,7 @@ def verify(args, learner, reference, program):
     cmd = [str(RASP), learner, 'verify', 'equivalent', str(reference), str(program)]
     start = time.monotonic()
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=args.verify_timeout)
+        proc = run_group(cmd, args.verify_timeout)
         verdict = VERDICT.get(proc.returncode, 'error')
         tail = (proc.stdout + proc.stderr).strip().splitlines()[-2:]
     except subprocess.TimeoutExpired:

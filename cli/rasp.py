@@ -59,11 +59,34 @@ def parser():
             learn.add_argument('--slots', type=positive, default=6)
             learn.add_argument('--depth', type=nonnegative, default=2)
             learn.add_argument('--tokens', action='store_true')
+            learn.add_argument('--threads', type=positive, default=1,
+                               help='parallel sample scoring (default 1; the result does not depend on it)')
             learn.add_argument('--balanced', action=argparse.BooleanOptionalAction, default=True,
                                help='weight errors by class size during search (default: on)')
         else:
             learn.add_argument('--bools', type=nonnegative, default=4, help='auxiliary Boolean rules, excluding Out')
             learn.add_argument('--counts', type=nonnegative, default=3)
+        synth = actions.add_parser('synthesize', help='learn, verify against a reference, add the '
+                                   'counterexample to the data, and repeat until PROVED')
+        synth.add_argument('--data', required=True, type=absolute, help='initial +,word / -,word samples')
+        synth.add_argument('--alphabet', required=True, help='comma-separated single-character symbols')
+        synth.add_argument('--reference', required=True, type=absolute, help='program defining the target language')
+        synth.add_argument('--out', required=True, type=absolute, help='final learned program')
+        synth.add_argument('--rounds', type=positive, default=10, help='maximum learn-verify rounds (default 10)')
+        synth.add_argument('--log', type=absolute, help='write one JSON line per round to this file')
+        synth.add_argument('--seed', type=int, default=0)
+        synth.add_argument('--iters', type=nonnegative, default=20000)
+        synth.add_argument('--restarts', type=positive, default=4)
+        synth.add_argument('--timeout', type=positive, default=120, help='seconds per verification call')
+        if language == 'brasp':
+            synth.add_argument('--slots', type=positive, default=6)
+            synth.add_argument('--depth', type=nonnegative, default=2)
+            synth.add_argument('--balanced', action=argparse.BooleanOptionalAction, default=True)
+            synth.add_argument('--threads', type=positive, default=1)
+            synth.add_argument('--nonempty', action='store_true', help='ignore the empty word when verifying')
+        else:
+            synth.add_argument('--bools', type=nonnegative, default=4)
+            synth.add_argument('--counts', type=nonnegative, default=3)
         evaluate = actions.add_parser('eval', help='evaluate a concrete word')
         evaluate.add_argument('input', type=absolute)
         evaluate.add_argument('word', help='quote the empty word as ""')
@@ -144,6 +167,8 @@ def learn_command(args):
         options = []
         for name in ('data', 'alphabet', 'out', 'seed', 'iters', 'restarts', 'slots', 'depth'):
             options.extend(['--' + name, str(getattr(args, name))])
+        if getattr(args, 'threads', 1) != 1:
+            options.extend(['--threads', str(args.threads)])
         if args.tokens:
             options.append('--tokens')
         if not args.balanced:
@@ -238,11 +263,43 @@ def brasp_jar():
 
 def run_abc(abc, directory, deadline):
     import time
-    solved = subprocess.run([abc, '-c', 'read_aiger model.aig; scleanup; dc2; pdr; print_status'],
+    solved = subprocess.run([abc, '-c', 'read_aiger model.aig; scleanup; dc2; pdr; print_status; write_cex -n cex.txt'],
                             cwd=directory, capture_output=True, text=True,
                             timeout=max(.001, deadline - time.monotonic()))
     print(solved.stdout + solved.stderr, file=sys.stderr, end='')
     return classify_abc(solved.returncode, solved.stdout + solved.stderr)
+
+
+def abc_witness(directory):
+    """Decode ABC's counterexample (write_cex -n) into a word.
+
+    The direct circuit has ceil(log2 |alphabet|) inputs that bit-blast the
+    index of the current symbol (bit k = input k), one frame per position; the
+    symbol table is in the AIGER comment section. The output is asserted at
+    the last position, so the word has one symbol per frame. Inputs that ABC
+    removed as irrelevant are absent and taken as 0. Returns a list of
+    symbols, or None if there is no counterexample file."""
+    cex = Path(directory) / 'cex.txt'
+    if not cex.is_file():
+        return None
+    table = {}
+    for line in (Path(directory) / 'model.aig').read_bytes().split(b'\nc\n', 1)[-1].decode('ascii', 'replace').splitlines():
+        m = re.match(r"symbol = (\d+) represents input symbol '(.*)' ", line)
+        if m:
+            table[int(m.group(1))] = m.group(2)
+    length, bits = None, {}
+    for line in cex.read_text().splitlines():
+        m = re.match(r'# COUNTEREXAMPLE LENGTH: (\d+)', line)
+        if m:
+            length = int(m.group(1))
+        m = re.match(r'pi(\d+)@(\d+)=([01])', line)
+        if m and m.group(3) == '1':
+            bit, frame = int(m.group(1)), int(m.group(2))
+            bits[frame] = bits.get(frame, 0) | (1 << bit)
+    if length is None or not table:
+        return None
+    word = [table.get(bits.get(frame, 0)) for frame in range(length)]
+    return None if None in word else word
 
 
 def classify_baseline(record):
@@ -321,6 +378,7 @@ def verify_brasp(args):
     # empty word at BOS. Decide the empty word here so a difference there is
     # never reported as PROVED.
     if not args.nonempty and empty_word_violates(args, cp, deadline):
+        args.witness = []
         print('counterexample: the empty word', file=sys.stderr)
         print('NOT PROVED')
         return 2
@@ -346,6 +404,11 @@ def verify_brasp(args):
                 return 1
         if uses_abc:
             verdict, code = run_abc(abc, directory, deadline)
+            if code == 2 and args.route == 'circuit':
+                witness = abc_witness(directory)
+                if witness is not None:
+                    args.witness = witness
+                    print('counterexample: ' + (' '.join(witness) or '(empty word)'), file=sys.stderr)
         else:
             verdict, code = run_baseline(args, target, directory, deadline)
         print(verdict)
@@ -362,6 +425,41 @@ def crasp_lustre(args):
         return crasp_to_lustre(Path(args.input), args.output_rule)
     comparison = {'equivalent': Comparison.EQUAL, 'subset': Comparison.SUBSET, 'disjoint': Comparison.DISJOINT}[args.relation]
     return compare_to_lustre(Path(args.input), args.output_rule, Path(args.other), args.other_output_rule, comparison)
+
+
+def crasp_property(args):
+    """The Lustre property object (alphabet map, input stream, EOS code) for a verify call."""
+    sys.path.insert(0, str(ROOT / 'crasp/rasp-translation'))
+    from rasptranslation.api import crasp_to_lustre_property, compare_to_lustre_property, Comparison
+    if args.relation == 'check':
+        return crasp_to_lustre_property(Path(args.input), args.output_rule)
+    comparison = {'equivalent': Comparison.EQUAL, 'subset': Comparison.SUBSET, 'disjoint': Comparison.DISJOINT}[args.relation]
+    return compare_to_lustre_property(Path(args.input), args.output_rule, Path(args.other), args.other_output_rule,
+                                      comparison)
+
+
+def kind2_witness(text, prop):
+    """Decode the input stream of Kind2's falsified property into a word (up to EOS)."""
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError:
+        return None
+    for p in root.findall('.//Property'):
+        if p.get('isCandidate') == 'true' or (p.findtext('Answer') or '').strip().lower() != 'falsifiable':
+            continue
+        for stream in p.iter('Stream'):
+            if stream.get('name') != prop.input_var or stream.get('class') != 'input':
+                continue
+            values = sorted((int(v.get('instant')), int(v.text.strip())) for v in stream.findall('Value'))
+            word = []
+            for _, code in values:
+                if code in (prop.eos, prop.eternity):
+                    break
+                if code not in prop.alphabet_map:
+                    return None
+                word.append(prop.alphabet_map[code])
+            return word
+    return None
 
 
 def classify_kind2(code, text):
@@ -395,8 +493,121 @@ def verify_crasp(args):
     # Preserve raw diagnostics and counterexamples on stderr.
     print(solved.stdout + solved.stderr, file=sys.stderr, end='')
     verdict, code = classify_kind2(solved.returncode, solved.stdout)
+    if code == 2 and args.operation == 'verify':
+        try:
+            witness = kind2_witness(solved.stdout, crasp_property(args))
+        except Exception:  # decoding is best effort; the verdict stands
+            witness = None
+        if witness is not None:
+            args.witness = witness
+            print('counterexample: ' + (' '.join(witness) or '(empty word)'), file=sys.stderr)
     print(verdict)
     return code
+
+
+def accepts(language, program, word):
+    """Evaluate a program on a word given as a list of single-character symbols."""
+    text = ''.join(word)
+    command = java('brasp', 'brasp.Translator', [program, '--word', text]) if language == 'brasp' else \
+        java('crasp', 'cli.Evaluate', [program, 'Out', text])
+    result = subprocess.run(command, cwd=ROOT / language, capture_output=True, text=True)
+    answer = result.stdout.strip().splitlines()[-1:] if result.returncode == 0 else []
+    if answer not in (['true'], ['false']):
+        raise RuntimeError(f'cannot evaluate {text!r} on {program}: {result.stderr.strip()[-200:]}')
+    return answer == ['true']
+
+
+def synthesize(args):
+    """Counterexample-guided learning: learn, verify against the reference,
+    add the counterexample with its reference label to the samples, repeat.
+
+    Exit 0 when a learned program is PROVED equivalent to the reference,
+    2 when the rounds run out (or the learner cannot fit the samples),
+    3 when verification is inconclusive, 1 on errors."""
+    import time
+    language = args.action
+    alphabet = args.alphabet.split(',')
+    if any(len(a) != 1 for a in alphabet):
+        raise ValueError('synthesize requires single-character symbols')
+    rows = [line.strip() for line in Path(args.data).read_text().splitlines() if line.strip()]
+    if language == 'crasp':
+        rows = [r for r in rows if r not in ('+,', '-,')]  # C-RASP learning is over nonempty words
+    log = Path(args.log).open('w') if args.log else None
+    added = []
+    try:
+        with tempfile.TemporaryDirectory(prefix='rasp-synth-') as work:
+            data = Path(work) / 'data.csv'
+            for round_number in range(1, args.rounds + 1):
+                data.write_text('\n'.join(rows) + '\n')
+                learn = argparse.Namespace(action=language, data=str(data), alphabet=args.alphabet, out=args.out,
+                                           seed=args.seed + round_number - 1, iters=args.iters, restarts=args.restarts)
+                if language == 'brasp':
+                    learn.slots, learn.depth, learn.tokens, learn.balanced = args.slots, args.depth, False, args.balanced
+                    learn.threads = args.threads
+                else:
+                    learn.bools, learn.counts = args.bools, args.counts
+                start = time.monotonic()
+                learned = subprocess.run(learn_command(learn), cwd=ROOT / language, capture_output=True, text=True)
+                learn_seconds = time.monotonic() - start
+                status = {0: 'fits', 2: 'exhausted'}.get(learned.returncode, 'error')
+                record = {'round': round_number, 'samples': len(rows), 'learn': status,
+                          'learn_seconds': round(learn_seconds, 2)}
+                if status == 'error':
+                    print(learned.stderr, file=sys.stderr, end='')
+                    raise RuntimeError(f'learner failed in round {round_number}')
+                verify = argparse.Namespace(action=language, operation='verify', relation='equivalent',
+                                            input=args.reference, other=args.out, timeout=args.timeout, witness=None)
+                if language == 'brasp':
+                    local_abc = ROOT / 'abc/abc'
+                    verify.abc = os.environ.get('ABC_BIN', str(local_abc) if local_abc.is_file() else 'abc')
+                    verify.nonempty, verify.route = args.nonempty, 'circuit'
+                else:
+                    verify.output_rule = verify.other_output_rule = 'Out'
+                    verify.config = verify.kind2 = None
+                start = time.monotonic()
+                with open(os.devnull, 'w') as quiet:  # keep solver transcripts out of the synthesis log
+                    saved = sys.stdout, sys.stderr
+                    sys.stdout = sys.stderr = quiet
+                    try:
+                        code = verify_brasp(verify) if language == 'brasp' else verify_crasp(verify)
+                    finally:
+                        sys.stdout, sys.stderr = saved
+                record['verify'] = {0: 'PROVED', 2: 'NOT PROVED'}.get(code, 'UNKNOWN')
+                record['verify_seconds'] = round(time.monotonic() - start, 2)
+                witness = verify.witness
+                if code == 2 and witness is not None:
+                    label = accepts(language, args.reference, witness)
+                    if accepts(language, args.out, witness) == label:
+                        witness = None  # decoded word does not separate the programs; do not trust it
+                    else:
+                        record['counterexample'] = ''.join(witness)
+                        record['label'] = '+' if label else '-'
+                print(f"round {round_number}: {len(rows)} samples, learn {status} ({learn_seconds:.1f}s), "
+                      f"{record['verify']}" + (f", counterexample {''.join(witness) or '(empty word)'!s} "
+                      f"({record['label']})" if 'counterexample' in record else ''), file=sys.stderr)
+                if log:
+                    log.write(json.dumps(record) + '\n')
+                    log.flush()
+                if code == 0:
+                    print(f'PROVED after {round_number} round(s); added {len(added)} counterexample(s): '
+                          + (', '.join(w or '(empty word)' for w in added) or 'none'))
+                    return 0
+                if code != 2:
+                    print('UNKNOWN: verification inconclusive')
+                    return 3
+                if witness is None:
+                    raise RuntimeError('verification refuted the program but no counterexample word was recovered')
+                line = f"{record['label']},{''.join(witness)}"
+                if line in rows:
+                    print(f'NOT PROVED: the learner cannot fit counterexample {line!r} (already in the samples)')
+                    return 2
+                rows.append(line)
+                added.append(''.join(witness))
+        print(f'NOT PROVED after {args.rounds} round(s); added {len(added)} counterexample(s)')
+        return 2
+    finally:
+        if log:
+            log.close()
 
 
 def main(argv=None):
@@ -416,6 +627,8 @@ def main(argv=None):
         language = args.action
         if args.operation == 'learn':
             return subprocess.run(learn_command(args), cwd=ROOT / language).returncode
+        if args.operation == 'synthesize':
+            return synthesize(args)
         if args.operation == 'eval':
             command = java(language, 'brasp.Translator', [args.input, '--word', args.word]) if language == 'brasp' else \
                 java(language, 'cli.Evaluate', [args.input, args.output_rule, args.word])

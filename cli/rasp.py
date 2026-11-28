@@ -19,6 +19,8 @@ LTLF_ROUTES = ('aalta', 'lydia', 'lisa', 'black')
 NUSMV_ROUTES = ('nusmv-bdd', 'nusmv-bmc')
 NUSMV_CIRCUIT_ROUTES = ('nusmv-circuit-bdd', 'nusmv-circuit-kind')
 BRASP_ROUTES = ('circuit', *CIRCUIT_ROUTES, *LTLF_ROUTES, *NUSMV_ROUTES, *NUSMV_CIRCUIT_ROUTES)
+# brasp.synthesis.VerificationModel exit code: the bad language contains the empty word.
+EMPTY_WORD_COUNTEREXAMPLE = 2
 
 
 def absolute(value):
@@ -392,7 +394,14 @@ def verify_brasp(args):
             target = str(Path(directory) / 'bad.brasp')
         compile_cmd = ['java', '-Xss16m', '-cp', cp, 'brasp.synthesis.VerificationModel',
                        args.relation, args.input, args.other or '-', target]
+        if args.nonempty:
+            compile_cmd.append('--nonempty')
         compiled = subprocess.run(compile_cmd, timeout=max(.001, deadline - time.monotonic()))
+        if compiled.returncode == EMPTY_WORD_COUNTEREXAMPLE:
+            # Decided by the evaluator: no backend sees the empty word (see VerificationModel).
+            args.witness = []
+            print('NOT PROVED')
+            return 2
         if compiled.returncode:
             return 1
         if args.route in CIRCUIT_ROUTES:
@@ -479,6 +488,28 @@ def classify_kind2(code, text):
     return 'UNKNOWN', 3
 
 
+def kind2_bounded_depth(text):
+    """Steps Kind2's BMC checked without a counterexample for every undecided property.
+
+    Kind2 reports <TrueFor>k</TrueFor> on a property it could not decide: no
+    counterexample exists in the first k instants. The end-of-stream marker
+    takes one instant, so every word of length < k was checked. This is a
+    bounded result, never a proof; None when Kind2 reports no depth."""
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError:
+        return None
+    depths = []
+    for p in root.findall('.//Property'):
+        if p.get('isCandidate') == 'true' or (p.findtext('Answer') or '').strip().lower() == 'valid':
+            continue
+        true_for = (p.findtext('TrueFor') or '').strip()
+        if not true_for.isdigit():
+            return None
+        depths.append(int(true_for))
+    return min(depths) if depths else None
+
+
 def verify_crasp(args):
     configuration = tomllib.loads(Path(args.config).read_text()) if args.config else {}
     local_kind2 = ROOT / 'kind2/bin/kind2'
@@ -501,6 +532,9 @@ def verify_crasp(args):
         if witness is not None:
             args.witness = witness
             print('counterexample: ' + (' '.join(witness) or '(empty word)'), file=sys.stderr)
+    depth = kind2_bounded_depth(solved.stdout) if verdict == 'UNKNOWN' else None
+    if depth:
+        print(f'bounded: no counterexample on words of length < {depth} (not a proof)', file=sys.stderr)
     print(verdict)
     return code
 

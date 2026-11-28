@@ -41,6 +41,24 @@ class CliTests(unittest.TestCase):
         self.assertEqual(rasp.classify_abc(0, 'Property proved. Time = 0.1'), ('PROVED', 0))
         self.assertEqual(rasp.classify_abc(0, 'Output 0 of miter "model" was asserted in frame 2.'), ('NOT PROVED', 2))
 
+    def test_brasp_empty_word_counterexample_is_not_proved_on_every_route(self):
+        # The compiler decides the empty word itself; no backend may run or claim a proof.
+        for route in rasp.BRASP_ROUTES:
+            args = rasp.parser().parse_args(['brasp', 'verify', 'equivalent', 'a.brasp', 'b.brasp', '--route', route])
+            done = rasp.subprocess.CompletedProcess([], rasp.EMPTY_WORD_COUNTEREXAMPLE)
+            out = io.StringIO()
+            with patch.object(rasp, 'classpath', return_value='/classes'), \
+                    patch.object(rasp, 'empty_word_violates', return_value=False), \
+                    patch.object(rasp.shutil, 'which', return_value='/bin/abc'), \
+                    patch.object(rasp.subprocess, 'run', return_value=done) as run, \
+                    patch.object(rasp, 'run_abc') as abc, patch.object(rasp, 'run_baseline') as baseline, \
+                    contextlib.redirect_stdout(out):
+                self.assertEqual(rasp.verify_brasp(args), 2, route)
+            self.assertEqual(out.getvalue().strip(), 'NOT PROVED', route)
+            self.assertEqual(run.call_count, 1, route)
+            abc.assert_not_called()
+            baseline.assert_not_called()
+
     def test_brasp_route_defaults_to_circuit_and_lists_baselines(self):
         args = rasp.parser().parse_args(['brasp', 'verify', 'empty', 'p.brasp'])
         self.assertEqual(args.route, 'circuit')
@@ -125,3 +143,26 @@ class CliTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+    def test_brasp_nonempty_flag_reaches_the_compiler(self):
+        args = rasp.parser().parse_args(['brasp', 'verify', 'equivalent', 'a.brasp', 'b.brasp', '--nonempty'])
+        done = rasp.subprocess.CompletedProcess([], 1)
+        with patch.object(rasp, 'classpath', return_value='/classes'), \
+                patch.object(rasp.shutil, 'which', return_value='/bin/abc'), \
+                patch.object(rasp.subprocess, 'run', return_value=done) as run:
+            rasp.verify_brasp(args)
+        self.assertEqual(run.call_args.args[0][-1], '--nonempty')
+
+    def test_kind2_bounded_depth_is_reported_only_for_undecided_properties(self):
+        def prop(answer, true_for=None, candidate=False):
+            extra = f'<TrueFor>{true_for}</TrueFor>' if true_for is not None else ''
+            flag = ' isCandidate="true"' if candidate else ''
+            return f'<Property name="p"{flag}><Answer>{answer}</Answer>{extra}</Property>'
+        xml = lambda *ps: '<Results>' + ''.join(ps) + '</Results>'
+        self.assertEqual(rasp.kind2_bounded_depth(xml(prop('unknown', 16), prop('valid'))), 16)
+        self.assertEqual(rasp.kind2_bounded_depth(xml(prop('unknown', 16), prop('unknown', 9))), 9)
+        self.assertEqual(rasp.kind2_bounded_depth(xml(prop('unknown', 16), prop('unknown', 3, True))), 16)
+        self.assertIsNone(rasp.kind2_bounded_depth(xml(prop('unknown'))))
+        self.assertIsNone(rasp.kind2_bounded_depth('not xml'))
+        # A bounded depth never turns UNKNOWN into PROVED.
+        self.assertEqual(rasp.classify_kind2(0, xml(prop('unknown', 1000))), ('UNKNOWN', 3))

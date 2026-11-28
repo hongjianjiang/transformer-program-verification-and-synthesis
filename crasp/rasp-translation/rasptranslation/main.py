@@ -60,7 +60,7 @@ from rasptranslation.api import (
     crasp_to_lustre,
     parse_word,
 )
-from rasptranslation.checkers.kind2 import Kind2Config
+from rasptranslation.checkers.kind2 import Kind2Config, Kind2Status
 from rasptranslation.checkers.runners import check_kind2
 from rasptranslation.rasp.parsers import parse_crasp
 from rasptranslation.translation.properties_translators import (
@@ -97,19 +97,30 @@ class Config:
             )
 
 
-def check_and_print(config: Config, prop: LustreProperty):
-    has_cex = False
-    for cex in check_kind2(
+# Output protocol (read by crasp/src/main/scala/Utils/Verify.scala):
+#   "Counter example: <word>"  one line per counter example (property fails)
+#   "No counter example"       only when Kind2 proved the property valid
+#   "Unknown: <reason>"        Kind2 did not decide (timeout, incomplete
+#                              induction, crash); exit code UNKNOWN_EXIT
+UNKNOWN_EXIT = 3
+
+
+def check_and_print(config: Config, prop: LustreProperty) -> int:
+    outcome = check_kind2(
         config.kind2_config,
         prop,
         config.num_counter_examples,
-    ):
-        has_cex = True
-        decoded = " ".join(prop.alphabet_map[i] for i in cex)
-        print(f"Counter example: {decoded}")
-
-    if not has_cex:
+    )
+    if outcome.status is Kind2Status.FALSIFIABLE:
+        for cex in outcome.counter_examples:
+            decoded = " ".join(prop.alphabet_map[i] for i in cex)
+            print(f"Counter example: {decoded}")
+        return 0
+    if outcome.status is Kind2Status.VALID:
         print("No counter example")
+        return 0
+    print(f"Unknown: {outcome.reason}")
+    return UNKNOWN_EXIT
 
 
 def do_translate(
@@ -161,7 +172,7 @@ def do_check(
     output: str,
 ):
     prop = translate_check_file(crasp_file, output)
-    check_and_print(config, prop)
+    return check_and_print(config, prop)
 
 
 def do_compare(
@@ -179,7 +190,7 @@ def do_compare(
         output2,
         comparison,
     )
-    check_and_print(config, prop)
+    return check_and_print(config, prop)
 
 
 def do_robust(
@@ -197,7 +208,7 @@ def do_robust(
         distance,
         word,
     )
-    check_and_print(config, prop)
+    return check_and_print(config, prop)
 
 
 def do_accept(
@@ -219,15 +230,16 @@ def do_accept(
 
     prop = translate_word_acceptance(crasp, output, word)
 
-    has_cex = False
-    for _ in check_kind2(config.kind2_config, prop, num_counter_examples=1):
-        has_cex = True
-        break
-
-    if has_cex:
+    outcome = check_kind2(config.kind2_config, prop, num_counter_examples=1)
+    if outcome.status is Kind2Status.FALSIFIABLE:
         print("Accepted")
-    else:
+        return 0
+    if outcome.status is Kind2Status.VALID:
         print("Rejected")
+        return 0
+    # Never guess a label: an undecided run is neither accepted nor rejected.
+    print(f"Unknown: {outcome.reason}")
+    return UNKNOWN_EXIT
 
 
 def main():
@@ -262,13 +274,13 @@ def main():
     config = Config.load(arguments)
 
     if arguments["check"]:
-        do_check(
+        code = do_check(
             config,
             arguments["<crasp>"],
             arguments["<output>"],
         )
     elif arguments["equal"]:
-        do_compare(
+        code = do_compare(
             config,
             arguments["<crasp1>"],
             arguments["<output1>"],
@@ -277,7 +289,7 @@ def main():
             Comparison.EQUAL,
         )
     elif arguments["subset"]:
-        do_compare(
+        code = do_compare(
             config,
             arguments["<crasp1>"],
             arguments["<output1>"],
@@ -286,7 +298,7 @@ def main():
             Comparison.SUBSET,
         )
     elif arguments["disjoint"]:
-        do_compare(
+        code = do_compare(
             config,
             arguments["<crasp1>"],
             arguments["<output1>"],
@@ -295,7 +307,7 @@ def main():
             Comparison.DISJOINT,
         )
     elif arguments["robust"]:
-        do_robust(
+        code = do_robust(
             config,
             arguments["<crasp>"],
             arguments["<output>"],
@@ -304,7 +316,7 @@ def main():
             parse_word(arguments["<word>"]),
         )
     elif arguments["accept"]:
-        do_accept(
+        code = do_accept(
             config,
             arguments["<crasp>"],
             arguments["<output>"],
@@ -313,6 +325,8 @@ def main():
     else:
         # Shouldn't happen because docopt enforces usage, but keep it safe.
         raise SystemExit("Unknown command; see usage in --help.")
+    if code:
+        raise SystemExit(code)
 
 
 if __name__ == "__main__":

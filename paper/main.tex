@@ -661,6 +661,29 @@ Learner & Language class & Runs & Fit & PROVED & Fit, refuted & Test acc.\\\midr
 \end{tabular}
 \end{table}
 
+\subsection{Counterexample-Guided Synthesis}\label{sec:synth-eval}
+We ran \texttt{synthesize} on every FLaRe and classic language with a \brasp
+reference (14 languages), 5 seeds each, from the same 300 training words as the
+sweep and with up to 10 rounds (Table~\ref{tab:synth}). All \SynthProved{} of
+\SynthRuns{} runs end with a program proved equivalent to the reference. The
+first round repeats the sweep (same seed, sample and budget) and proves the same
+\SynthFirstProved{} programs; the other \SynthRefined{} runs, which the sweep left
+refuted or unfitted, are proved after at most \SynthMaxRounds{} rounds and
+\SynthMaxAdded{} added words, within \SynthMaxSeconds\,s (median
+\SynthMedianSeconds\,s). The added words are short words missing from the samples,
+of length at most 5: $b$ for \texttt{first}, $aa$ and $b$ for \texttt{even-pairs},
+$ab$ for \texttt{starts-ab}, $abc$ for \texttt{contains-abc}, and the empty word
+for Tomita~4 and~7. A single counterexample often lets the search fit a sample on
+which it had exhausted its budget.
+% TODO(crasp): C-RASP synthesis runs follow the Kind2 soundness fix.
+
+\begin{table}[t]
+\caption{Counterexample-guided synthesis on the FLaRe and classic languages with
+a reference program (5 seeds each, at most 10 rounds).}\label{tab:synth}
+\centering\scriptsize
+\input{synth-table}
+\end{table}
+
 \subsection{\crasp Verification}\label{sec:crasp-eval}
 To evaluate \crasp verification independently of learning, we ran 89 checks among
 the reference programs whose answers follow from the language definitions: 26

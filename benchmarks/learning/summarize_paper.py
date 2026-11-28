@@ -149,6 +149,10 @@ def main():
         out += macro('SynthFirstProved', sum(1 for r in syn if r['first_round'] and
                                              r['first_round'].get('verify') == 'PROVED'))
         out += macro('SynthMaxRounds', max((r['rounds'] for r in allp), default=0))
+        out += macro('SynthMaxAdded', max((len(set(r['counterexamples'])) for r in syn), default=0))
+        out += macro('SynthMedianSeconds', f"{median([r['seconds'] for r in syn]):.0f}")
+        out += macro('SynthMaxSeconds', f"{max(r['seconds'] for r in syn):.0f}")
+        out += macro('SynthRefined', sum(1 for r in allp if r['rounds'] > 1))
     else:  # synthesis results not yet available
         for name in ('SynthRuns', 'SynthProved', 'SynthFirstProved', 'SynthMaxRounds'):
             out += macro(name, '\\textbf{??}')

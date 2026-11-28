@@ -97,3 +97,33 @@ class LocalSearchSuite extends munit.FunSuite:
     assert(!pruned.subprograms.exists(_.name == "unused"))
     words(4).foreach(w => assertEquals(Brasp.accepts(pruned, w), Brasp.accepts(p, w)))
   }
+
+class FastScorerSuite extends munit.FunSuite:
+  private val alphabet = Vector("a", "b", "c")
+  private def words(max: Int): Vector[Vector[String]] =
+    (0 to max).toVector.flatMap { n =>
+      (0 until n).foldLeft(Vector(Vector.empty[String])) { (prefixes, _) =>
+        for p <- prefixes; a <- alphabet yield p :+ a
+      }
+    }
+  private val sample = words(5)
+
+  test("fast scoring returns exactly the reference search result, at any thread count") {
+    val rng = new scala.util.Random(7)
+    for seed <- 0 until 6 do
+      val data = sample.map(w => LocalSearch.Example(w, rng.nextBoolean())).distinctBy(_.word)
+      for balanced <- Seq(true, false) do
+        val cfg = LocalSearch.Config(seed = seed, iterations = 400, restarts = 2, slots = 5, balanced = balanced)
+        val reference = LocalSearch.learn(alphabet, data, cfg.copy(fastScoring = false))
+        assertEquals(LocalSearch.learn(alphabet, data, cfg), reference, s"seed $seed balanced $balanced")
+        assertEquals(LocalSearch.learn(alphabet, data, cfg.copy(threads = 4)), reference, s"seed $seed threads 4")
+  }
+
+  test("fast scoring agrees with Brasp.accepts on star-free targets that need attention") {
+    // contains "ab" and ends with "c": both need attention over the strict past.
+    val data = sample.map(w => LocalSearch.Example(w, w.sliding(2).contains(Vector("a", "b")) && w.lastOption.contains("c")))
+    val cfg = LocalSearch.Config(seed = 11, iterations = 3000, restarts = 2, slots = 6)
+    val fast = LocalSearch.learn(alphabet, data, cfg.copy(threads = 3))
+    assertEquals(fast, LocalSearch.learn(alphabet, data, cfg.copy(fastScoring = false)))
+    assertEquals(fast.errors, data.count(e => Brasp.accepts(fast.program, e.word) != e.accepted))
+  }

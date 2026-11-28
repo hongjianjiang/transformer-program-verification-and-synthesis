@@ -22,7 +22,13 @@ object LocalSearch:
         * distinct positives are rare (e.g. FLaRe repeat-01); `false` restores
         * the raw error count. */
       balanced: Boolean = true,
+      /** Worker threads for sample scoring (results do not depend on it). */
+      threads: Int = 1,
+      /** Compiled, incremental scoring (`FastScorer`); `false` scores every
+        * candidate with `Brasp.accepts` (reference implementation, same result). */
+      fastScoring: Boolean = true,
   ):
+    require(threads > 0)
     require(iterations >= 0 && restarts > 0 && slots > 0 && expressionDepth >= 0)
     require(startTemperature.isFinite && startTemperature > 0)
     require(cooling.isFinite && cooling > 0 && cooling <= 1)
@@ -102,8 +108,9 @@ object LocalSearch:
     def initial(): Program = Program(
       inputs ++ (inputs.size until names.size).map(fresh), names.last, Some(alphabet.toList))
 
-    def mutate(p: Program): Program =
-      if rng.nextInt(5) == 0 then p.copy(output = names(rng.nextInt(names.size)))
+    /** A neighbour of `p` and the index of the node that changed (-1: output only). */
+    def mutate(p: Program): (Program, Int) =
+      if rng.nextInt(5) == 0 then (p.copy(output = names(rng.nextInt(names.size))), -1)
       else
         val i = inputs.size + rng.nextInt(config.slots)
         val available = names.take(i)
@@ -118,7 +125,7 @@ object LocalSearch:
             if rng.nextBoolean() then LeftmostAttention(n, edit(s, true), v)
             else LeftmostAttention(n, s, edit(v, true))
           case _ => fresh(i)
-        p.copy(subprograms = p.subprograms.updated(i, node))
+        (p.copy(subprograms = p.subprograms.updated(i, node)), i)
 
     val positives = data.count(_.accepted)
     val negatives = data.size - positives
@@ -131,8 +138,7 @@ object LocalSearch:
     /** (weighted error, raw error count, size); zero raw errors = fits. */
     type Score = (Double, Int, Int)
     var evaluations = 0L
-    def score(p: Program): Score =
-      evaluations += 1
+    def referenceScore(p: Program): Score =
       val live = prune(p)
       var weighted = 0.0
       var raw = 0
@@ -140,31 +146,45 @@ object LocalSearch:
         raw += 1
         weighted += (if e.accepted then posWeight else negWeight)
       (weighted, raw, complexity(live))
+    val scorer = if config.fastScoring then Some(FastScorer(names, alphabet, data, config.threads)) else None
+    // A scored program: its score and, with fast scoring, its evaluation state.
+    final case class Scored(program: Program, score: Score, state: Option[FastScorer.State])
+    def scoreFull(p: Program): Scored =
+      evaluations += 1
+      scorer match
+        case Some(f) =>
+          val st = f.full(p)
+          val (w, r) = f.errors(st, posWeight, negWeight)
+          Scored(p, (w, r, complexity(p)), Some(st))
+        case None => Scored(p, referenceScore(p), None)
+    def scoreNeighbour(p: Program, base: Scored, changed: Int): Scored =
+      evaluations += 1
+      scorer match
+        case Some(f) =>
+          val st = f.incremental(p, base.state.get, changed)
+          val (w, r) = f.errors(st, posWeight, negWeight)
+          Scored(p, (w, r, complexity(p)), Some(st))
+        case None => Scored(p, referenceScore(p), None)
     def better(a: Score, b: Score): Boolean =
       a._2 == 0 && b._2 != 0 || (a._2 == 0) == (b._2 == 0) && (a._1 < b._1 || a._1 == b._1 && a._3 < b._3)
     // The bounded size term is strictly below one (weighted) error unit.
     def energy(s: Score): Double = s._1 + 0.1 * math.min(posWeight, negWeight) * s._3 / (s._3 + 1.0)
 
-    var best = initial()
-    var bestScore = score(best)
-    for restart <- 0 until config.restarts if bestScore._2 != 0 do
-      var current = if restart == 0 then best else initial()
-      var currentScore = if restart == 0 then bestScore else score(current)
-      if better(currentScore, bestScore) then
-        best = current
-        bestScore = currentScore
-      var temperature = config.startTemperature
-      var iteration = 0
-      while iteration < config.iterations && bestScore._2 != 0 do
-        val candidate = mutate(current)
-        val candidateScore = score(candidate)
-        if better(candidateScore, bestScore) then
-          best = candidate
-          bestScore = candidateScore
-        val delta = energy(candidateScore) - energy(currentScore)
-        if delta <= 0 || rng.nextDouble() < math.exp(-delta / math.max(temperature, 1e-9)) then
-          current = candidate
-          currentScore = candidateScore
-        temperature *= config.cooling
-        iteration += 1
-    Result(prune(best), bestScore._2, data.size, evaluations)
+    try
+      var best = scoreFull(initial())
+      for restart <- 0 until config.restarts if best.score._2 != 0 do
+        var current = if restart == 0 then best else scoreFull(initial())
+        if better(current.score, best.score) then best = current
+        var temperature = config.startTemperature
+        var iteration = 0
+        while iteration < config.iterations && best.score._2 != 0 do
+          val (program, changed) = mutate(current.program)
+          val candidate = scoreNeighbour(program, current, changed)
+          if better(candidate.score, best.score) then best = candidate
+          val delta = energy(candidate.score) - energy(current.score)
+          if delta <= 0 || rng.nextDouble() < math.exp(-delta / math.max(temperature, 1e-9)) then
+            current = candidate
+          temperature *= config.cooling
+          iteration += 1
+      Result(prune(best.program), best.score._2, data.size, evaluations)
+    finally scorer.foreach(_.close())

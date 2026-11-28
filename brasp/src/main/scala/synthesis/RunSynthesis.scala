@@ -7,10 +7,13 @@ import LocalSearch.*
 /** Separate entry point so existing verification commands remain compatible. */
 object RunSynthesis:
   private val usage = """Usage: brasp.synthesis.RunSynthesis --data FILE --alphabet a,b --out FILE
-    |  [--seed N] [--iters N] [--restarts N] [--slots N] [--depth N] [--tokens] [--no-balanced]
+    |  [--seed N] [--iters N] [--restarts N] [--slots N] [--depth N] [--threads N] [--tokens] [--no-balanced]
+    |  [--reference-scorer]
     |Dataset: one +,word or -,word per line; +, and -, denote the empty word.
     |--tokens interprets words as whitespace-separated symbols instead of characters.
     |Search weights errors by class size (FN/#pos + FP/#neg); --no-balanced counts raw errors.
+    |--threads scores samples in parallel (default 1); the result does not depend on it.
+    |--reference-scorer scores with Brasp.accepts instead of the compiled incremental scorer (slow; same result).
     |Exit codes: 0 = fits samples, 2 = search exhausted, 1 = invalid input.
     |The best candidate is saved even when the search exhausts its budget.
     |Sample consistency does not establish language equivalence.
@@ -35,11 +38,15 @@ object RunSynthesis:
       var options = Map.empty[String, String]
       var tokens = false
       var balanced = true
+      var reference = false
       var i = 0
-      val keys = Set("--data", "--alphabet", "--out", "--seed", "--iters", "--restarts", "--slots", "--depth")
+      val keys = Set("--data", "--alphabet", "--out", "--seed", "--iters", "--restarts", "--slots", "--depth", "--threads")
       while i < args.length do
         if args(i) == "--tokens" then
           tokens = true
+          i += 1
+        else if args(i) == "--reference-scorer" then
+          reference = true
           i += 1
         else if args(i) == "--balanced" || args(i) == "--no-balanced" then
           balanced = args(i) == "--balanced"
@@ -62,6 +69,8 @@ object RunSynthesis:
         slots = int("--slots", defaults.slots),
         expressionDepth = int("--depth", defaults.expressionDepth),
         balanced = balanced,
+        threads = int("--threads", defaults.threads),
+        fastScoring = !reference,
       ))
       // Check that the requested symbols survive the existing textual front end.
       val rendered = BraspText.render(result.program)

@@ -70,6 +70,19 @@ object Verify {
       throw new RuntimeException(s"Unexpected output from verification tool (exit $exitCode):\n$out")
   }
 
+  /** Marker on example files that only supply an alphabet (crasp/examples/tomita-{3,5,6}). */
+  val PlaceholderMarker = "STUB, not a reference program"
+
+  /** Whether `path` is a placeholder rather than a program for its language. */
+  def isPlaceholder(path: String): Boolean = {
+    val f = new File(path)
+    f.isFile && scala.util.Using.resource(scala.io.Source.fromFile(f))(_.mkString).contains(PlaceholderMarker)
+  }
+
+  /** A check involving a placeholder says nothing about the language: never Holds or Fails. */
+  private def placeholderVerdict(paths: String*): Option[Verdict] =
+    paths.find(isPlaceholder).map(p => Verdict.Unknown(s"$p is a placeholder, not a reference program"))
+
   private def runCommand(cmd: Seq[String]): Verdict = {
     val (code, out) = runTool(cmd)
     parseVerdict(code, out)
@@ -89,6 +102,8 @@ object Verify {
    *   - "True" / "False"
    */
   def accept(crasp: String, output: String, word: String): Boolean = {
+    if (isPlaceholder(crasp))
+      throw new RuntimeException(s"$crasp is a placeholder, not a reference program; cannot label words with it")
     val spaced = normalizeWord(word)
 
     val cmd = Seq(
@@ -123,11 +138,13 @@ object Verify {
   // Other checks (unchanged)
   // ----------------------------
   def check(crasp: String, output: String): Verdict = {
+    placeholderVerdict(crasp).foreach(v => return v)
     val cmd = Seq("poetry", "run", "main", "--config=config_example.toml", "check", absPath(crasp), output)
     runCommand(cmd)
   }
 
   def equal(crasp1: String, output1: String, crasp2: String, output2: String): Verdict = {
+    placeholderVerdict(crasp1, crasp2).foreach(v => return v)
     val cmd = Seq(
       "poetry", "run", "main", "--config=config_example.toml",
       "equal",
@@ -139,6 +156,7 @@ object Verify {
   }
 
   def subset(crasp1: String, output1: String, crasp2: String, output2: String): Verdict = {
+    placeholderVerdict(crasp1, crasp2).foreach(v => return v)
     val cmd = Seq(
       "poetry", "run", "main", "--config=config_example.toml",
       "subset",
@@ -150,6 +168,7 @@ object Verify {
   }
 
   def disjoint(crasp1: String, output1: String, crasp2: String, output2: String): Verdict = {
+    placeholderVerdict(crasp1, crasp2).foreach(v => return v)
     val cmd = Seq(
       "poetry", "run", "main", "--config=config_example.toml",
       "disjoint",
@@ -161,6 +180,7 @@ object Verify {
   }
 
   def robustHamming(crasp: String, output: String, distance: Int, word: String): Verdict = {
+    placeholderVerdict(crasp).foreach(v => return v)
     val cmd = Seq(
       "poetry", "run", "main", "--config=config_example.toml",
       "robust",

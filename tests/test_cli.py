@@ -152,3 +152,17 @@ if __name__ == '__main__':
                 patch.object(rasp.subprocess, 'run', return_value=done) as run:
             rasp.verify_brasp(args)
         self.assertEqual(run.call_args.args[0][-1], '--nonempty')
+
+    def test_kind2_bounded_depth_is_reported_only_for_undecided_properties(self):
+        def prop(answer, true_for=None, candidate=False):
+            extra = f'<TrueFor>{true_for}</TrueFor>' if true_for is not None else ''
+            flag = ' isCandidate="true"' if candidate else ''
+            return f'<Property name="p"{flag}><Answer>{answer}</Answer>{extra}</Property>'
+        xml = lambda *ps: '<Results>' + ''.join(ps) + '</Results>'
+        self.assertEqual(rasp.kind2_bounded_depth(xml(prop('unknown', 16), prop('valid'))), 16)
+        self.assertEqual(rasp.kind2_bounded_depth(xml(prop('unknown', 16), prop('unknown', 9))), 9)
+        self.assertEqual(rasp.kind2_bounded_depth(xml(prop('unknown', 16), prop('unknown', 3, True))), 16)
+        self.assertIsNone(rasp.kind2_bounded_depth(xml(prop('unknown'))))
+        self.assertIsNone(rasp.kind2_bounded_depth('not xml'))
+        # A bounded depth never turns UNKNOWN into PROVED.
+        self.assertEqual(rasp.classify_kind2(0, xml(prop('unknown', 1000))), ('UNKNOWN', 3))

@@ -158,3 +158,10 @@ class TestPrintedProtocol:
     def test_accept_labels(self, capsys):
         assert self.printed([Kind2Result(Kind2Status.FALSIFIABLE, [0])], capsys, "accept") == (0, "Accepted")
         assert self.printed([Kind2Result(Kind2Status.VALID)], capsys, "accept") == (0, "Rejected")
+
+    def test_unknown_reports_bounded_depth_but_stays_unknown(self):
+        xml = ('<Results><Property name="p"><Answer>unknown</Answer><TrueFor>16</TrueFor></Property>'
+               '</Results>')
+        result = outcome_of(xml)
+        assert result.status is Kind2Status.UNKNOWN
+        assert "length < 16" in result.reason

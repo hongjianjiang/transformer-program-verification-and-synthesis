@@ -30,3 +30,16 @@ class VerifyVerdictTest extends munit.FunSuite:
     assertEquals(Verify.parseVerdict(0, "Counter example: a b __eos__\nCounter example: b __eos__"),
       Verdict.Fails("a b\nb"))
   }
+
+  test("placeholder oracles (tomita-3/5/6 stubs) never verify or label words") {
+    for stub <- List("examples/tomita-3.crasp", "examples/tomita-5.crasp", "examples/tomita-6.crasp") do
+      assert(Verify.isPlaceholder(stub), stub)
+      // Decided before any tool runs, so this needs no Poetry or Kind2.
+      Verify.equal("examples/tomita-2.crasp", "Out", stub, "Out") match
+        case Verdict.Unknown(reason) => assert(reason.contains("placeholder"), reason)
+        case other => fail(s"$stub gave $other")
+      assert(Verify.subset(stub, "Out", "examples/tomita-2.crasp", "Out").isInstanceOf[Verdict.Unknown])
+      intercept[RuntimeException](Verify.accept(stub, "Out", "ab"))
+    assert(!Verify.isPlaceholder("examples/tomita-2.crasp"))
+    assert(!Verify.isPlaceholder("examples/anbncn.crasp"))
+  }

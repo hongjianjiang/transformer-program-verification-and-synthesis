@@ -68,6 +68,24 @@ def property_status(root) -> Kind2Status:
     return Kind2Status.UNKNOWN
 
 
+def bounded_depth(root) -> Optional[int]:
+    """Smallest <TrueFor> over undecided properties: Kind2's BMC found no
+    counterexample in that many instants, so no word shorter than it (the
+    end-of-stream marker takes one instant) is a counterexample. Bounded
+    evidence only, never a proof. None when Kind2 reports no depth."""
+    depths = []
+    for p in root.findall(".//Property"):
+        if p.get("isCandidate") == "true":
+            continue
+        if (p.findtext("Answer") or "").strip().lower() == "valid":
+            continue
+        true_for = (p.findtext("TrueFor") or "").strip()
+        if not true_for.isdigit():
+            return None
+        depths.append(int(true_for))
+    return min(depths) if depths else None
+
+
 def get_counter_example(root, cex_node: str, cex_stream: str):
     """Return the stream trace from the FIRST CounterExample (if any).
     If there is no CounterExample, or stream not present, return None."""
@@ -107,8 +125,10 @@ def interpret(stdout: str, cex_node: str, cex_stream: str) -> Kind2Result:
         return Kind2Result(status, cex)
     if status is Kind2Status.VALID:
         return Kind2Result(status)
+    depth = bounded_depth(root)
+    bound = f"; no counterexample on words of length < {depth}" if depth else ""
     return Kind2Result(reason="Kind2 did not decide the property "
-                       "(timeout, incomplete induction or unknown answer)")
+                       f"(timeout, incomplete induction or unknown answer){bound}")
 
 
 class Kind2:

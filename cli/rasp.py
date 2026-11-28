@@ -389,6 +389,28 @@ def classify_kind2(code, text):
     return 'UNKNOWN', 3
 
 
+def kind2_bounded_depth(text):
+    """Steps Kind2's BMC checked without a counterexample for every undecided property.
+
+    Kind2 reports <TrueFor>k</TrueFor> on a property it could not decide: no
+    counterexample exists in the first k instants. The end-of-stream marker
+    takes one instant, so every word of length < k was checked. This is a
+    bounded result, never a proof; None when Kind2 reports no depth."""
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError:
+        return None
+    depths = []
+    for p in root.findall('.//Property'):
+        if p.get('isCandidate') == 'true' or (p.findtext('Answer') or '').strip().lower() == 'valid':
+            continue
+        true_for = (p.findtext('TrueFor') or '').strip()
+        if not true_for.isdigit():
+            return None
+        depths.append(int(true_for))
+    return min(depths) if depths else None
+
+
 def verify_crasp(args):
     configuration = tomllib.loads(Path(args.config).read_text()) if args.config else {}
     local_kind2 = ROOT / 'kind2/bin/kind2'
@@ -403,6 +425,9 @@ def verify_crasp(args):
     # Preserve raw diagnostics and counterexamples on stderr.
     print(solved.stdout + solved.stderr, file=sys.stderr, end='')
     verdict, code = classify_kind2(solved.returncode, solved.stdout)
+    depth = kind2_bounded_depth(solved.stdout) if verdict == 'UNKNOWN' else None
+    if depth:
+        print(f'bounded: no counterexample on words of length < {depth} (not a proof)', file=sys.stderr)
     print(verdict)
     return code
 

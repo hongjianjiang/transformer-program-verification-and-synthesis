@@ -1,0 +1,10 @@
+alphabet a b c
+
+symbol_1 = symbol b
+symbol_2 = symbol c
+node_0 = rightmost(symbol_2@j, symbol_1@i)
+node_1 = rightmost(!(symbol_2@j & symbol_2@i), node_0@j | !symbol_1@j)
+node_4 = leftmost(node_1@j, symbol_1@j)
+node_5 = !node_1 & !node_4
+
+output node_5

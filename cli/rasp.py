@@ -521,8 +521,10 @@ def synthesize(args):
     """Counterexample-guided learning: learn, verify against the reference,
     add the counterexample with its reference label to the samples, repeat.
 
+    Each round uses the next seed. A counterexample that is already in the
+    samples (the learner did not fit them) is not added again.
     Exit 0 when a learned program is PROVED equivalent to the reference,
-    2 when the rounds run out (or the learner cannot fit the samples),
+    2 when the rounds run out,
     3 when verification is inconclusive, 1 on errors."""
     import time
     language = args.action
@@ -599,8 +601,9 @@ def synthesize(args):
                     raise RuntimeError('verification refuted the program but no counterexample word was recovered')
                 line = f"{record['label']},{''.join(witness)}"
                 if line in rows:
-                    print(f'NOT PROVED: the learner cannot fit counterexample {line!r} (already in the samples)')
-                    return 2
+                    # The learner exhausted its budget without fitting a word it already
+                    # has; learn again with the next seed rather than give up.
+                    continue
                 rows.append(line)
                 added.append(''.join(witness))
         print(f'NOT PROVED after {args.rounds} round(s); added {len(added)} counterexample(s)')

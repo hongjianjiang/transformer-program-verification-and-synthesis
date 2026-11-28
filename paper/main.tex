@@ -591,15 +591,22 @@ $(ba)^*$ and $a^nb^nc^n$ fit their samples and score 99.8--99.9\%, yet accept
 $ababab$, $abba$ and $bac$: they compare counts without checking order. RPNI fits
 every sample, but its automata generalize only on regular languages (mean test
 accuracy 0.59 on non-regular ones), and all four with a reference are refuted.
-Kind2 returned UNKNOWN within 600\,s for \LearnFitUnknown{} fitting \crasp programs
-(all five for Dyck-1). Verification took at most \LearnVerifyMaxBrasp\,s for
+Kind2 returned UNKNOWN within 600\,s for the remaining \LearnFitUnknown{} fitting
+\crasp programs (all five for Dyck-1, three for $\#_a=\#_b$, two for
+\texttt{contains-ab}); \tool then reports the depth up to which Kind2 found no
+counterexample. Each of the ten agrees with its reference on all 131{,}070 words of
+length 1--16, so we count them as \emph{bounded-verified}, not as failures. Seven of
+them test position parity, and their equivalence needs invariants that relate
+counts to the position modulo~2, which Kind2's engines did not find. Verification took at most \LearnVerifyMaxBrasp\,s for
 \brasp and \LearnVerifyMaxCrasp\,s for decided \crasp checks.
 
 \begin{table}[t]
 \caption{Learning followed by verification on FLaRe and the classic suite (5 seeds
 per language and program learner, one RPNI run). ``Ref.'' counts runs with a
 reference program; ``Fit, refuted'' programs fit their sample but are refuted;
-the last column is the mean accuracy on the test split.}\label{tab:flare}
+``Bounded'' programs are UNKNOWN for Kind2 but agree with the reference on all
+words up to length 16; the last column is the mean accuracy on the test
+split.}\label{tab:flare}
 \centering\scriptsize
 \input{learning-table}
 \end{table}
@@ -662,20 +669,31 @@ Learner & Language class & Runs & Fit & PROVED & Fit, refuted & Test acc.\\\midr
 \end{table}
 
 \subsection{Counterexample-Guided Synthesis}\label{sec:synth-eval}
-We ran \texttt{synthesize} on every FLaRe and classic language with a \brasp
-reference (14 languages), 5 seeds each, from the same 300 training words as the
-sweep and with up to 10 rounds (Table~\ref{tab:synth}). All \SynthProved{} of
-\SynthRuns{} runs end with a program proved equivalent to the reference. The
-first round repeats the sweep (same seed, sample and budget) and proves the same
-\SynthFirstProved{} programs; the other \SynthRefined{} runs, which the sweep left
-refuted or unfitted, are proved after at most \SynthMaxRounds{} rounds and
-\SynthMaxAdded{} added words, within \SynthMaxSeconds\,s (median
-\SynthMedianSeconds\,s). The added words are short words missing from the samples,
-of length at most 5: $b$ for \texttt{first}, $aa$ and $b$ for \texttt{even-pairs},
-$ab$ for \texttt{starts-ab}, $abc$ for \texttt{contains-abc}, and the empty word
-for Tomita~4 and~7. A single counterexample often lets the search fit a sample on
-which it had exhausted its budget.
-% TODO(crasp): C-RASP synthesis runs follow the Kind2 soundness fix.
+We ran \texttt{synthesize} on every FLaRe and classic language with a reference,
+5 seeds each, from the same 300 training words as the sweep and with up to 10
+rounds (Table~\ref{tab:synth}). For \brasp (\SynthBLanguages{} languages), all
+\SynthBProved{} of \SynthBRuns{} runs end with a program proved equivalent to the
+reference. The first round repeats the sweep (same seed, sample and budget) and
+proves the same \SynthBFirstProved{} programs; the other \SynthBRefined{} runs,
+which the sweep left refuted or unfitted, are proved after at most
+\SynthBMaxRounds{} rounds and \SynthBMaxAdded{} added words, within
+\SynthBMaxSeconds\,s (median \SynthBMedianSeconds\,s). The added words are short
+words missing from the samples, of length at most 5: $b$ for \texttt{first}, $aa$
+and $b$ for \texttt{even-pairs}, $ab$ for \texttt{starts-ab}, $abc$ for
+\texttt{contains-abc}, and the empty word for Tomita~4 and~7. A single
+counterexample often lets the search fit a sample on which it had exhausted its
+budget.
+
+For \crasp (\SynthCLanguages{} languages), \SynthCProved{} of \SynthCRuns{} runs end
+PROVED, \SynthCRefined{} of them after adding counterexamples: $abba$ for
+\texttt{a-before-b}, $bab$ for $a^*b^*$, three or four words such as $abba$, $abbb$
+and $bbaa$ for $(ba)^*$, and six words for one $a^nb^n$ run. The \SynthCRefuted{}
+refuted runs are $a^nb^nc^n$: after 10 rounds the learned programs still accept
+misordered words, and the learner, which compares counts, keeps failing to fit the
+added words. In the \SynthCUnknown{} UNKNOWN runs, Kind2 neither proved nor refuted
+the current candidate within 600\,s; these are the bounded-verified programs of
+Table~\ref{tab:flare} for $\#_a=\#_b$ and Dyck-1, and four $a^nb^n$ runs after
+three to eight rounds of refinement.
 
 \begin{table}[t]
 \caption{Counterexample-guided synthesis on the FLaRe and classic languages with

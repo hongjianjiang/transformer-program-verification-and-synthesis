@@ -82,6 +82,10 @@ its existing automatic `.ltl` copy under `brasp/ltl/`.
 B-RASP compiles the bad language to a direct summary circuit and runs ABC PDR.
 For `empty`, the bad language is the input; for `subset`, it is left minus
 right; for `equivalent`, it is their symmetric difference.
+The empty word is decided first with the B-RASP evaluator, on every route,
+because the summary circuit only samples nonempty words. A bad language that
+contains the empty word is reported NOT PROVED with witness the empty word
+before any backend runs. Pass `--nonempty` to compare nonempty words only.
 
 `--route` picks how the bad language's emptiness is decided (all three
 relations work with every route):

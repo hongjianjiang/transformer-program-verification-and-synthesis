@@ -108,3 +108,7 @@ object CircuitStudy:
     val seconds = (System.nanoTime() - start) / 1e9
     println(s"route=direct-equivalent rows=${result.rows} max_support=${result.maxSupport} support_cells=${result.supportCells} realizable_cells=${result.retainedCells} compile_encode_seconds=$seconds header=$header")
     println(s"frontend_seconds=$frontendSeconds elimination_seconds=0.0 circuit_seconds=$circuitSeconds")
+    // The circuit never samples BOS, so it cannot see a disagreement on the empty word.
+    val emptyWord = brasp.synthesis.VerificationModel.acceptsEmptyWord(combined)
+    println(s"empty_word_disagreement=$emptyWord")
+    if emptyWord then System.err.println("NOT EQUIVALENT on the empty word; the circuit alone would miss this")

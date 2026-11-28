@@ -251,6 +251,8 @@ object LsCegis {
       println("[LsCegis] Oracle alphabet is empty; abort.")
       return None
     }
+    // Labels counterexamples when the verifier's membership query is undecided.
+    val oracleEval = new CRASPEvaluator(oracleProg)
 
     // ---- Accumulated datasets ----
     val posSet = mutable.LinkedHashSet.empty[String]
@@ -349,10 +351,18 @@ object LsCegis {
 
       while (tries < verifierRetries && !eq && !addedAny) {
         val (eq0, cexStr0) =
-          Verify.equal(outFile.getAbsolutePath, outNameExact, referenceFile, flag)
+          Verify.equal(outFile.getAbsolutePath, outNameExact, referenceFile, flag) match {
+            case Verify.Verdict.Holds => (true, "")
+            case Verify.Verdict.Fails(cex) => (false, cex)
+            case Verify.Verdict.Unknown(reason) =>
+              // Undecided is not a proof: stop refining and report the candidate as unverified.
+              println(s"[EQ] Verifier returned UNKNOWN (not verified): $reason")
+              tries = verifierRetries
+              (false, "")
+          }
 
         eq = eq0
-        lastCexStr = cexStr0
+        lastCexStr = if (eq0 || cexStr0.nonEmpty) cexStr0 else "UNKNOWN"
 
         if (!eq) {
           val cexs = cexStr0.split("\n").map(_.trim).filter(_.nonEmpty)
@@ -371,8 +381,9 @@ object LsCegis {
                 try Verify.accept(referenceFile, flag, wStr)
                 catch {
                   case e: Exception =>
-                    println(s"[LsCegis] WARNING: Verify.accept failed on word='$wStr': ${e.getMessage}")
-                    false
+                    println(s"[LsCegis] WARNING: Verify.accept failed on word='$wStr': ${e.getMessage}; " +
+                      "labelling with the C-RASP evaluator instead")
+                    oracleEval.classifyWith(flag, cexVec)
                 }
 
               if (oracleAccepts) {
@@ -518,7 +529,14 @@ object LsCegis {
       val (isSubset, cexStr) = Verify.subset(
         outFile.getAbsolutePath, outNameExact,
         referenceFile, flag
-      )
+      ) match {
+        case Verify.Verdict.Holds => (true, "")
+        case Verify.Verdict.Fails(cex) => (false, cex)
+        case Verify.Verdict.Unknown(reason) =>
+          // Undecided is not a proof, and there is no counterexample to refine with.
+          println(s"[constraint_learning] Verifier returned UNKNOWN (not verified): $reason")
+          return bestProgram
+      }
 
       if (isSubset) {
         println("[constraint_learning] Verified Cand ⊆ Oracle. Done.")

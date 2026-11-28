@@ -357,12 +357,20 @@ object RunOptimize {
       while (tries < verifierRetries && !eq && !addedAny) {
         val tV0 = System.nanoTime()
         val (eq0, cexStr0) =
-          Verify.equal(outFile.getAbsolutePath, outNameExact, referenceFile, flag)
+          Verify.equal(outFile.getAbsolutePath, outNameExact, referenceFile, flag) match {
+            case Verify.Verdict.Holds => (true, "")
+            case Verify.Verdict.Fails(cex) => (false, cex)
+            case Verify.Verdict.Unknown(reason) =>
+              // Undecided is not a proof: stop and record the target as not verified (ok = false).
+              println(s"[EQ] Verifier returned UNKNOWN (not verified): $reason")
+              tries = verifierRetries
+              (false, "")
+          }
         val tV1 = System.nanoTime()
         verifyNs += (tV1 - tV0)
 
         eq = eq0
-        lastCexStr = cexStr0
+        lastCexStr = if (eq0 || cexStr0.nonEmpty) cexStr0 else "UNKNOWN"
 
         if (!eq) {
           val cexs = cexStr0.split("\n").map(_.trim).filter(_.nonEmpty)

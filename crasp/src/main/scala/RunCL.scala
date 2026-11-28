@@ -358,13 +358,21 @@ object RunConsLearning {
       while (tries < verifierRetries && !isSubset && !addedAny) {
         val tV0 = System.nanoTime()
         val (ok0, cexStr0) =
-          Verify.subset(outFile.getAbsolutePath, outNameExact, referenceFile, flag)
+          Verify.subset(outFile.getAbsolutePath, outNameExact, referenceFile, flag) match {
+            case Verify.Verdict.Holds => (true, "")
+            case Verify.Verdict.Fails(cex) => (false, cex)
+            case Verify.Verdict.Unknown(reason) =>
+              // Undecided is not a proof: stop and record the target as not verified (ok = false).
+              println(s"[ConsLearning] Verifier returned UNKNOWN (not verified): $reason")
+              tries = verifierRetries
+              (false, "")
+          }
         val tV1 = System.nanoTime()
         verifyNs += (tV1 - tV0)
 
         isSubset = ok0
-        lastCexStr = cexStr0
-        lastCex = cexStr0
+        lastCexStr = if (ok0 || cexStr0.nonEmpty) cexStr0 else "UNKNOWN"
+        lastCex = lastCexStr
         if (!isSubset) {
           print(cexStr0)
           val cexs = cexStr0.split("\n").map(_.trim).filter(_.nonEmpty).take(math.max(1, numCexs))

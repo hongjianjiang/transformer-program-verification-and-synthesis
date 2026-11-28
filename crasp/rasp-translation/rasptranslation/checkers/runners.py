@@ -1,9 +1,10 @@
 
 from copy import deepcopy
+from dataclasses import dataclass, field
 
-from typing import Generator, List
+from typing import List
 
-from rasptranslation.checkers.kind2 import Kind2, Kind2Config
+from rasptranslation.checkers.kind2 import Kind2, Kind2Config, Kind2Status
 from rasptranslation.lustre.ast_nodes import (
     BinaryOp,
     BinaryOperator,
@@ -22,36 +23,54 @@ from rasptranslation.translation.properties_translators import LustreProperty
 COUNTER_EXAMPLE_VAR_FMT = "__CEX_{number}"
 IS_COUNTER_EXAMPLE_VAR_FMT = "__IS_CEX_{number}"
 
+@dataclass
+class CheckOutcome:
+    """Result of checking a property with Kind2.
+    :param status: VALID (proved), FALSIFIABLE (counter_examples non-empty) or
+        UNKNOWN (Kind2 did not decide; never a proof)
+    :param counter_examples: decoded input streams, at most the number asked for
+    :param reason: why the outcome is UNKNOWN"""
+    status : Kind2Status
+    counter_examples : List[List[int]] = field(default_factory=list)
+    reason : str = ""
+
+
 def check_kind2(
     config : Kind2Config,
     prop : LustreProperty,
     num_counter_examples : int = 1,
-) -> Generator[List[int], None, None]:
-    """Generates counter examples to prop
-    Stops when num_counter_examples reached or no more counter examples. In
-    particular, if it does not generate any counter examples, the property
-    holds universally."""
+) -> CheckOutcome:
+    """Check prop, collecting up to num_counter_examples counter examples.
+
+    The property is reported VALID only when Kind2 explicitly proves it. A run
+    that ends without a counter example for any other reason (timeout,
+    incomplete induction, a crash) is UNKNOWN, not a proof. Once at least one
+    counter example is found the outcome is FALSIFIABLE, whatever later runs
+    (searching for further, blocked counter examples) return."""
     kind2 = Kind2(config)
     lustre = prop.lustre
+    found : List[List[int]] = []
 
     for iter_num in range(num_counter_examples):
         result = kind2.run(lustre, prop.check_node, prop.input_var)
-        if result.counter_example is None:
+        if result.status is not Kind2Status.FALSIFIABLE:
+            if not found:
+                return CheckOutcome(result.status, [], result.reason)
             break
-        else:
-            yield result.counter_example
-            if iter_num < num_counter_examples - 1:
-                if iter_num == 0:
-                    lustre = deepcopy(lustre)
-                block_counter_example(
-                    lustre,
-                    prop.check_node,
-                    prop.input_var,
-                    result.counter_example,
-                    iter_num,
-                    prop.eos,
-                    prop.eternity,
-                )
+        found.append(result.counter_example)
+        if iter_num < num_counter_examples - 1:
+            if iter_num == 0:
+                lustre = deepcopy(lustre)
+            block_counter_example(
+                lustre,
+                prop.check_node,
+                prop.input_var,
+                result.counter_example,
+                iter_num,
+                prop.eos,
+                prop.eternity,
+            )
+    return CheckOutcome(Kind2Status.FALSIFIABLE, found)
 
 def block_counter_example(
     lustre : Program,

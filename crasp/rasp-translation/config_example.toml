@@ -1,1 +1,4 @@
 kind2_executable = "/path/to/kind2"
+# Optional: seconds per Kind2 run. A run that times out is reported as
+# "Unknown", never as "No counter example".
+# kind2_timeout = 120

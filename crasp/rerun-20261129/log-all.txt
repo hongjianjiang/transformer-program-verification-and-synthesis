@@ -1,0 +1,87 @@
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/usr/local/Cellar/sbt/1.12.0/libexec/bin/sbt-launch.jar)
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by scala.runtime.LazyVals$ (file:/usr/local/Cellar/sbt/1.12.0/libexec/bin/sbt-launch.jar)
+WARNING: Please consider reporting this to the maintainers of class scala.runtime.LazyVals$
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.sun.jna.Native in an unnamed module (file:/Users/alexander/.sbt/boot/scala-2.12.20/org.scala-sbt/sbt/1.11.4/jna-5.12.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+[info] welcome to sbt 1.11.4 (Oracle Corporation Java 24)
+[info] loading settings for project crasp-build-build from metals.sbt...
+[info] loading project definition from /Users/alexander/work/cav27-bench/crasp/project/project
+[info] loading settings for project crasp-build from metals.sbt...
+[info] loading project definition from /Users/alexander/work/cav27-bench/crasp/project
+[success] Generated .bloop/crasp-build.json
+[success] Total time: 4 s, completed 29 Nov 2026, 04:00:11
+[info] loading settings for project root from build.sbt...
+[info] set current project to sls-automata-learning (in build file:/Users/alexander/work/cav27-bench/crasp/)
+[info] Executing in batch mode. For better performance use sbt's shell
+[success] Total time: 2 s, completed 29 Nov 2026, 04:00:16
+/Users/alexander/work/cav27-bench/crasp/target/scala-3.7.3/classes:/Users/alexander/Library/Caches/Coursier/v1/https/repo1.maven.org/maven2/org/scala-lang/scala3-library_3/3.7.3/scala3-library_3-3.7.3.jar:/Users/alexander/Library/Caches/Coursier/v1/https/repo1.maven.org/maven2/org/typelevel/cats-parse_3/0.3.10/cats-parse_3-0.3.10.jar:/Users/alexander/Library/Caches/Coursier/v1/https/repo1.maven.org/maven2/org/scala-lang/scala-library/2.13.16/scala-library-2.13.16.jar:/Users/alexander/Library/Caches/Coursier/v1/https/repo1.maven.org/maven2/org/typelevel/cats-core_3/2.9.0/cats-core_3-2.9.0.jar:/Users/alexander/Library/Caches/Coursier/v1/https/repo1.maven.org/maven2/org/typelevel/cats-kernel_3/2.9.0/cats-kernel_3-2.9.0.jar
+  warmStart=true dyck,false,0.0,0.0,0,0,true,false,false
+  warmStart=true asbs,false,0.0,0.0,0,0,true,false,false
+  warmStart=true anbncn,true,1.0,1.0,493,207,false,true,true
+  warmStart=true aastar,true,1.0,1.0,3392,119,false,false,true
+  warmStart=true majority,true,1.0,1.0,261138,172,false,false,true
+  warmStart=true exist,true,0.9930232558139535,0.984375,67456,155,false,false,false
+  warmStart=true parity,false,0.0,0.0,0,0,true,false,false
+  warmStart=true next_max,true,1.0,1.0,611,189,false,true,true
+  warmStart=true next_all,true,1.0,1.0,569,287,false,true,true
+  warmStart=true D2,true,0.9925187032418953,1.0,242072,212,false,false,false
+  warmStart=true D3,true,0.9975062344139651,1.0,157647,228,false,false,false
+  warmStart=true D4,true,1.0,1.0,106281,208,false,false,true
+  warmStart=true D12,true,0.9975062344139651,1.0,109736,218,false,false,false
+  warmStart=true tomita-1,true,0.9895287958115183,0.9838709677419355,75771,132,false,false,false
+  warmStart=true tomita-2,true,1.0,1.0,39859,131,false,false,true
+  warmStart=true tomita-3,false,0.0,0.0,0,0,true,false,false
+  warmStart=true tomita-4,true,1.0,1.0,258,81,false,true,true
+  warmStart=true tomita-5,false,0.0,0.0,0,0,true,false,false
+  warmStart=true tomita-6,false,0.0,0.0,0,0,true,false,false
+  warmStart=true tomita-7,true,1.0,1.0,253,63,false,true,true
+  warmStart=true starabstar,true,1.0,1.0,71857,198,false,false,true
+  warmStart=true piecewise-testtable-2,true,1.0,1.0,289,99,false,true,true
+  warmStart=true piecewise-testtable-3,true,1.0,1.0,284,145,false,true,true
+  warmStart=true piecewise-testtable-4,true,1.0,1.0,301,195,false,true,true
+  warmStart=true piecewise-testtable-5,true,1.0,1.0,290,247,false,true,true
+  warmStart=true piecewise-testtable-6,true,1.0,1.0,300,299,false,true,true
+  warmStart=true piecewise-testtable-7,true,1.0,1.0,698,351,false,true,true
+  warmStart=true piecewise-testtable-8,true,1.0,1.0,311,403,false,true,true
+  warmStart=true piecewise-testtable-9,true,1.0,1.0,282,455,false,true,true
+  warmStart=true piecewise-testtable-10,true,1.0,1.0,321,509,false,true,true
+| Target | Seeded: fits | Seeded: eval acc | Seeded: time (s) | Unseeded: fits | Unseeded: eval acc | Unseeded: time (s) |
+|---|---|---|---|---|---|---|
+| dyck | timeout | 0.0000 | >300 | — | — | — |
+| asbs | timeout | 0.0000 | >300 | — | — | — |
+| anbncn | yes | 1.0000 | 0.5 | — | — | — |
+| aastar | yes | 1.0000 | 3.4 | — | — | — |
+| majority | yes | 1.0000 | 261.1 | — | — | — |
+| exist | no | 0.9844 | 67.5 | — | — | — |
+| parity | timeout | 0.0000 | >300 | — | — | — |
+| next_max | yes | 1.0000 | 0.6 | — | — | — |
+| next_all | yes | 1.0000 | 0.6 | — | — | — |
+| D2 | no | 1.0000 | 242.1 | — | — | — |
+| D3 | no | 1.0000 | 157.6 | — | — | — |
+| D4 | yes | 1.0000 | 106.3 | — | — | — |
+| D12 | no | 1.0000 | 109.7 | — | — | — |
+| tomita-1 | no | 0.9839 | 75.8 | — | — | — |
+| tomita-2 | yes | 1.0000 | 39.9 | — | — | — |
+| tomita-3 | timeout | 0.0000 | >300 | — | — | — |
+| tomita-4 | yes | 1.0000 | 0.3 | — | — | — |
+| tomita-5 | timeout | 0.0000 | >300 | — | — | — |
+| tomita-6 | timeout | 0.0000 | >300 | — | — | — |
+| tomita-7 | yes | 1.0000 | 0.3 | — | — | — |
+| starabstar | yes | 1.0000 | 71.9 | — | — | — |
+| piecewise-testtable-2 | yes | 1.0000 | 0.3 | — | — | — |
+| piecewise-testtable-3 | yes | 1.0000 | 0.3 | — | — | — |
+| piecewise-testtable-4 | yes | 1.0000 | 0.3 | — | — | — |
+| piecewise-testtable-5 | yes | 1.0000 | 0.3 | — | — | — |
+| piecewise-testtable-6 | yes | 1.0000 | 0.3 | — | — | — |
+| piecewise-testtable-7 | yes | 1.0000 | 0.7 | — | — | — |
+| piecewise-testtable-8 | yes | 1.0000 | 0.3 | — | — | — |
+| piecewise-testtable-9 | yes | 1.0000 | 0.3 | — | — | — |
+| piecewise-testtable-10 | yes | 1.0000 | 0.3 | — | — | — |

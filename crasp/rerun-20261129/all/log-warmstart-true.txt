@@ -1,0 +1,899 @@
+=== dyck
+dyck
+[RunPL] oracle=(b=6,c=4) search=(b=10,c=6) total=500+500 → train=400+400 test=100+100 (scaled from 500)
+[passive_learning] Start. pos=400 neg=400 alphabet={r l}
+[SA Adapt] programSizeHint=10 sizeScale=1,25 iters adjusted to 80000
+[passive_learning] Large program mode: direct search at (b=10, c=6) iters=80000 restarts=2 samples=200+200
+[SA] iter=400 curBad=28 bestBad=28 total=28002934,3000 |B|=11 |C|=6 unreach=11 size=43 temp=1,384663
+[SA] iter=1000/80000 bestAcc=94,50% bestBad=22/400 temp=1,2281
+[SA] iter=2000/80000 bestAcc=96,00% bestBad=16/400 temp=1,0054
+[SA] iter=3000/80000 bestAcc=96,00% bestBad=16/400 temp=1,0290
+[SA] iter=4000/80000 bestAcc=98,00% bestBad=8/400 temp=0,8424
+[SA] iter=5000/80000 bestAcc=98,00% bestBad=8/400 temp=0,6897
+[SA] iter=6000/80000 bestAcc=98,00% bestBad=8/400 temp=0,7058
+[SA] iter=7000/80000 bestAcc=99,25% bestBad=3/400 temp=0,5779
+[SA] iter=8000/80000 bestAcc=99,25% bestBad=3/400 temp=0,4731
+[SA] iter=9000/80000 bestAcc=99,25% bestBad=3/400 temp=0,4842
+[SA] iter=10000/80000 bestAcc=99,25% bestBad=3/400 temp=0,3964
+[SA] iter=11000/80000 bestAcc=99,25% bestBad=3/400 temp=0,3245
+[SA] iter=12000/80000 bestAcc=99,25% bestBad=3/400 temp=0,3321
+[SA] iter=13000/80000 bestAcc=99,25% bestBad=3/400 temp=0,2719
+[SA] iter=14000/80000 bestAcc=99,25% bestBad=3/400 temp=0,2226
+[SA] iter=15000/80000 bestAcc=99,25% bestBad=3/400 temp=0,2278
+[SA] iter=16000/80000 bestAcc=99,25% bestBad=3/400 temp=0,1865
+[SA] iter=17000/80000 bestAcc=99,25% bestBad=3/400 temp=0,1527
+[SA] iter=18000/80000 bestAcc=99,25% bestBad=3/400 temp=0,1563
+[SA] iter=19000/80000 bestAcc=99,25% bestBad=3/400 temp=0,1280
+[SA] iter=20000/80000 bestAcc=99,25% bestBad=3/400 temp=0,1048
+[SA] iter=21000/80000 bestAcc=99,25% bestBad=3/400 temp=0,1072
+[SA] iter=22000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0878
+[SA] iter=23000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0719
+[SA] iter=24000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0735
+[SA] iter=25000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0602
+[SA] iter=26000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0493
+[SA] iter=27000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0504
+[SA] iter=28000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0413
+[SA] iter=29000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0338
+[SA] iter=30000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0346
+[SA] iter=31000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0283
+[SA] iter=32000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0232
+[SA] iter=33000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0237
+[SA] iter=34000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0194
+[SA] iter=35000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0159
+[SA] iter=36000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0163
+[SA] iter=37000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0133
+[SA] iter=38000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0109
+[SA] iter=39000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0112
+[SA] iter=40000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0091
+[SA] iter=41000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0075
+[SA] iter=42000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0077
+[SA] iter=43000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0063
+[SA] iter=44000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0051
+[SA] iter=45000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0053
+[SA] iter=46000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0043
+[SA] iter=47000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0035
+[SA] iter=48000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0036
+[SA] iter=49000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0030
+[SA] iter=50000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0024
+[SA] iter=51000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0025
+[SA] iter=52000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0020
+[SA] iter=53000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0017
+[RunPL] TIMEOUT: dyck (timeout(300000ms))
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmpd8dk4122/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+[SA] iter=54000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0017
+[SA] iter=55000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0014
+[SA] iter=56000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0011
+[SA] iter=57000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0012
+[SA] iter=58000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0010
+[SA] iter=59000/80000 bestAcc=99,25% bestBad=3/400 temp=0,0008
+=== asbs
+asbs
+[RunPL] oracle=(b=5,c=2) search=(b=9,c=4) total=500+500 → train=400+400 test=100+100 (scaled from 500)
+[passive_learning] Start. pos=30 neg=358 alphabet={a b}
+[SA Adapt] programSizeHint=9 sizeScale=1,13 iters adjusted to 80000
+[passive_learning] Large program mode: direct search at (b=9, c=4) iters=80000 restarts=2 samples=30+200
+[SA] iter=1000/80000 bestAcc=86,96% bestBad=30/230 temp=1,2281
+[SA] iter=2000/80000 bestAcc=86,96% bestBad=30/230 temp=1,0054
+[SA] iter=3000/80000 bestAcc=87,39% bestBad=29/230 temp=1,0290
+[SA] iter=4000/80000 bestAcc=100,00% bestBad=0/230 temp=0,8424
+[SA] iter=5000/80000 bestAcc=100,00% bestBad=0/230 temp=0,6897
+[SA] iter=6000/80000 bestAcc=100,00% bestBad=0/230 temp=0,7058
+[SA] iter=7000/80000 bestAcc=100,00% bestBad=0/230 temp=0,5779
+[SA] iter=8000/80000 bestAcc=100,00% bestBad=0/230 temp=0,4731
+[SA] iter=9000/80000 bestAcc=100,00% bestBad=0/230 temp=0,4842
+[SA] iter=10000/80000 bestAcc=100,00% bestBad=0/230 temp=0,3964
+[SA] iter=11000/80000 bestAcc=100,00% bestBad=0/230 temp=0,3245
+[RunPL] TIMEOUT: asbs (timeout(300000ms))
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmphe9nw556/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+[SA] iter=12000/80000 bestAcc=100,00% bestBad=0/230 temp=0,3321
+=== anbncn
+anbncn
+[RunPL] oracle=(b=8,c=5) search=(b=12,c=7) total=500+500 → train=400+400 test=100+100 (scaled from 500)
+[RunPL] Using seed (b=9, c=5) for anbncn
+[passive_learning] Start. pos=30 neg=400 alphabet={a b c}
+[SA Adapt] programSizeHint=12 sizeScale=1,50 iters adjusted to 80000
+[passive_learning] Large program mode (seeded): seed=(b=9,c=5) max=(b=12,c=7) iters=80000 restarts=5 samples=30+200
+[Learners] bounded: b=9 c=5 restart=1/5 acc=100,00%
+[passive_learning][ACCURACY] total=430 pos=30(ok=30) neg=400(ok=400) acc=100,00%
+[passive_learning] Program size = 42
+[passive_learning] Saved program to cegis/anbncn_passive.crasp
+[RunPL] OK: anbncn  train=1,0000  eval=1,0000  time=493ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmp9sxbdewo/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== aastar
+aastar
+[RunPL] oracle=(b=1,c=1) search=(b=5,c=3) total=500+500 → train=400+400 test=100+100 (scaled from 500)
+[passive_learning] Start. pos=15 neg=16 alphabet={a}
+[SA Adapt] programSizeHint=5 sizeScale=1,00 iters adjusted to 80000
+[passive_learning] Large program mode: direct search at (b=5, c=3) iters=80000 restarts=2 samples=15+16
+[SA] iter=1000/80000 bestAcc=100,00% bestBad=0/31 temp=1,2281
+[SA] iter=2000/80000 bestAcc=100,00% bestBad=0/31 temp=1,0054
+[SA] iter=3000/80000 bestAcc=100,00% bestBad=0/31 temp=1,0290
+[SA] iter=4000/80000 bestAcc=100,00% bestBad=0/31 temp=0,8424
+[SA] iter=5000/80000 bestAcc=100,00% bestBad=0/31 temp=0,6897
+[SA] iter=6000/80000 bestAcc=100,00% bestBad=0/31 temp=0,7058
+[SA] iter=7000/80000 bestAcc=100,00% bestBad=0/31 temp=0,5779
+[SA] iter=8000/80000 bestAcc=100,00% bestBad=0/31 temp=0,4731
+[SA] iter=9000/80000 bestAcc=100,00% bestBad=0/31 temp=0,4842
+[SA] iter=10000/80000 bestAcc=100,00% bestBad=0/31 temp=0,3964
+[SA] iter=11000/80000 bestAcc=100,00% bestBad=0/31 temp=0,3245
+[SA] iter=12000/80000 bestAcc=100,00% bestBad=0/31 temp=0,3321
+[SA] iter=13000/80000 bestAcc=100,00% bestBad=0/31 temp=0,2719
+[SA] iter=14000/80000 bestAcc=100,00% bestBad=0/31 temp=0,2226
+[SA] iter=15000/80000 bestAcc=100,00% bestBad=0/31 temp=0,2278
+[SA] iter=16000/80000 bestAcc=100,00% bestBad=0/31 temp=0,1865
+[Learners] bounded: b=5 c=3 restart=1/2 acc=100,00%
+[passive_learning][ACCURACY] total=31 pos=15(ok=15) neg=16(ok=16) acc=100,00%
+[passive_learning] Program size = 41
+[passive_learning] Saved program to cegis/aastar_passive.crasp
+[RunPL] OK: aastar  train=1,0000  eval=1,0000  time=3392ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmp04z56ddk/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== majority
+majority
+[RunPL] oracle=(b=3,c=2) search=(b=7,c=4) total=500+500 → train=400+400 test=100+100 (scaled from 500)
+[passive_learning] Start. pos=400 neg=400 alphabet={a b}
+[SA Adapt] programSizeHint=7 sizeScale=1,00 iters adjusted to 80000
+[passive_learning] Large program mode: direct search at (b=7, c=4) iters=80000 restarts=2 samples=200+200
+[SA] iter=1000/80000 bestAcc=100,00% bestBad=0/400 temp=1,2281
+[SA] iter=2000/80000 bestAcc=100,00% bestBad=0/400 temp=1,0054
+[SA] iter=3000/80000 bestAcc=100,00% bestBad=0/400 temp=1,0290
+[SA] iter=4000/80000 bestAcc=100,00% bestBad=0/400 temp=0,8424
+[SA] iter=5000/80000 bestAcc=100,00% bestBad=0/400 temp=0,6897
+[SA] iter=6000/80000 bestAcc=100,00% bestBad=0/400 temp=0,7058
+[SA] iter=7000/80000 bestAcc=100,00% bestBad=0/400 temp=0,5779
+[SA] iter=8000/80000 bestAcc=100,00% bestBad=0/400 temp=0,4731
+[SA] iter=9000/80000 bestAcc=100,00% bestBad=0/400 temp=0,4842
+[SA] iter=10000/80000 bestAcc=100,00% bestBad=0/400 temp=0,3964
+[SA] iter=11000/80000 bestAcc=100,00% bestBad=0/400 temp=0,3245
+[SA] iter=12000/80000 bestAcc=100,00% bestBad=0/400 temp=0,3321
+[SA] iter=13000/80000 bestAcc=100,00% bestBad=0/400 temp=0,2719
+[SA] iter=14000/80000 bestAcc=100,00% bestBad=0/400 temp=0,2226
+[SA] iter=15000/80000 bestAcc=100,00% bestBad=0/400 temp=0,2278
+[SA] iter=16000/80000 bestAcc=100,00% bestBad=0/400 temp=0,1865
+[Learners] bounded: b=7 c=4 restart=1/2 acc=100,00%
+[passive_learning][ACCURACY] total=800 pos=400(ok=400) neg=400(ok=400) acc=100,00%
+[passive_learning] Program size = 75
+[passive_learning] Saved program to cegis/majority_passive.crasp
+[RunPL] OK: majority  train=1,0000  eval=1,0000  time=261138ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmpwum1a6qo/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== exist
+exist
+[RunPL] oracle=(b=3,c=2) search=(b=7,c=4) total=500+500 → train=400+400 test=100+100 (scaled from 500)
+[passive_learning] WARNING: pos/neg overlap; removing from NEG: bbb, bb, b
+[passive_learning] Start. pos=400 neg=27 alphabet={a b}
+[SA Adapt] programSizeHint=7 sizeScale=1,00 iters adjusted to 80000
+[passive_learning] Large program mode: direct search at (b=7, c=4) iters=80000 restarts=2 samples=200+27
+[SA] iter=1000/80000 bestAcc=100,00% bestBad=0/227 temp=1,2281
+[SA] iter=2000/80000 bestAcc=100,00% bestBad=0/227 temp=1,0054
+[SA] iter=3000/80000 bestAcc=100,00% bestBad=0/227 temp=1,0290
+[SA] iter=4000/80000 bestAcc=100,00% bestBad=0/227 temp=0,8424
+[SA] iter=5000/80000 bestAcc=100,00% bestBad=0/227 temp=0,6897
+[SA] iter=6000/80000 bestAcc=100,00% bestBad=0/227 temp=0,7058
+[SA] iter=7000/80000 bestAcc=100,00% bestBad=0/227 temp=0,5779
+[SA] iter=8000/80000 bestAcc=100,00% bestBad=0/227 temp=0,4731
+[SA] iter=9000/80000 bestAcc=100,00% bestBad=0/227 temp=0,4842
+[SA] iter=10000/80000 bestAcc=100,00% bestBad=0/227 temp=0,3964
+[SA] iter=11000/80000 bestAcc=100,00% bestBad=0/227 temp=0,3245
+[SA] iter=12000/80000 bestAcc=100,00% bestBad=0/227 temp=0,3321
+[SA] iter=13000/80000 bestAcc=100,00% bestBad=0/227 temp=0,2719
+[SA] iter=14000/80000 bestAcc=100,00% bestBad=0/227 temp=0,2226
+[SA] iter=15000/80000 bestAcc=100,00% bestBad=0/227 temp=0,2278
+[SA] iter=16000/80000 bestAcc=100,00% bestBad=0/227 temp=0,1865
+[Learners] bounded: b=7 c=4 restart=1/2 acc=100,00%
+[passive_learning][ACCURACY] total=427 pos=400(ok=399) neg=27(ok=27) acc=99,77%
+[passive_learning] Program size = 55
+[passive_learning] Saved program to cegis/exist_passive.crasp
+[RunPL] OK: exist  train=0,9930  eval=0,9844  time=67456ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmpqdwy97o5/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== parity
+parity
+[RunPL] oracle=(b=2,c=1) search=(b=6,c=3) total=500+500 → train=400+400 test=100+100 (scaled from 500)
+[passive_learning] Start. pos=400 neg=400 alphabet={a b}
+[SA Adapt] programSizeHint=6 sizeScale=1,00 iters adjusted to 80000
+[passive_learning] Large program mode: direct search at (b=6, c=3) iters=80000 restarts=2 samples=200+200
+[SA] iter=1000/80000 bestAcc=62,00% bestBad=152/400 temp=1,2281
+[SA] iter=2000/80000 bestAcc=62,50% bestBad=150/400 temp=1,0054
+[SA] iter=3000/80000 bestAcc=62,50% bestBad=150/400 temp=1,0290
+[SA] iter=4000/80000 bestAcc=62,50% bestBad=150/400 temp=0,8424
+[SA] iter=5000/80000 bestAcc=64,00% bestBad=144/400 temp=0,6897
+[SA] iter=6000/80000 bestAcc=65,50% bestBad=138/400 temp=0,7058
+[SA] iter=7000/80000 bestAcc=65,50% bestBad=138/400 temp=0,5779
+[SA] iter=8000/80000 bestAcc=65,50% bestBad=138/400 temp=0,4731
+[SA] iter=9000/80000 bestAcc=65,50% bestBad=138/400 temp=0,4842
+[SA] iter=10000/80000 bestAcc=66,50% bestBad=134/400 temp=0,3964
+[SA] iter=11000/80000 bestAcc=66,50% bestBad=134/400 temp=0,3245
+[SA] iter=12000/80000 bestAcc=66,50% bestBad=134/400 temp=0,3321
+[SA] iter=13000/80000 bestAcc=67,00% bestBad=132/400 temp=0,2719
+[SA] iter=14000/80000 bestAcc=67,00% bestBad=132/400 temp=0,2226
+[SA] iter=15000/80000 bestAcc=67,00% bestBad=132/400 temp=0,2278
+[SA] iter=16000/80000 bestAcc=67,00% bestBad=132/400 temp=0,1865
+[SA] iter=17000/80000 bestAcc=67,00% bestBad=132/400 temp=0,1527
+[SA] iter=18000/80000 bestAcc=67,00% bestBad=132/400 temp=0,1563
+[SA] iter=19000/80000 bestAcc=67,00% bestBad=132/400 temp=0,1280
+[SA] iter=20000/80000 bestAcc=67,00% bestBad=132/400 temp=0,1048
+[SA] iter=21000/80000 bestAcc=67,00% bestBad=132/400 temp=0,1072
+[SA] iter=22000/80000 bestAcc=67,00% bestBad=132/400 temp=0,0878
+[SA] iter=23000/80000 bestAcc=67,00% bestBad=132/400 temp=0,0719
+[SA] iter=24000/80000 bestAcc=67,00% bestBad=132/400 temp=0,0735
+[SA] iter=25000/80000 bestAcc=67,00% bestBad=132/400 temp=0,0602
+[SA] iter=26000/80000 bestAcc=67,00% bestBad=132/400 temp=0,0493
+[SA] iter=27000/80000 bestAcc=67,00% bestBad=132/400 temp=0,0504
+[SA] iter=28000/80000 bestAcc=67,00% bestBad=132/400 temp=0,0413
+[SA] iter=29000/80000 bestAcc=67,00% bestBad=132/400 temp=0,0338
+[SA] iter=30000/80000 bestAcc=67,00% bestBad=132/400 temp=0,0346
+[SA] iter=31000/80000 bestAcc=67,00% bestBad=132/400 temp=0,0283
+[SA] iter=32000/80000 bestAcc=67,00% bestBad=132/400 temp=0,0232
+[SA] iter=33000/80000 bestAcc=67,00% bestBad=132/400 temp=0,0237
+[SA] iter=34000/80000 bestAcc=67,00% bestBad=132/400 temp=0,0194
+[SA] iter=35000/80000 bestAcc=67,00% bestBad=132/400 temp=0,0159
+[RunPL] TIMEOUT: parity (timeout(300000ms))
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmppzzu9svb/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+[SA] iter=36000/80000 bestAcc=67,00% bestBad=132/400 temp=0,0163
+[SA] iter=37000/80000 bestAcc=67,00% bestBad=132/400 temp=0,0133
+[SA] iter=38000/80000 bestAcc=67,00% bestBad=132/400 temp=0,0109
+[SA] iter=39000/80000 bestAcc=67,00% bestBad=132/400 temp=0,0112
+[SA] iter=40000/80000 bestAcc=67,00% bestBad=132/400 temp=0,0091
+[SA] iter=41000/80000 bestAcc=67,00% bestBad=132/400 temp=0,0075
+=== next_max
+next_max
+[RunPL] oracle=(b=9,c=4) search=(b=13,c=6) total=444+444 → train=355+355 test=89+89 (scaled from 500)
+[RunPL] Using seed (b=7, c=4) for next_max
+[passive_learning] Start. pos=318 neg=345 alphabet={a b c}
+[SA Adapt] programSizeHint=13 sizeScale=1,63 iters adjusted to 80000
+[passive_learning] Large program mode (seeded): seed=(b=7,c=4) max=(b=13,c=6) iters=80000 restarts=5 samples=200+200
+[Learners] bounded: b=7 c=4 restart=1/5 acc=100,00%
+[passive_learning][ACCURACY] total=663 pos=318(ok=318) neg=345(ok=345) acc=100,00%
+[passive_learning] Program size = 72
+[passive_learning] Saved program to cegis/next_max_passive.crasp
+[RunPL] OK: next_max  train=1,0000  eval=1,0000  time=611ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmpn72un3rh/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== next_all
+next_all
+[RunPL] oracle=(b=11,c=6) search=(b=15,c=8) total=363+363 → train=290+290 test=73+73 (scaled from 500)
+[RunPL] Using seed (b=10, c=6) for next_all
+[passive_learning] Start. pos=287 neg=253 alphabet={a b c}
+[SA Adapt] programSizeHint=15 sizeScale=1,88 iters adjusted to 80000
+[passive_learning] Large program mode (seeded): seed=(b=10,c=6) max=(b=15,c=8) iters=80000 restarts=5 samples=200+200
+[Learners] bounded: b=10 c=6 restart=1/5 acc=100,00%
+[passive_learning][ACCURACY] total=540 pos=287(ok=287) neg=253(ok=253) acc=100,00%
+[passive_learning] Program size = 157
+[passive_learning] Saved program to cegis/next_all_passive.crasp
+[RunPL] OK: next_all  train=1,0000  eval=1,0000  time=569ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmpk4y5bhco/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== D2
+D2
+[RunPL] oracle=(b=6,c=3) search=(b=10,c=5) total=500+500 → train=400+400 test=100+100 (scaled from 500)
+[passive_learning] Start. pos=1 neg=400 alphabet={a b}
+[SA Adapt] programSizeHint=10 sizeScale=1,25 iters adjusted to 80000
+[passive_learning] Large program mode: direct search at (b=10, c=5) iters=80000 restarts=2 samples=1+200
+[SA] iter=400 curBad=1 bestBad=1 total=1001306,5000 |B|=11 |C|=5 unreach=3 size=65 temp=1,384663
+[SA] iter=1000/80000 bestAcc=99,50% bestBad=1/201 temp=1,2281
+[SA] iter=2000/80000 bestAcc=99,50% bestBad=1/201 temp=1,0054
+[SA] iter=3000/80000 bestAcc=99,50% bestBad=1/201 temp=1,0290
+[SA] iter=4000/80000 bestAcc=99,50% bestBad=1/201 temp=0,8424
+[SA] iter=5000/80000 bestAcc=100,00% bestBad=0/201 temp=0,6897
+[SA] iter=6000/80000 bestAcc=100,00% bestBad=0/201 temp=0,7058
+[SA] iter=7000/80000 bestAcc=100,00% bestBad=0/201 temp=0,5779
+[SA] iter=8000/80000 bestAcc=100,00% bestBad=0/201 temp=0,4731
+[SA] iter=9000/80000 bestAcc=100,00% bestBad=0/201 temp=0,4842
+[SA] iter=10000/80000 bestAcc=100,00% bestBad=0/201 temp=0,3964
+[SA] iter=11000/80000 bestAcc=100,00% bestBad=0/201 temp=0,3245
+[SA] iter=12000/80000 bestAcc=100,00% bestBad=0/201 temp=0,3321
+[SA] iter=13000/80000 bestAcc=100,00% bestBad=0/201 temp=0,2719
+[SA] iter=14000/80000 bestAcc=100,00% bestBad=0/201 temp=0,2226
+[SA] iter=15000/80000 bestAcc=100,00% bestBad=0/201 temp=0,2278
+[SA] iter=16000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1865
+[SA] iter=17000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1527
+[SA] iter=18000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1563
+[SA] iter=19000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1280
+[SA] iter=20000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1048
+[Learners] bounded: b=10 c=5 restart=1/2 acc=100,00%
+[passive_learning][ACCURACY] total=401 pos=1(ok=1) neg=400(ok=397) acc=99,25%
+[passive_learning] Program size = 90
+[passive_learning] Saved program to cegis/D2_passive.crasp
+[RunPL] OK: D2  train=0,9925  eval=1,0000  time=242072ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmpis7j2cld/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== D3
+D3
+[RunPL] oracle=(b=6,c=3) search=(b=10,c=5) total=500+500 → train=400+400 test=100+100 (scaled from 500)
+[passive_learning] Start. pos=1 neg=400 alphabet={a b}
+[SA Adapt] programSizeHint=10 sizeScale=1,25 iters adjusted to 80000
+[passive_learning] Large program mode: direct search at (b=10, c=5) iters=80000 restarts=2 samples=1+200
+[SA] iter=200 curBad=1 bestBad=1 total=1002106,3000 |B|=11 |C|=5 unreach=7 size=63 temp=1,441178
+[SA] iter=400 curBad=1 bestBad=1 total=1000706,5000 |B|=11 |C|=5 unreach=0 size=65 temp=1,384663
+[SA] iter=1000/80000 bestAcc=99,50% bestBad=1/201 temp=1,2281
+[SA] iter=2000/80000 bestAcc=99,50% bestBad=1/201 temp=1,0054
+[SA] iter=3000/80000 bestAcc=99,50% bestBad=1/201 temp=1,0290
+[SA] iter=4000/80000 bestAcc=99,50% bestBad=1/201 temp=0,8424
+[SA] iter=5000/80000 bestAcc=99,50% bestBad=1/201 temp=0,6897
+[SA] iter=6000/80000 bestAcc=99,50% bestBad=1/201 temp=0,7058
+[SA] iter=7000/80000 bestAcc=99,50% bestBad=1/201 temp=0,5779
+[SA] iter=8000/80000 bestAcc=99,50% bestBad=1/201 temp=0,4731
+[SA] iter=9000/80000 bestAcc=99,50% bestBad=1/201 temp=0,4842
+[SA] iter=10000/80000 bestAcc=100,00% bestBad=0/201 temp=0,3964
+[SA] iter=11000/80000 bestAcc=100,00% bestBad=0/201 temp=0,3245
+[SA] iter=12000/80000 bestAcc=100,00% bestBad=0/201 temp=0,3321
+[SA] iter=13000/80000 bestAcc=100,00% bestBad=0/201 temp=0,2719
+[SA] iter=14000/80000 bestAcc=100,00% bestBad=0/201 temp=0,2226
+[SA] iter=15000/80000 bestAcc=100,00% bestBad=0/201 temp=0,2278
+[SA] iter=16000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1865
+[SA] iter=17000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1527
+[SA] iter=18000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1563
+[SA] iter=19000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1280
+[SA] iter=20000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1048
+[SA] iter=21000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1072
+[SA] iter=22000/80000 bestAcc=100,00% bestBad=0/201 temp=0,0878
+[SA] iter=23000/80000 bestAcc=100,00% bestBad=0/201 temp=0,0719
+[SA] iter=24000/80000 bestAcc=100,00% bestBad=0/201 temp=0,0735
+[SA] iter=25000/80000 bestAcc=100,00% bestBad=0/201 temp=0,0602
+[Learners] bounded: b=10 c=5 restart=1/2 acc=100,00%
+[passive_learning][ACCURACY] total=401 pos=1(ok=1) neg=400(ok=399) acc=99,75%
+[passive_learning] Program size = 89
+[passive_learning] Saved program to cegis/D3_passive.crasp
+[RunPL] OK: D3  train=0,9975  eval=1,0000  time=157647ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmp1_2hjpzg/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== D4
+D4
+[RunPL] oracle=(b=6,c=3) search=(b=10,c=5) total=500+500 → train=400+400 test=100+100 (scaled from 500)
+[passive_learning] Start. pos=1 neg=400 alphabet={a b}
+[SA Adapt] programSizeHint=10 sizeScale=1,25 iters adjusted to 80000
+[passive_learning] Large program mode: direct search at (b=10, c=5) iters=80000 restarts=2 samples=1+200
+[SA] iter=1000/80000 bestAcc=99,50% bestBad=1/201 temp=1,2281
+[SA] iter=2000/80000 bestAcc=99,50% bestBad=1/201 temp=1,0054
+[SA] iter=3000/80000 bestAcc=99,50% bestBad=1/201 temp=1,0290
+[SA] iter=4000/80000 bestAcc=99,50% bestBad=1/201 temp=0,8424
+[SA] iter=5000/80000 bestAcc=99,50% bestBad=1/201 temp=0,6897
+[SA] iter=6000/80000 bestAcc=99,50% bestBad=1/201 temp=0,7058
+[SA] iter=7000/80000 bestAcc=99,50% bestBad=1/201 temp=0,5779
+[SA] iter=8000/80000 bestAcc=100,00% bestBad=0/201 temp=0,4731
+[SA] iter=9000/80000 bestAcc=100,00% bestBad=0/201 temp=0,4842
+[SA] iter=10000/80000 bestAcc=100,00% bestBad=0/201 temp=0,3964
+[SA] iter=11000/80000 bestAcc=100,00% bestBad=0/201 temp=0,3245
+[SA] iter=12000/80000 bestAcc=100,00% bestBad=0/201 temp=0,3321
+[SA] iter=13000/80000 bestAcc=100,00% bestBad=0/201 temp=0,2719
+[SA] iter=14000/80000 bestAcc=100,00% bestBad=0/201 temp=0,2226
+[SA] iter=15000/80000 bestAcc=100,00% bestBad=0/201 temp=0,2278
+[SA] iter=16000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1865
+[SA] iter=17000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1527
+[SA] iter=18000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1563
+[SA] iter=19000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1280
+[SA] iter=20000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1048
+[SA] iter=21000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1072
+[SA] iter=22000/80000 bestAcc=100,00% bestBad=0/201 temp=0,0878
+[SA] iter=23000/80000 bestAcc=100,00% bestBad=0/201 temp=0,0719
+[Learners] bounded: b=10 c=5 restart=1/2 acc=100,00%
+[passive_learning][ACCURACY] total=401 pos=1(ok=1) neg=400(ok=400) acc=100,00%
+[passive_learning] Program size = 62
+[passive_learning] Saved program to cegis/D4_passive.crasp
+[RunPL] OK: D4  train=1,0000  eval=1,0000  time=106281ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmp6n22p6ls/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== D12
+D12
+[RunPL] oracle=(b=6,c=3) search=(b=10,c=5) total=500+500 → train=400+400 test=100+100 (scaled from 500)
+[passive_learning] Start. pos=1 neg=400 alphabet={a b}
+[SA Adapt] programSizeHint=10 sizeScale=1,25 iters adjusted to 80000
+[passive_learning] Large program mode: direct search at (b=10, c=5) iters=80000 restarts=2 samples=1+200
+[SA] iter=1000/80000 bestAcc=99,50% bestBad=1/201 temp=1,2281
+[SA] iter=2000/80000 bestAcc=99,50% bestBad=1/201 temp=1,0054
+[SA] iter=3000/80000 bestAcc=99,50% bestBad=1/201 temp=1,0290
+[SA] iter=4000/80000 bestAcc=99,50% bestBad=1/201 temp=0,8424
+[SA] iter=5000/80000 bestAcc=99,50% bestBad=1/201 temp=0,6897
+[SA] iter=6000/80000 bestAcc=99,50% bestBad=1/201 temp=0,7058
+[SA] iter=7000/80000 bestAcc=99,50% bestBad=1/201 temp=0,5779
+[SA] iter=8000/80000 bestAcc=100,00% bestBad=0/201 temp=0,4731
+[SA] iter=9000/80000 bestAcc=100,00% bestBad=0/201 temp=0,4842
+[SA] iter=10000/80000 bestAcc=100,00% bestBad=0/201 temp=0,3964
+[SA] iter=11000/80000 bestAcc=100,00% bestBad=0/201 temp=0,3245
+[SA] iter=12000/80000 bestAcc=100,00% bestBad=0/201 temp=0,3321
+[SA] iter=13000/80000 bestAcc=100,00% bestBad=0/201 temp=0,2719
+[SA] iter=14000/80000 bestAcc=100,00% bestBad=0/201 temp=0,2226
+[SA] iter=15000/80000 bestAcc=100,00% bestBad=0/201 temp=0,2278
+[SA] iter=16000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1865
+[SA] iter=17000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1527
+[SA] iter=18000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1563
+[SA] iter=19000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1280
+[SA] iter=20000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1048
+[SA] iter=21000/80000 bestAcc=100,00% bestBad=0/201 temp=0,1072
+[SA] iter=22000/80000 bestAcc=100,00% bestBad=0/201 temp=0,0878
+[SA] iter=23000/80000 bestAcc=100,00% bestBad=0/201 temp=0,0719
+[Learners] bounded: b=10 c=5 restart=1/2 acc=100,00%
+[passive_learning][ACCURACY] total=401 pos=1(ok=1) neg=400(ok=399) acc=99,75%
+[passive_learning] Program size = 82
+[passive_learning] Saved program to cegis/D12_passive.crasp
+[RunPL] OK: D12  train=0,9975  eval=1,0000  time=109736ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmpbswhgb1z/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== tomita-1
+tomita-1
+[RunPL] oracle=(b=2,c=1) search=(b=6,c=3) total=500+500 → train=400+400 test=100+100 (scaled from 500)
+[passive_learning] Start. pos=30 neg=352 alphabet={a b}
+[SA Adapt] programSizeHint=6 sizeScale=1,00 iters adjusted to 80000
+[passive_learning] Large program mode: direct search at (b=6, c=3) iters=80000 restarts=2 samples=30+200
+[SA] iter=1000/80000 bestAcc=100,00% bestBad=0/230 temp=1,2281
+[SA] iter=2000/80000 bestAcc=100,00% bestBad=0/230 temp=1,0054
+[SA] iter=3000/80000 bestAcc=100,00% bestBad=0/230 temp=1,0290
+[SA] iter=4000/80000 bestAcc=100,00% bestBad=0/230 temp=0,8424
+[SA] iter=5000/80000 bestAcc=100,00% bestBad=0/230 temp=0,6897
+[SA] iter=6000/80000 bestAcc=100,00% bestBad=0/230 temp=0,7058
+[SA] iter=7000/80000 bestAcc=100,00% bestBad=0/230 temp=0,5779
+[SA] iter=8000/80000 bestAcc=100,00% bestBad=0/230 temp=0,4731
+[SA] iter=9000/80000 bestAcc=100,00% bestBad=0/230 temp=0,4842
+[SA] iter=10000/80000 bestAcc=100,00% bestBad=0/230 temp=0,3964
+[SA] iter=11000/80000 bestAcc=100,00% bestBad=0/230 temp=0,3245
+[SA] iter=12000/80000 bestAcc=100,00% bestBad=0/230 temp=0,3321
+[SA] iter=13000/80000 bestAcc=100,00% bestBad=0/230 temp=0,2719
+[SA] iter=14000/80000 bestAcc=100,00% bestBad=0/230 temp=0,2226
+[SA] iter=15000/80000 bestAcc=100,00% bestBad=0/230 temp=0,2278
+[SA] iter=16000/80000 bestAcc=100,00% bestBad=0/230 temp=0,1865
+[Learners] bounded: b=6 c=3 restart=1/2 acc=100,00%
+[passive_learning][ACCURACY] total=382 pos=30(ok=30) neg=352(ok=348) acc=98,95%
+[passive_learning] Program size = 53
+[passive_learning] Saved program to cegis/tomita-1_passive.crasp
+[RunPL] OK: tomita-1  train=0,9895  eval=0,9839  time=75771ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmpjf139rzq/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== tomita-2
+tomita-2
+[RunPL] oracle=(b=2,c=1) search=(b=6,c=3) total=500+500 → train=400+400 test=100+100 (scaled from 500)
+[passive_learning] Start. pos=15 neg=352 alphabet={a b}
+[SA Adapt] programSizeHint=6 sizeScale=1,00 iters adjusted to 80000
+[passive_learning] Large program mode: direct search at (b=6, c=3) iters=80000 restarts=2 samples=15+200
+[SA] iter=1000/80000 bestAcc=98,60% bestBad=3/215 temp=1,2281
+[SA] iter=2000/80000 bestAcc=98,60% bestBad=3/215 temp=1,0054
+[SA] iter=3000/80000 bestAcc=100,00% bestBad=0/215 temp=1,0290
+[SA] iter=4000/80000 bestAcc=100,00% bestBad=0/215 temp=0,8424
+[SA] iter=5000/80000 bestAcc=100,00% bestBad=0/215 temp=0,6897
+[SA] iter=6000/80000 bestAcc=100,00% bestBad=0/215 temp=0,7058
+[SA] iter=7000/80000 bestAcc=100,00% bestBad=0/215 temp=0,5779
+[SA] iter=8000/80000 bestAcc=100,00% bestBad=0/215 temp=0,4731
+[SA] iter=9000/80000 bestAcc=100,00% bestBad=0/215 temp=0,4842
+[SA] iter=10000/80000 bestAcc=100,00% bestBad=0/215 temp=0,3964
+[SA] iter=11000/80000 bestAcc=100,00% bestBad=0/215 temp=0,3245
+[SA] iter=12000/80000 bestAcc=100,00% bestBad=0/215 temp=0,3321
+[SA] iter=13000/80000 bestAcc=100,00% bestBad=0/215 temp=0,2719
+[SA] iter=14000/80000 bestAcc=100,00% bestBad=0/215 temp=0,2226
+[SA] iter=15000/80000 bestAcc=100,00% bestBad=0/215 temp=0,2278
+[SA] iter=16000/80000 bestAcc=100,00% bestBad=0/215 temp=0,1865
+[SA] iter=17000/80000 bestAcc=100,00% bestBad=0/215 temp=0,1527
+[SA] iter=18000/80000 bestAcc=100,00% bestBad=0/215 temp=0,1563
+[Learners] bounded: b=6 c=3 restart=1/2 acc=100,00%
+[passive_learning][ACCURACY] total=367 pos=15(ok=15) neg=352(ok=352) acc=100,00%
+[passive_learning] Program size = 39
+[passive_learning] Saved program to cegis/tomita-2_passive.crasp
+[RunPL] OK: tomita-2  train=1,0000  eval=1,0000  time=39859ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmpe0ga28g8/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== tomita-3
+tomita-3
+[RunPL] oracle=(b=1,c=0) search=(b=5,c=2) total=500+500 → train=400+400 test=100+100 (scaled from 500)
+[passive_learning] Start. pos=400 neg=400 alphabet={a b}
+[SA Adapt] programSizeHint=5 sizeScale=1,00 iters adjusted to 80000
+[passive_learning] Large program mode: direct search at (b=5, c=2) iters=80000 restarts=2 samples=200+200
+[SA] iter=1000/80000 bestAcc=75,75% bestBad=97/400 temp=1,2281
+[SA] iter=2000/80000 bestAcc=79,00% bestBad=84/400 temp=1,0054
+[SA] iter=3000/80000 bestAcc=79,25% bestBad=83/400 temp=1,0290
+[SA] iter=4000/80000 bestAcc=80,00% bestBad=80/400 temp=0,8424
+[SA] iter=5000/80000 bestAcc=81,75% bestBad=73/400 temp=0,6897
+[SA] iter=6000/80000 bestAcc=82,75% bestBad=69/400 temp=0,7058
+[SA] iter=7000/80000 bestAcc=82,75% bestBad=69/400 temp=0,5779
+[SA] iter=8000/80000 bestAcc=82,75% bestBad=69/400 temp=0,4731
+[SA] iter=9000/80000 bestAcc=82,75% bestBad=69/400 temp=0,4842
+[SA] iter=10000/80000 bestAcc=82,75% bestBad=69/400 temp=0,3964
+[SA] iter=11000/80000 bestAcc=82,75% bestBad=69/400 temp=0,3245
+[SA] iter=12000/80000 bestAcc=82,75% bestBad=69/400 temp=0,3321
+[SA] iter=13000/80000 bestAcc=82,75% bestBad=69/400 temp=0,2719
+[SA] iter=14000/80000 bestAcc=82,75% bestBad=69/400 temp=0,2226
+[SA] iter=15000/80000 bestAcc=82,75% bestBad=69/400 temp=0,2278
+[SA] iter=16000/80000 bestAcc=82,75% bestBad=69/400 temp=0,1865
+[SA] iter=17000/80000 bestAcc=82,75% bestBad=69/400 temp=0,1527
+[SA] iter=18000/80000 bestAcc=82,75% bestBad=69/400 temp=0,1563
+[SA] iter=19000/80000 bestAcc=82,75% bestBad=69/400 temp=0,1280
+[SA] iter=20000/80000 bestAcc=82,75% bestBad=69/400 temp=0,1048
+[SA] iter=21000/80000 bestAcc=82,75% bestBad=69/400 temp=0,1072
+[SA] iter=22000/80000 bestAcc=82,75% bestBad=69/400 temp=0,0878
+[RunPL] TIMEOUT: tomita-3 (timeout(300000ms))
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmp233oh1df/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+[SA] iter=23000/80000 bestAcc=82,75% bestBad=69/400 temp=0,0719
+[SA] iter=24000/80000 bestAcc=82,75% bestBad=69/400 temp=0,0735
+[SA] iter=25000/80000 bestAcc=82,75% bestBad=69/400 temp=0,0602
+[SA] iter=26000/80000 bestAcc=82,75% bestBad=69/400 temp=0,0493
+=== tomita-4
+tomita-4
+[RunPL] oracle=(b=4,c=3) search=(b=8,c=5) total=500+500 → train=400+400 test=100+100 (scaled from 500)
+[RunPL] Using seed (b=1, c=1) for tomita-4
+[passive_learning] Start. pos=400 neg=400 alphabet={a b}
+[SA Adapt] programSizeHint=8 sizeScale=1,00 iters adjusted to 80000
+[passive_learning] Large program mode (seeded): seed=(b=1,c=1) max=(b=8,c=5) iters=80000 restarts=5 samples=200+200
+[Learners] bounded: b=1 c=1 restart=1/5 acc=100,00%
+[passive_learning][ACCURACY] total=800 pos=400(ok=400) neg=400(ok=400) acc=100,00%
+[passive_learning] Program size = 40
+[passive_learning] Saved program to cegis/tomita-4_passive.crasp
+[RunPL] OK: tomita-4  train=1,0000  eval=1,0000  time=258ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmpy31wt0ce/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== tomita-5
+tomita-5
+[RunPL] oracle=(b=1,c=0) search=(b=5,c=2) total=500+500 → train=400+400 test=100+100 (scaled from 500)
+[passive_learning] Start. pos=344 neg=350 alphabet={a b}
+[SA Adapt] programSizeHint=5 sizeScale=1,00 iters adjusted to 80000
+[passive_learning] Large program mode: direct search at (b=5, c=2) iters=80000 restarts=2 samples=200+200
+[SA] iter=1000/80000 bestAcc=83,00% bestBad=68/400 temp=1,2281
+[SA] iter=2000/80000 bestAcc=83,50% bestBad=66/400 temp=1,0054
+[SA] iter=3000/80000 bestAcc=83,50% bestBad=66/400 temp=1,0290
+[SA] iter=4000/80000 bestAcc=83,50% bestBad=66/400 temp=0,8424
+[SA] iter=5000/80000 bestAcc=83,50% bestBad=66/400 temp=0,6897
+[SA] iter=6000/80000 bestAcc=83,75% bestBad=65/400 temp=0,7058
+[SA] iter=7000/80000 bestAcc=84,25% bestBad=63/400 temp=0,5779
+[SA] iter=8000/80000 bestAcc=84,25% bestBad=63/400 temp=0,4731
+[SA] iter=9000/80000 bestAcc=84,25% bestBad=63/400 temp=0,4842
+[SA] iter=10000/80000 bestAcc=84,25% bestBad=63/400 temp=0,3964
+[SA] iter=11000/80000 bestAcc=84,25% bestBad=63/400 temp=0,3245
+[SA] iter=12000/80000 bestAcc=84,25% bestBad=63/400 temp=0,3321
+[SA] iter=13000/80000 bestAcc=84,50% bestBad=62/400 temp=0,2719
+[SA] iter=13600 curBad=59 bestBad=59 total=59001362,3000 |B|=6 |C|=2 unreach=5 size=23 temp=0,241175
+[SA] iter=14000/80000 bestAcc=85,25% bestBad=59/400 temp=0,2226
+[SA] iter=15000/80000 bestAcc=85,25% bestBad=59/400 temp=0,2278
+[SA] iter=16000/80000 bestAcc=85,75% bestBad=57/400 temp=0,1865
+[SA] iter=17000/80000 bestAcc=86,00% bestBad=56/400 temp=0,1527
+[SA] iter=18000/80000 bestAcc=86,00% bestBad=56/400 temp=0,1563
+[SA] iter=19000/80000 bestAcc=86,00% bestBad=56/400 temp=0,1280
+[SA] iter=20000/80000 bestAcc=86,00% bestBad=56/400 temp=0,1048
+[SA] iter=21000/80000 bestAcc=86,00% bestBad=56/400 temp=0,1072
+[SA] iter=22000/80000 bestAcc=86,25% bestBad=55/400 temp=0,0878
+[SA] iter=23000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0719
+[SA] iter=24000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0735
+[SA] iter=25000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0602
+[SA] iter=26000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0493
+[SA] iter=27000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0504
+[SA] iter=28000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0413
+[SA] iter=29000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0338
+[SA] iter=30000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0346
+[SA] iter=31000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0283
+[SA] iter=32000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0232
+[SA] iter=33000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0237
+[SA] iter=34000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0194
+[SA] iter=35000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0159
+[SA] iter=36000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0163
+[SA] iter=37000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0133
+[SA] iter=38000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0109
+[SA] iter=39000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0112
+[SA] iter=40000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0091
+[SA] iter=41000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0075
+[SA] iter=42000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0077
+[SA] iter=43000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0063
+[SA] iter=44000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0051
+[SA] iter=45000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0053
+[SA] iter=46000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0043
+[SA] iter=47000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0035
+[SA] iter=48000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0036
+[SA] iter=49000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0030
+[SA] iter=50000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0024
+[SA] iter=51000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0025
+[SA] iter=52000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0020
+[SA] iter=53000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0017
+[SA] iter=54000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0017
+[SA] iter=55000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0014
+[SA] iter=56000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0011
+[SA] iter=57000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0012
+[SA] iter=58000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0010
+[SA] iter=59000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0008
+[SA] iter=60000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0008
+[SA] iter=61000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0007
+[SA] iter=62000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0005
+[SA] iter=63000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0005
+[SA] iter=64000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0004
+[SA] iter=65000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0004
+[SA] iter=66000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0004
+[SA] iter=67000/80000 bestAcc=89,00% bestBad=44/400 temp=0,0003
+[SA] iter=68000/80000 bestAcc=89,25% bestBad=43/400 temp=0,0003
+[SA] iter=69000/80000 bestAcc=89,25% bestBad=43/400 temp=0,0003
+[SA] iter=70000/80000 bestAcc=89,25% bestBad=43/400 temp=0,0002
+[SA] iter=71000/80000 bestAcc=89,25% bestBad=43/400 temp=0,0002
+[SA] iter=72000/80000 bestAcc=89,25% bestBad=43/400 temp=0,0002
+[SA] iter=73000/80000 bestAcc=89,25% bestBad=43/400 temp=0,0001
+[SA] iter=74000/80000 bestAcc=89,25% bestBad=43/400 temp=0,0001
+[SA] iter=75000/80000 bestAcc=89,25% bestBad=43/400 temp=0,0001
+[SA] iter=76000/80000 bestAcc=89,25% bestBad=43/400 temp=0,0001
+[SA] iter=77000/80000 bestAcc=89,25% bestBad=43/400 temp=0,0001
+[SA] iter=78000/80000 bestAcc=89,25% bestBad=43/400 temp=0,0001
+[SA] iter=79000/80000 bestAcc=89,25% bestBad=43/400 temp=0,0001
+[Learners] bounded: b=5 c=2 restart=1/2 acc=89,25%
+[SA] iter=1000/80000 bestAcc=82,50% bestBad=70/400 temp=1,2281
+[SA] iter=2000/80000 bestAcc=82,50% bestBad=70/400 temp=1,0054
+[SA] iter=3000/80000 bestAcc=82,50% bestBad=70/400 temp=1,0290
+[SA] iter=4000/80000 bestAcc=82,50% bestBad=70/400 temp=0,8424
+[SA] iter=5000/80000 bestAcc=82,50% bestBad=70/400 temp=0,6897
+[SA] iter=6000/80000 bestAcc=82,50% bestBad=70/400 temp=0,7058
+[SA] iter=7000/80000 bestAcc=82,50% bestBad=70/400 temp=0,5779
+[SA] iter=8000/80000 bestAcc=82,50% bestBad=70/400 temp=0,4731
+[RunPL] TIMEOUT: tomita-5 (timeout(300000ms))
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmplvy7ixux/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+[SA] iter=9000/80000 bestAcc=82,50% bestBad=70/400 temp=0,4842
+[SA] iter=10000/80000 bestAcc=82,50% bestBad=70/400 temp=0,3964
+[SA] iter=11000/80000 bestAcc=82,50% bestBad=70/400 temp=0,3245
+[SA] iter=12000/80000 bestAcc=82,50% bestBad=70/400 temp=0,3321
+[SA] iter=13000/80000 bestAcc=82,50% bestBad=70/400 temp=0,2719
+[SA] iter=14000/80000 bestAcc=82,50% bestBad=70/400 temp=0,2226
+[SA] iter=15000/80000 bestAcc=82,50% bestBad=70/400 temp=0,2278
+[SA] iter=16000/80000 bestAcc=83,50% bestBad=66/400 temp=0,1865
+[SA] iter=17000/80000 bestAcc=88,50% bestBad=46/400 temp=0,1527
+[SA] iter=18000/80000 bestAcc=88,50% bestBad=46/400 temp=0,1563
+=== tomita-6
+tomita-6
+[RunPL] oracle=(b=1,c=0) search=(b=5,c=2) total=500+500 → train=400+400 test=100+100 (scaled from 500)
+[passive_learning] Start. pos=343 neg=340 alphabet={a b}
+[SA Adapt] programSizeHint=5 sizeScale=1,00 iters adjusted to 80000
+[passive_learning] Large program mode: direct search at (b=5, c=2) iters=80000 restarts=2 samples=200+200
+[SA] iter=1000/80000 bestAcc=57,50% bestBad=170/400 temp=1,2281
+[SA] iter=2000/80000 bestAcc=58,75% bestBad=165/400 temp=1,0054
+[SA] iter=3000/80000 bestAcc=77,25% bestBad=91/400 temp=1,0290
+[SA] iter=4000/80000 bestAcc=77,25% bestBad=91/400 temp=0,8424
+[SA] iter=5000/80000 bestAcc=77,25% bestBad=91/400 temp=0,6897
+[SA] iter=6000/80000 bestAcc=77,25% bestBad=91/400 temp=0,7058
+[SA] iter=7000/80000 bestAcc=77,25% bestBad=91/400 temp=0,5779
+[SA] iter=8000/80000 bestAcc=77,25% bestBad=91/400 temp=0,4731
+[SA] iter=9000/80000 bestAcc=77,25% bestBad=91/400 temp=0,4842
+[SA] iter=10000/80000 bestAcc=77,25% bestBad=91/400 temp=0,3964
+[SA] iter=11000/80000 bestAcc=77,25% bestBad=91/400 temp=0,3245
+[SA] iter=12000/80000 bestAcc=77,25% bestBad=91/400 temp=0,3321
+[SA] iter=13000/80000 bestAcc=77,25% bestBad=91/400 temp=0,2719
+[SA] iter=14000/80000 bestAcc=77,75% bestBad=89/400 temp=0,2226
+[SA] iter=15000/80000 bestAcc=77,75% bestBad=89/400 temp=0,2278
+[SA] iter=16000/80000 bestAcc=77,75% bestBad=89/400 temp=0,1865
+[SA] iter=17000/80000 bestAcc=77,75% bestBad=89/400 temp=0,1527
+[SA] iter=18000/80000 bestAcc=77,75% bestBad=89/400 temp=0,1563
+[SA] iter=19000/80000 bestAcc=77,75% bestBad=89/400 temp=0,1280
+[SA] iter=20000/80000 bestAcc=77,75% bestBad=89/400 temp=0,1048
+[SA] iter=21000/80000 bestAcc=77,75% bestBad=89/400 temp=0,1072
+[SA] iter=22000/80000 bestAcc=77,75% bestBad=89/400 temp=0,0878
+[SA] iter=23000/80000 bestAcc=77,75% bestBad=89/400 temp=0,0719
+[SA] iter=24000/80000 bestAcc=77,75% bestBad=89/400 temp=0,0735
+[SA] iter=25000/80000 bestAcc=77,75% bestBad=89/400 temp=0,0602
+[SA] iter=26000/80000 bestAcc=77,75% bestBad=89/400 temp=0,0493
+[SA] iter=27000/80000 bestAcc=77,75% bestBad=89/400 temp=0,0504
+[SA] iter=28000/80000 bestAcc=77,75% bestBad=89/400 temp=0,0413
+[SA] iter=29000/80000 bestAcc=77,75% bestBad=89/400 temp=0,0338
+[SA] iter=30000/80000 bestAcc=78,25% bestBad=87/400 temp=0,0346
+[SA] iter=31000/80000 bestAcc=78,25% bestBad=87/400 temp=0,0283
+[SA] iter=32000/80000 bestAcc=78,25% bestBad=87/400 temp=0,0232
+[SA] iter=33000/80000 bestAcc=80,50% bestBad=78/400 temp=0,0237
+[SA] iter=34000/80000 bestAcc=80,50% bestBad=78/400 temp=0,0194
+[SA] iter=35000/80000 bestAcc=80,50% bestBad=78/400 temp=0,0159
+[SA] iter=36000/80000 bestAcc=80,50% bestBad=78/400 temp=0,0163
+[SA] iter=37000/80000 bestAcc=80,50% bestBad=78/400 temp=0,0133
+[SA] iter=38000/80000 bestAcc=80,50% bestBad=78/400 temp=0,0109
+[SA] iter=39000/80000 bestAcc=80,50% bestBad=78/400 temp=0,0112
+[SA] iter=40000/80000 bestAcc=80,50% bestBad=78/400 temp=0,0091
+[SA] iter=41000/80000 bestAcc=80,50% bestBad=78/400 temp=0,0075
+[SA] iter=42000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0077
+[SA] iter=43000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0063
+[SA] iter=44000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0051
+[SA] iter=45000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0053
+[SA] iter=46000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0043
+[SA] iter=47000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0035
+[SA] iter=48000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0036
+[SA] iter=49000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0030
+[SA] iter=50000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0024
+[SA] iter=51000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0025
+[SA] iter=52000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0020
+[SA] iter=53000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0017
+[SA] iter=54000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0017
+[SA] iter=55000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0014
+[SA] iter=56000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0011
+[SA] iter=57000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0012
+[SA] iter=58000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0010
+[SA] iter=59000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0008
+[SA] iter=60000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0008
+[SA] iter=61000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0007
+[SA] iter=62000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0005
+[SA] iter=63000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0005
+[SA] iter=64000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0004
+[SA] iter=65000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0004
+[SA] iter=66000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0004
+[SA] iter=67000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0003
+[SA] iter=68000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0003
+[SA] iter=69000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0003
+[SA] iter=70000/80000 bestAcc=80,75% bestBad=77/400 temp=0,0002
+[RunPL] TIMEOUT: tomita-6 (timeout(300000ms))
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmp77ax80wm/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+[SA] iter=71000/80000 bestAcc=81,00% bestBad=76/400 temp=0,0002
+[SA] iter=72000/80000 bestAcc=81,50% bestBad=74/400 temp=0,0002
+[SA] iter=73000/80000 bestAcc=81,50% bestBad=74/400 temp=0,0001
+[SA] iter=74000/80000 bestAcc=81,50% bestBad=74/400 temp=0,0001
+[SA] iter=75000/80000 bestAcc=81,75% bestBad=73/400 temp=0,0001
+[SA] iter=76000/80000 bestAcc=84,00% bestBad=64/400 temp=0,0001
+[SA] iter=77000/80000 bestAcc=84,00% bestBad=64/400 temp=0,0001
+[SA] iter=78000/80000 bestAcc=84,00% bestBad=64/400 temp=0,0001
+[SA] iter=79000/80000 bestAcc=84,00% bestBad=64/400 temp=0,0001
+[Learners] bounded: b=5 c=2 restart=1/2 acc=84,00%
+[SA] iter=1000/80000 bestAcc=55,25% bestBad=179/400 temp=1,2281
+[SA] iter=2000/80000 bestAcc=69,25% bestBad=123/400 temp=1,0054
+[SA] iter=3000/80000 bestAcc=69,25% bestBad=123/400 temp=1,0290
+[SA] iter=4000/80000 bestAcc=69,25% bestBad=123/400 temp=0,8424
+[SA] iter=5000/80000 bestAcc=69,25% bestBad=123/400 temp=0,6897
+=== tomita-7
+tomita-7
+[RunPL] oracle=(b=9,c=4) search=(b=13,c=6) total=444+444 → train=355+355 test=89+89 (scaled from 500)
+[RunPL] Using seed (b=1, c=1) for tomita-7
+[passive_learning] Start. pos=355 neg=349 alphabet={a b}
+[SA Adapt] programSizeHint=13 sizeScale=1,63 iters adjusted to 80000
+[passive_learning] Large program mode (seeded): seed=(b=1,c=1) max=(b=13,c=6) iters=80000 restarts=5 samples=200+200
+[Learners] bounded: b=1 c=1 restart=1/5 acc=100,00%
+[passive_learning][ACCURACY] total=704 pos=355(ok=355) neg=349(ok=349) acc=100,00%
+[passive_learning] Program size = 23
+[passive_learning] Saved program to cegis/tomita-7_passive.crasp
+[RunPL] OK: tomita-7  train=1,0000  eval=1,0000  time=253ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmppdxnqeix/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== starabstar
+starabstar
+[RunPL] oracle=(b=3,c=2) search=(b=7,c=4) total=500+500 → train=400+400 test=100+100 (scaled from 500)
+[passive_learning] Start. pos=342 neg=242 alphabet={a b}
+[SA Adapt] programSizeHint=7 sizeScale=1,00 iters adjusted to 80000
+[passive_learning] Large program mode: direct search at (b=7, c=4) iters=80000 restarts=2 samples=200+200
+[SA] iter=1000/80000 bestAcc=72,50% bestBad=110/400 temp=1,2281
+[SA] iter=2000/80000 bestAcc=83,00% bestBad=68/400 temp=1,0054
+[SA] iter=3000/80000 bestAcc=98,50% bestBad=6/400 temp=1,0290
+[SA] iter=4000/80000 bestAcc=100,00% bestBad=0/400 temp=0,8424
+[SA] iter=5000/80000 bestAcc=100,00% bestBad=0/400 temp=0,6897
+[SA] iter=6000/80000 bestAcc=100,00% bestBad=0/400 temp=0,7058
+[SA] iter=7000/80000 bestAcc=100,00% bestBad=0/400 temp=0,5779
+[SA] iter=8000/80000 bestAcc=100,00% bestBad=0/400 temp=0,4731
+[SA] iter=9000/80000 bestAcc=100,00% bestBad=0/400 temp=0,4842
+[SA] iter=10000/80000 bestAcc=100,00% bestBad=0/400 temp=0,3964
+[SA] iter=11000/80000 bestAcc=100,00% bestBad=0/400 temp=0,3245
+[SA] iter=12000/80000 bestAcc=100,00% bestBad=0/400 temp=0,3321
+[SA] iter=13000/80000 bestAcc=100,00% bestBad=0/400 temp=0,2719
+[SA] iter=14000/80000 bestAcc=100,00% bestBad=0/400 temp=0,2226
+[SA] iter=15000/80000 bestAcc=100,00% bestBad=0/400 temp=0,2278
+[SA] iter=16000/80000 bestAcc=100,00% bestBad=0/400 temp=0,1865
+[SA] iter=17000/80000 bestAcc=100,00% bestBad=0/400 temp=0,1527
+[SA] iter=18000/80000 bestAcc=100,00% bestBad=0/400 temp=0,1563
+[SA] iter=19000/80000 bestAcc=100,00% bestBad=0/400 temp=0,1280
+[Learners] bounded: b=7 c=4 restart=1/2 acc=100,00%
+[passive_learning][ACCURACY] total=584 pos=342(ok=342) neg=242(ok=242) acc=100,00%
+[passive_learning] Program size = 91
+[passive_learning] Saved program to cegis/starabstar_passive.crasp
+[RunPL] OK: starabstar  train=1,0000  eval=1,0000  time=71857ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmp_pktzs75/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== piecewise-testtable-2
+piecewise-testtable-2
+[RunPL] oracle=(b=6,c=2) search=(b=10,c=4) total=500+500 → train=400+400 test=100+100 (scaled from 500)
+[RunPL] Using seed (b=5, c=2) for piecewise-testtable-2
+[passive_learning] Start. pos=367 neg=242 alphabet={a b}
+[SA Adapt] programSizeHint=10 sizeScale=1,25 iters adjusted to 80000
+[passive_learning] Large program mode (seeded): seed=(b=5,c=2) max=(b=10,c=4) iters=80000 restarts=5 samples=200+200
+[Learners] bounded: b=5 c=2 restart=1/5 acc=100,00%
+[passive_learning][ACCURACY] total=609 pos=367(ok=367) neg=242(ok=242) acc=100,00%
+[passive_learning] Program size = 16
+[passive_learning] Saved program to cegis/piecewise-testtable-2_passive.crasp
+[RunPL] OK: piecewise-testtable-2  train=1,0000  eval=1,0000  time=289ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmpu1bk3veu/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== piecewise-testtable-3
+piecewise-testtable-3
+[RunPL] oracle=(b=9,c=3) search=(b=13,c=5) total=444+444 → train=355+355 test=89+89 (scaled from 500)
+[RunPL] Using seed (b=8, c=3) for piecewise-testtable-3
+[passive_learning] Start. pos=306 neg=327 alphabet={a b c}
+[SA Adapt] programSizeHint=13 sizeScale=1,63 iters adjusted to 80000
+[passive_learning] Large program mode (seeded): seed=(b=8,c=3) max=(b=13,c=5) iters=80000 restarts=5 samples=200+200
+[Learners] bounded: b=8 c=3 restart=1/5 acc=100,00%
+[passive_learning][ACCURACY] total=633 pos=306(ok=306) neg=327(ok=327) acc=100,00%
+[passive_learning] Program size = 25
+[passive_learning] Saved program to cegis/piecewise-testtable-3_passive.crasp
+[RunPL] OK: piecewise-testtable-3  train=1,0000  eval=1,0000  time=284ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmp99d42ssp/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== piecewise-testtable-4
+piecewise-testtable-4
+[RunPL] oracle=(b=12,c=4) search=(b=16,c=6) total=333+333 → train=266+266 test=67+67 (scaled from 500)
+[RunPL] Using seed (b=11, c=4) for piecewise-testtable-4
+[passive_learning] Start. pos=235 neg=257 alphabet={a b c d}
+[SA Adapt] programSizeHint=16 sizeScale=2,00 iters adjusted to 80000
+[passive_learning] Large program mode (seeded): seed=(b=11,c=4) max=(b=16,c=6) iters=80000 restarts=5 samples=200+200
+[Learners] bounded: b=11 c=4 restart=1/5 acc=100,00%
+[passive_learning][ACCURACY] total=492 pos=235(ok=235) neg=257(ok=257) acc=100,00%
+[passive_learning] Program size = 34
+[passive_learning] Saved program to cegis/piecewise-testtable-4_passive.crasp
+[RunPL] OK: piecewise-testtable-4  train=1,0000  eval=1,0000  time=301ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmpzwmhpafw/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== piecewise-testtable-5
+piecewise-testtable-5
+[RunPL] oracle=(b=15,c=5) search=(b=19,c=7) total=266+266 → train=212+212 test=54+54 (scaled from 500)
+[RunPL] Using seed (b=14, c=5) for piecewise-testtable-5
+[passive_learning] Start. pos=179 neg=209 alphabet={e a b c d}
+[SA Adapt] programSizeHint=19 sizeScale=2,38 iters adjusted to 80000
+[passive_learning] Large program mode (seeded): seed=(b=14,c=5) max=(b=19,c=7) iters=80000 restarts=5 samples=179+200
+[Learners] bounded: b=14 c=5 restart=1/5 acc=100,00%
+[passive_learning][ACCURACY] total=388 pos=179(ok=179) neg=209(ok=209) acc=100,00%
+[passive_learning] Program size = 43
+[passive_learning] Saved program to cegis/piecewise-testtable-5_passive.crasp
+[RunPL] OK: piecewise-testtable-5  train=1,0000  eval=1,0000  time=290ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmpr4zizuko/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== piecewise-testtable-6
+piecewise-testtable-6
+[RunPL] oracle=(b=18,c=6) search=(b=22,c=8) total=222+222 → train=177+177 test=45+45 (scaled from 500)
+[RunPL] Using seed (b=17, c=6) for piecewise-testtable-6
+[passive_learning] Start. pos=144 neg=177 alphabet={e f a b c d}
+[SA Adapt] programSizeHint=22 sizeScale=2,75 iters adjusted to 80000
+[passive_learning] Large program mode (seeded): seed=(b=17,c=6) max=(b=22,c=8) iters=80000 restarts=5 samples=144+177
+[Learners] bounded: b=17 c=6 restart=1/5 acc=100,00%
+[passive_learning][ACCURACY] total=321 pos=144(ok=144) neg=177(ok=177) acc=100,00%
+[passive_learning] Program size = 52
+[passive_learning] Saved program to cegis/piecewise-testtable-6_passive.crasp
+[RunPL] OK: piecewise-testtable-6  train=1,0000  eval=1,0000  time=300ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmpbteiumr7/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== piecewise-testtable-7
+piecewise-testtable-7
+[RunPL] oracle=(b=21,c=7) search=(b=25,c=9) total=190+190 → train=152+152 test=38+38 (scaled from 500)
+[RunPL] Using seed (b=20, c=7) for piecewise-testtable-7
+[passive_learning] Start. pos=119 neg=151 alphabet={e f a b g c d}
+[SA Adapt] programSizeHint=25 sizeScale=3,13 iters adjusted to 80000
+[passive_learning] Large program mode (seeded): seed=(b=20,c=7) max=(b=25,c=9) iters=80000 restarts=5 samples=119+151
+[Learners] bounded: b=20 c=7 restart=1/5 acc=100,00%
+[passive_learning][ACCURACY] total=270 pos=119(ok=119) neg=151(ok=151) acc=100,00%
+[passive_learning] Program size = 61
+[passive_learning] Saved program to cegis/piecewise-testtable-7_passive.crasp
+[RunPL] OK: piecewise-testtable-7  train=1,0000  eval=1,0000  time=698ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmpor41y5g3/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== piecewise-testtable-8
+piecewise-testtable-8
+[RunPL] oracle=(b=24,c=8) search=(b=28,c=10) total=166+166 → train=132+132 test=34+34 (scaled from 500)
+[RunPL] Using seed (b=23, c=8) for piecewise-testtable-8
+[passive_learning] Start. pos=96 neg=131 alphabet={e f a b g d c h}
+[SA Adapt] programSizeHint=28 sizeScale=3,50 iters adjusted to 80000
+[passive_learning] Large program mode (seeded): seed=(b=23,c=8) max=(b=28,c=10) iters=80000 restarts=5 samples=96+131
+[Learners] bounded: b=23 c=8 restart=1/5 acc=100,00%
+[passive_learning][ACCURACY] total=227 pos=96(ok=96) neg=131(ok=131) acc=100,00%
+[passive_learning] Program size = 70
+[passive_learning] Saved program to cegis/piecewise-testtable-8_passive.crasp
+[RunPL] OK: piecewise-testtable-8  train=1,0000  eval=1,0000  time=311ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmpvit2_4xt/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== piecewise-testtable-9
+piecewise-testtable-9
+[RunPL] oracle=(b=27,c=9) search=(b=31,c=11) total=148+148 → train=118+118 test=30+30 (scaled from 500)
+[RunPL] Using seed (b=26, c=9) for piecewise-testtable-9
+[passive_learning] Start. pos=79 neg=118 alphabet={e f a i b g d c h}
+[SA Adapt] programSizeHint=31 sizeScale=3,88 iters adjusted to 80000
+[passive_learning] Large program mode (seeded): seed=(b=26,c=9) max=(b=31,c=11) iters=80000 restarts=5 samples=79+118
+[Learners] bounded: b=26 c=9 restart=1/5 acc=100,00%
+[passive_learning][ACCURACY] total=197 pos=79(ok=79) neg=118(ok=118) acc=100,00%
+[passive_learning] Program size = 79
+[passive_learning] Saved program to cegis/piecewise-testtable-9_passive.crasp
+[RunPL] OK: piecewise-testtable-9  train=1,0000  eval=1,0000  time=282ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmph9vwx115/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true
+=== piecewise-testtable-10
+piecewise-testtable-10
+[RunPL] oracle=(b=30,c=10) search=(b=34,c=12) total=133+133 → train=106+106 test=27+27 (scaled from 500)
+[RunPL] Using seed (b=29, c=10) for piecewise-testtable-10
+[passive_learning] Start. pos=68 neg=106 alphabet={e j f a i b g d c h}
+[SA Adapt] programSizeHint=34 sizeScale=4,25 iters adjusted to 80000
+[passive_learning] Large program mode (seeded): seed=(b=29,c=10) max=(b=34,c=12) iters=80000 restarts=5 samples=68+106
+[Learners] bounded: b=29 c=10 restart=1/5 acc=100,00%
+[passive_learning][ACCURACY] total=174 pos=68(ok=68) neg=106(ok=106) acc=100,00%
+[passive_learning] Program size = 88
+[passive_learning] Saved program to cegis/piecewise-testtable-10_passive.crasp
+[RunPL] OK: piecewise-testtable-10  train=1,0000  eval=1,0000  time=321ms
+[RunPL] wrote: /var/folders/w9/21nplq_j6y71r327wd5ftsr00000gp/T/tmpv3qog4ug/part.csv
+[RunPL] programs in: crasp/rerun-20261129/all/programs-warmstart-true

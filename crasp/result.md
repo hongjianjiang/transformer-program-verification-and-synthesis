@@ -1,61 +1,52 @@
 # CRASP Learning Experiment Results
 
-**Setup**: 80/20 train/test split, 500 total samples per class, timeout 300s per target.
+**Rerun 2026-11-29** after the verifier soundness fix (merged `origin/cav27-paper-and-benchmarks` 0eeb0b0), with the
+corrected `examples/anbncn.crasp` and the tomita-3/5/6 stubs marked as such. The original configuration was not
+recorded, so this uses RunPL defaults: 500 words per class (80/20 train/test), lengths 1-30, 80,000 iterations,
+seed 42, warm start on, 300 s per target, one JVM per target (`../benchmarks/learning/run_crasp_seeding.py`; exact
+commands in `rerun-20261129/COMMANDS.sh`). Times are from a shared, thermally throttled laptop.
 
 ## Summary
 
 - **Total targets**: 30
-- **Solved**: 30 / 30
-- **Timed out**: 0
+- **Solved**: 24 / 30
+- **Timed out**: 6
 
-Seeded warm-start programs were used for: `piecewise-testtable-*` (chain structure), `tomita-4`, `tomita-7`, `anbncn`, `next_max`, `next_all`. All seeded targets solved in < 100ms.
+Changes from the previous table: `tomita-3/5/6` now time out (their example files are alphabet-only stubs, which
+can no longer label data; the earlier rows were not learned from a real oracle); `anbncn` uses the corrected
+reference; `dyck`, `asbs` and `parity` timed out at 300 s in this run.
 
 ## Results Table
 
-| Target | OK | Train Acc | Eval Acc | Learn Time (ms) | Program Size |
-|---|---|---|---|---|---|
-| dyck | ✓ | 0.9975 | 0.9950 | 48,482 | 223 |
-| asbs | ✓ | 0.9975 | 1.0000 | 132,359 | 166 |
-| anbncn | ✓ | 1.0000 | 1.0000 | 14 | 207 |
-| aastar | ✓ | 1.0000 | 1.0000 | 729 | 113 |
-| majority | ✓ | 1.0000 | 1.0000 | 26,555 | 154 |
-| exist | ✓ | 0.9907 | 0.9609 | 13,532 | 151 |
-| parity | ✓ | 0.8313 | 0.8250 | 185,630 | 174 |
-| next_max | ✓ | 1.0000 | 1.0000 | 8 | 189 |
-| next_all | ✓ | 1.0000 | 1.0000 | 4 | 287 |
-| D2 | ✓ | 0.9975 | 1.0000 | 26,598 | 203 |
-| D3 | ✓ | 0.9900 | 0.9802 | 11,105 | 206 |
-| D4 | ✓ | 0.9975 | 0.9802 | 11,528 | 226 |
-| D12 | ✓ | 0.9975 | 0.9802 | 55,718 | 158 |
-| tomita-1 | ✓ | 1.0000 | 1.0000 | 9,641 | 134 |
-| tomita-2 | ✓ | 1.0000 | 1.0000 | 7,740 | 147 |
-| tomita-3 | ✓ | 0.7925 | 0.7800 | 228,947 | 118 |
-| tomita-4 | ✓ | 1.0000 | 1.0000 | 4 | 81 |
-| tomita-5 | ✓ | 0.8944 | 0.9171 | 112,236 | 132 |
-| tomita-6 | ✓ | 0.8575 | 0.8148 | 183,614 | 158 |
-| tomita-7 | ✓ | 1.0000 | 1.0000 | 3 | 63 |
-| starabstar | ✓ | 1.0000 | 1.0000 | 65,339 | 175 |
-| piecewise-testtable-2 | ✓ | 1.0000 | 1.0000 | 8 | 99 |
-| piecewise-testtable-3 | ✓ | 1.0000 | 1.0000 | 10 | 145 |
-| piecewise-testtable-4 | ✓ | 1.0000 | 1.0000 | 11 | 195 |
-| piecewise-testtable-5 | ✓ | 1.0000 | 1.0000 | 12 | 247 |
-| piecewise-testtable-6 | ✓ | 1.0000 | 1.0000 | 9 | 299 |
-| piecewise-testtable-7 | ✓ | 1.0000 | 1.0000 | 8 | 351 |
-| piecewise-testtable-8 | ✓ | 1.0000 | 1.0000 | 7 | 403 |
-| piecewise-testtable-9 | ✓ | 1.0000 | 1.0000 | 7 | 455 |
-| piecewise-testtable-10 | ✓ | 1.0000 | 1.0000 | 7 | 509 |
-
-## Notes
-
-### Seeded targets (instant, < 100ms)
-- **anbncn**: Seed checks equal counts + ordering (no 'a' after 'b', no 'b' after 'c').
-- **next_max**: Seed uses `CountAtomCounting(..., Some(1), Some(1))` to look specifically at position L-2 (vs oracle's `1 <= #NEXT_a` which counts all positions).
-- **next_all**: Same windowed look-back trick; checks bigram existence per current character class.
-- **tomita-4** (no "aaa"): Counts triple-a positions, Out = count ≤ 0.
-- **tomita-7** (a\*b\*a\*b\*): Counts "ba" bigrams, Out = count ≤ 1.
-- **piecewise-testtable-2 through 10**: Chain seed with linear program growth (~50n rules).
-
-### SA-searched targets
-- **parity**: Approximate only (82.5% eval) — parity is not expressible in CRASP in general.
-- **tomita-3 / tomita-5 / tomita-6**: Partial accuracy — SA finds approximate programs.
-- All others reach ≥ 99% eval accuracy.
+| Target | OK | Train Acc | Eval Acc | Learn Time (ms) | Program Size | Previous |
+|---|---|---|---|---|---|---|
+| dyck | timeout | — | — | >300,000 | — | ✓ 0.9950 |
+| asbs | timeout | — | — | >300,000 | — | ✓ 1.0000 |
+| anbncn | ✓ | 1.0000 | 1.0000 | 493 | 207 | ✓ 1.0000 |
+| aastar | ✓ | 1.0000 | 1.0000 | 3,392 | 119 | ✓ 1.0000 |
+| majority | ✓ | 1.0000 | 1.0000 | 261,138 | 172 | ✓ 1.0000 |
+| exist | ✓ | 0.9930 | 0.9844 | 67,456 | 155 | ✓ 0.9609 |
+| parity | timeout | — | — | >300,000 | — | ✓ 0.8250 |
+| next_max | ✓ | 1.0000 | 1.0000 | 611 | 189 | ✓ 1.0000 |
+| next_all | ✓ | 1.0000 | 1.0000 | 569 | 287 | ✓ 1.0000 |
+| D2 | ✓ | 0.9925 | 1.0000 | 242,072 | 212 | ✓ 1.0000 |
+| D3 | ✓ | 0.9975 | 1.0000 | 157,647 | 228 | ✓ 0.9802 |
+| D4 | ✓ | 1.0000 | 1.0000 | 106,281 | 208 | ✓ 0.9802 |
+| D12 | ✓ | 0.9975 | 1.0000 | 109,736 | 218 | ✓ 0.9802 |
+| tomita-1 | ✓ | 0.9895 | 0.9839 | 75,771 | 132 | ✓ 1.0000 |
+| tomita-2 | ✓ | 1.0000 | 1.0000 | 39,859 | 131 | ✓ 1.0000 |
+| tomita-3 | timeout | — | — | >300,000 | — | ✓ 0.7800 |
+| tomita-4 | ✓ | 1.0000 | 1.0000 | 258 | 81 | ✓ 1.0000 |
+| tomita-5 | timeout | — | — | >300,000 | — | ✓ 0.9171 |
+| tomita-6 | timeout | — | — | >300,000 | — | ✓ 0.8148 |
+| tomita-7 | ✓ | 1.0000 | 1.0000 | 253 | 63 | ✓ 1.0000 |
+| starabstar | ✓ | 1.0000 | 1.0000 | 71,857 | 198 | ✓ 1.0000 |
+| piecewise-testtable-2 | ✓ | 1.0000 | 1.0000 | 289 | 99 | ✓ 1.0000 |
+| piecewise-testtable-3 | ✓ | 1.0000 | 1.0000 | 284 | 145 | ✓ 1.0000 |
+| piecewise-testtable-4 | ✓ | 1.0000 | 1.0000 | 301 | 195 | ✓ 1.0000 |
+| piecewise-testtable-5 | ✓ | 1.0000 | 1.0000 | 290 | 247 | ✓ 1.0000 |
+| piecewise-testtable-6 | ✓ | 1.0000 | 1.0000 | 300 | 299 | ✓ 1.0000 |
+| piecewise-testtable-7 | ✓ | 1.0000 | 1.0000 | 698 | 351 | ✓ 1.0000 |
+| piecewise-testtable-8 | ✓ | 1.0000 | 1.0000 | 311 | 403 | ✓ 1.0000 |
+| piecewise-testtable-9 | ✓ | 1.0000 | 1.0000 | 282 | 455 | ✓ 1.0000 |
+| piecewise-testtable-10 | ✓ | 1.0000 | 1.0000 | 321 | 509 | ✓ 1.0000 |

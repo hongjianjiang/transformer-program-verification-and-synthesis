@@ -687,13 +687,16 @@ budget.
 For \crasp (\SynthCLanguages{} languages), \SynthCProved{} of \SynthCRuns{} runs end
 PROVED, \SynthCRefined{} of them after adding counterexamples: $abba$ for
 \texttt{a-before-b}, $bab$ for $a^*b^*$, three or four words such as $abba$, $abbb$
-and $bbaa$ for $(ba)^*$, and six words for one $a^nb^n$ run. The \SynthCRefuted{}
+and $bbaa$ for $(ba)^*$, $a$, $aba$ and $aaba$ for Tomita~4, and six words for one
+$a^nb^n$ run. The \SynthCRefuted{}
 refuted runs are $a^nb^nc^n$: after 10 rounds the learned programs still accept
 misordered words, and the learner, which compares counts, keeps failing to fit the
 added words. In the \SynthCUnknown{} UNKNOWN runs, Kind2 neither proved nor refuted
 the current candidate within 600\,s; these are the bounded-verified programs of
 Table~\ref{tab:flare} for $\#_a=\#_b$ and Dyck-1, and four $a^nb^n$ runs after
 three to eight rounds of refinement.
+% TODO(crasp): numbers are partial until the remaining Tomita 4 and 7 C-RASP
+% synthesis runs finish; rerun summarize_paper.py --synth then.
 
 \begin{table}[t]
 \caption{Counterexample-guided synthesis on the FLaRe and classic languages with

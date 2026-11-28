@@ -1,0 +1,976 @@
+{
+  "generator": "benchmarks/learning/make_classic.py",
+  "seed": 1,
+  "languages": {
+    "a-before-b": {
+      "chomsky": "R",
+      "star_free": true,
+      "description": "some a occurs before some b (piecewise testable)",
+      "alphabet": "a,b",
+      "reference": {
+        "brasp": "benchmarks/learning/reference/classic/a-before-b.brasp",
+        "crasp": "benchmarks/learning/reference/classic/a-before-b.crasp"
+      },
+      "splits": {
+        "train": {
+          "file": "train.csv",
+          "words": 2000,
+          "positive": 968,
+          "empty_positive": 0,
+          "distinct": 1420,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "c579426a634ced2088c60aea319c6746f85c078a38b07a79f8921b39c25fe478"
+        },
+        "validation-short": {
+          "file": "validation-short.csv",
+          "words": 500,
+          "positive": 231,
+          "empty_positive": 0,
+          "distinct": 424,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "93cc519d6bad21bd3dca48b237f9cfc5721a8fe500fbe3c9740ddfe5d598ce86"
+        },
+        "validation-long": {
+          "file": "validation-long.csv",
+          "words": 500,
+          "positive": 267,
+          "empty_positive": 0,
+          "distinct": 483,
+          "min_len": 0,
+          "max_len": 80,
+          "sha256": "5ab35343fa6b8598eee24bb7b4a3ecb6896c8f4fb15c1d256c263cd5c55343d1"
+        },
+        "test": {
+          "file": "test.csv",
+          "words": 1000,
+          "positive": 504,
+          "empty_positive": 0,
+          "distinct": 980,
+          "min_len": 0,
+          "max_len": 200,
+          "sha256": "ce9ebae7076a03a205e14f88314845ee028c9eba65eadf8ea75f102019ded913"
+        }
+      }
+    },
+    "a-star-b-star": {
+      "chomsky": "R",
+      "star_free": true,
+      "description": "a*b*",
+      "alphabet": "a,b",
+      "reference": {
+        "brasp": "benchmarks/learning/reference/classic/a-star-b-star.brasp",
+        "crasp": "benchmarks/learning/reference/classic/a-star-b-star.crasp"
+      },
+      "splits": {
+        "train": {
+          "file": "train.csv",
+          "words": 2000,
+          "positive": 976,
+          "empty_positive": 24,
+          "distinct": 1445,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "319c08258f8dfdc36e2f13465efcdeff262e054ec347262636d89d9b188978ee"
+        },
+        "validation-short": {
+          "file": "validation-short.csv",
+          "words": 500,
+          "positive": 255,
+          "empty_positive": 4,
+          "distinct": 433,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "32676a1b8b9853c96d145b79494cf85e978601a777e750a1435db1fb3388cb4d"
+        },
+        "validation-long": {
+          "file": "validation-long.csv",
+          "words": 500,
+          "positive": 247,
+          "empty_positive": 6,
+          "distinct": 481,
+          "min_len": 0,
+          "max_len": 80,
+          "sha256": "f6d81897123e9e8bf3fa13a1a53150b2de775a63a41a954f7ae827d2cbb4478b"
+        },
+        "test": {
+          "file": "test.csv",
+          "words": 1000,
+          "positive": 487,
+          "empty_positive": 6,
+          "distinct": 977,
+          "min_len": 0,
+          "max_len": 200,
+          "sha256": "b95e7e0e8f57ebb275939fb1f3411e0b788c03370dbe236708949b57442a0436"
+        }
+      }
+    },
+    "aa-star": {
+      "chomsky": "R",
+      "star_free": false,
+      "description": "(aa)*",
+      "alphabet": "a,b",
+      "reference": {
+        "crasp": "benchmarks/learning/reference/classic/aa-star.crasp"
+      },
+      "splits": {
+        "train": {
+          "file": "train.csv",
+          "words": 2000,
+          "positive": 1013,
+          "empty_positive": 55,
+          "distinct": 683,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "d648b0a4b2ab952369036fa6fed2fbea6021c2336f987fd11b4b5ea2a3690766"
+        },
+        "validation-short": {
+          "file": "validation-short.csv",
+          "words": 500,
+          "positive": 261,
+          "empty_positive": 17,
+          "distinct": 207,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "d70452da8944793b5e44560a46f9c591779066ff45181b6c3b722544c5472d75"
+        },
+        "validation-long": {
+          "file": "validation-long.csv",
+          "words": 500,
+          "positive": 249,
+          "empty_positive": 4,
+          "distinct": 254,
+          "min_len": 0,
+          "max_len": 80,
+          "sha256": "ec5f816fd4486b9ea3474374d021c4176c2f2fc79888acaa92e63c910b520e91"
+        },
+        "test": {
+          "file": "test.csv",
+          "words": 1000,
+          "positive": 521,
+          "empty_positive": 4,
+          "distinct": 529,
+          "min_len": 0,
+          "max_len": 200,
+          "sha256": "28bec97e27a1123ed9cf5eed3d68bf3e6b8e755a0612828c1ec894c2730c6d73"
+        }
+      }
+    },
+    "anbn": {
+      "chomsky": "DCF",
+      "star_free": false,
+      "description": "a^n b^n, n >= 0",
+      "alphabet": "a,b",
+      "reference": {
+        "crasp": "benchmarks/learning/reference/classic/anbn.crasp"
+      },
+      "splits": {
+        "train": {
+          "file": "train.csv",
+          "words": 2000,
+          "positive": 1015,
+          "empty_positive": 44,
+          "distinct": 708,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "5aa197a83bb67c502384239e9b7d7bdab64e0d2b154f0af442f917983c4f391c"
+        },
+        "validation-short": {
+          "file": "validation-short.csv",
+          "words": 500,
+          "positive": 230,
+          "empty_positive": 6,
+          "distinct": 241,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "4ed1aaf870777ee0bfb547611923f55ca58c9f92cc6253a581173bfc1ba05266"
+        },
+        "validation-long": {
+          "file": "validation-long.csv",
+          "words": 500,
+          "positive": 237,
+          "empty_positive": 4,
+          "distinct": 275,
+          "min_len": 0,
+          "max_len": 80,
+          "sha256": "eea1551f0afb38f7b345016719174e128aba0ec89614a592a1ca91d15387ec72"
+        },
+        "test": {
+          "file": "test.csv",
+          "words": 1000,
+          "positive": 509,
+          "empty_positive": 8,
+          "distinct": 560,
+          "min_len": 0,
+          "max_len": 200,
+          "sha256": "2faca696e99e2c5ecf1691972ca03bddf6fbcc1b8194dc527910d8118b46afe9"
+        }
+      }
+    },
+    "anbncn": {
+      "chomsky": "CS",
+      "star_free": false,
+      "description": "a^n b^n c^n, n >= 0",
+      "alphabet": "a,b,c",
+      "reference": {
+        "crasp": "benchmarks/learning/reference/classic/anbncn.crasp"
+      },
+      "splits": {
+        "train": {
+          "file": "train.csv",
+          "words": 2000,
+          "positive": 951,
+          "empty_positive": 60,
+          "distinct": 847,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "afecf7ba253c540dd11f9f1878131a98eb55b44aa77c03856ac652610f6aa500"
+        },
+        "validation-short": {
+          "file": "validation-short.csv",
+          "words": 500,
+          "positive": 266,
+          "empty_positive": 20,
+          "distinct": 230,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "2ff3363a56152c349d3171db302e33a5bb84ac70085bedec1a57f83537112afe"
+        },
+        "validation-long": {
+          "file": "validation-long.csv",
+          "words": 500,
+          "positive": 257,
+          "empty_positive": 8,
+          "distinct": 258,
+          "min_len": 0,
+          "max_len": 80,
+          "sha256": "ff0f54bb16019e2208deddb3e3e247263d9cd113d382539123562b05e9aa194d"
+        },
+        "test": {
+          "file": "test.csv",
+          "words": 1000,
+          "positive": 480,
+          "empty_positive": 8,
+          "distinct": 568,
+          "min_len": 0,
+          "max_len": 200,
+          "sha256": "a0e324e3a6c111ddffa36207bde8a208898dde143024cc204c340e545a910f94"
+        }
+      }
+    },
+    "contains-ab": {
+      "chomsky": "R",
+      "star_free": true,
+      "description": "ab occurs as a factor",
+      "alphabet": "a,b",
+      "reference": {
+        "brasp": "benchmarks/learning/reference/classic/contains-ab.brasp",
+        "crasp": "benchmarks/learning/reference/classic/contains-ab.crasp"
+      },
+      "splits": {
+        "train": {
+          "file": "train.csv",
+          "words": 2000,
+          "positive": 1038,
+          "empty_positive": 0,
+          "distinct": 1452,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "d457f4747fa8c2d93aa1345d6c00c2cba1d9f8c1509e3c1d47a26cf56205b1e1"
+        },
+        "validation-short": {
+          "file": "validation-short.csv",
+          "words": 500,
+          "positive": 255,
+          "empty_positive": 0,
+          "distinct": 439,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "90472884aac35b49321641d18178cb00bc5dcec814a84d57acf698aa241f9c69"
+        },
+        "validation-long": {
+          "file": "validation-long.csv",
+          "words": 500,
+          "positive": 266,
+          "empty_positive": 0,
+          "distinct": 486,
+          "min_len": 0,
+          "max_len": 80,
+          "sha256": "63969341146aa0ac5cb38a40ad8cae4bfaf5413b0ac916cbf0cb9b7ce33b38f0"
+        },
+        "test": {
+          "file": "test.csv",
+          "words": 1000,
+          "positive": 491,
+          "empty_positive": 0,
+          "distinct": 980,
+          "min_len": 1,
+          "max_len": 200,
+          "sha256": "e18018ebca0a7b1ecd870f238db2e72f4450542d21c5e0f57118a919e300b0a2"
+        }
+      }
+    },
+    "contains-aba": {
+      "chomsky": "R",
+      "star_free": true,
+      "description": "aba occurs as a factor",
+      "alphabet": "a,b",
+      "reference": {
+        "brasp": "benchmarks/learning/reference/classic/contains-aba.brasp"
+      },
+      "splits": {
+        "train": {
+          "file": "train.csv",
+          "words": 2000,
+          "positive": 1005,
+          "empty_positive": 0,
+          "distinct": 1782,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "33557383b91ce7bfc2f80243fa3f25ba4ab4e1802efbebd1ad8db9563e8088cc"
+        },
+        "validation-short": {
+          "file": "validation-short.csv",
+          "words": 500,
+          "positive": 260,
+          "empty_positive": 0,
+          "distinct": 470,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "b3aaafc00b9d68ecfd7a6129fa09e9923014e9f399b902325c343576357f4d93"
+        },
+        "validation-long": {
+          "file": "validation-long.csv",
+          "words": 500,
+          "positive": 257,
+          "empty_positive": 0,
+          "distinct": 493,
+          "min_len": 0,
+          "max_len": 80,
+          "sha256": "b0c9c76058fd439163bbf4591b1e5ab0282511c1885575a0290eb80d6ea05f35"
+        },
+        "test": {
+          "file": "test.csv",
+          "words": 1000,
+          "positive": 517,
+          "empty_positive": 0,
+          "distinct": 991,
+          "min_len": 0,
+          "max_len": 200,
+          "sha256": "5dc7f302d2bc2bf069aaac2482ee71551558f9d8f0eabe23fd67381f21f16e99"
+        }
+      }
+    },
+    "contains-abc": {
+      "chomsky": "R",
+      "star_free": true,
+      "description": "abc occurs as a factor",
+      "alphabet": "a,b,c",
+      "reference": {
+        "brasp": "benchmarks/learning/reference/classic/contains-abc.brasp"
+      },
+      "splits": {
+        "train": {
+          "file": "train.csv",
+          "words": 2000,
+          "positive": 1003,
+          "empty_positive": 0,
+          "distinct": 1854,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "8285a470b085dad1dc5a30d75611efa369138516c86f0bcc78f4c6457a4f64ee"
+        },
+        "validation-short": {
+          "file": "validation-short.csv",
+          "words": 500,
+          "positive": 244,
+          "empty_positive": 0,
+          "distinct": 490,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "10fe1d1afc79cfa4235a7e86a0ca736f6a728f50546e79d103a99b44c320f2b2"
+        },
+        "validation-long": {
+          "file": "validation-long.csv",
+          "words": 500,
+          "positive": 236,
+          "empty_positive": 0,
+          "distinct": 492,
+          "min_len": 0,
+          "max_len": 80,
+          "sha256": "45d7801007d9214bb2adcdd14fae42ab55e071998eaeec8eca657d256f3d23f0"
+        },
+        "test": {
+          "file": "test.csv",
+          "words": 1000,
+          "positive": 512,
+          "empty_positive": 0,
+          "distinct": 986,
+          "min_len": 0,
+          "max_len": 200,
+          "sha256": "49f6ed2bc880d5899363ccb121d3fa209ba9f756e54a849f0b03b73b4011fab2"
+        }
+      }
+    },
+    "count-eq": {
+      "chomsky": "DCF",
+      "star_free": false,
+      "description": "#a = #b",
+      "alphabet": "a,b",
+      "reference": {
+        "crasp": "benchmarks/learning/reference/classic/count-eq.crasp"
+      },
+      "splits": {
+        "train": {
+          "file": "train.csv",
+          "words": 2000,
+          "positive": 1012,
+          "empty_positive": 53,
+          "distinct": 1718,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "1c8a86f7eabe27148048cb0a754ba6fec84885da1c64ea4c11cf587b35838720"
+        },
+        "validation-short": {
+          "file": "validation-short.csv",
+          "words": 500,
+          "positive": 273,
+          "empty_positive": 18,
+          "distinct": 450,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "2bf4c16ad5255c985f1373ccbf2aefacf75556405ab2829101151fddc4c571e9"
+        },
+        "validation-long": {
+          "file": "validation-long.csv",
+          "words": 500,
+          "positive": 254,
+          "empty_positive": 4,
+          "distinct": 481,
+          "min_len": 0,
+          "max_len": 80,
+          "sha256": "f4f6a2e33873983d4a8af8a377dbe30a2648ec42f3aa804006ed00bf19952842"
+        },
+        "test": {
+          "file": "test.csv",
+          "words": 1000,
+          "positive": 512,
+          "empty_positive": 6,
+          "distinct": 985,
+          "min_len": 0,
+          "max_len": 200,
+          "sha256": "36b9e437874469b55a878c00a53e12131bf56fea861e8198ab969c4f5c63d669"
+        }
+      }
+    },
+    "dyck-1": {
+      "chomsky": "DCF",
+      "star_free": false,
+      "description": "balanced brackets, a = open, b = close",
+      "alphabet": "a,b",
+      "reference": {
+        "crasp": "benchmarks/learning/reference/classic/dyck-1.crasp"
+      },
+      "splits": {
+        "train": {
+          "file": "train.csv",
+          "words": 2000,
+          "positive": 1004,
+          "empty_positive": 49,
+          "distinct": 1626,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "48129ed0e2f87ae77c4f4d3a8eee7e9e41c373f520e9c2a8e92305ee7cf37c70"
+        },
+        "validation-short": {
+          "file": "validation-short.csv",
+          "words": 500,
+          "positive": 234,
+          "empty_positive": 13,
+          "distinct": 441,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "0ff8118865d44354a16f130f5d56f38843111a438111450ea371442c9f5cd915"
+        },
+        "validation-long": {
+          "file": "validation-long.csv",
+          "words": 500,
+          "positive": 244,
+          "empty_positive": 8,
+          "distinct": 477,
+          "min_len": 0,
+          "max_len": 80,
+          "sha256": "d66aa6f48eba70e5f5759eedb718ffe48ec25c6144becc6b4ac68027faea96c8"
+        },
+        "test": {
+          "file": "test.csv",
+          "words": 1000,
+          "positive": 456,
+          "empty_positive": 4,
+          "distinct": 988,
+          "min_len": 0,
+          "max_len": 200,
+          "sha256": "f8724d5b16ea365aa69c627020d6355a588132121eade11c65923bfb82fa0bc1"
+        }
+      }
+    },
+    "ends-ab": {
+      "chomsky": "R",
+      "star_free": true,
+      "description": "ends with ab",
+      "alphabet": "a,b",
+      "reference": {
+        "brasp": "benchmarks/learning/reference/classic/ends-ab.brasp"
+      },
+      "splits": {
+        "train": {
+          "file": "train.csv",
+          "words": 2000,
+          "positive": 968,
+          "empty_positive": 0,
+          "distinct": 1722,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "cbe7e9e0c658e50907e48a42a003d941a80fc200ba573fb705145f789a86a182"
+        },
+        "validation-short": {
+          "file": "validation-short.csv",
+          "words": 500,
+          "positive": 248,
+          "empty_positive": 0,
+          "distinct": 477,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "125d63bece33a684e021df5d9f53fada4e86db51598d45811fcf2e5239a7ac98"
+        },
+        "validation-long": {
+          "file": "validation-long.csv",
+          "words": 500,
+          "positive": 265,
+          "empty_positive": 0,
+          "distinct": 497,
+          "min_len": 0,
+          "max_len": 80,
+          "sha256": "f72b49fd80a96f1ddc52502c0912546235e4551e2f966860da5f16dff963ec1a"
+        },
+        "test": {
+          "file": "test.csv",
+          "words": 1000,
+          "positive": 520,
+          "empty_positive": 0,
+          "distinct": 992,
+          "min_len": 0,
+          "max_len": 200,
+          "sha256": "d1673360d7961b332b5973b9edb45bcfd7ace9e66243863ba86d9ea917e4597c"
+        }
+      }
+    },
+    "starts-ab": {
+      "chomsky": "R",
+      "star_free": true,
+      "description": "starts with ab",
+      "alphabet": "a,b",
+      "reference": {
+        "brasp": "benchmarks/learning/reference/classic/starts-ab.brasp"
+      },
+      "splits": {
+        "train": {
+          "file": "train.csv",
+          "words": 2000,
+          "positive": 1004,
+          "empty_positive": 0,
+          "distinct": 1721,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "a4f3b6a96999b8319cf25af37e228deefb67da63a8530fdb4393b1c9808de67a"
+        },
+        "validation-short": {
+          "file": "validation-short.csv",
+          "words": 500,
+          "positive": 241,
+          "empty_positive": 0,
+          "distinct": 462,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "ab0fcc3fe1d3e5b2626e53e0ef8364002ce2ae953cb3a97a0f8b9d319e83efb6"
+        },
+        "validation-long": {
+          "file": "validation-long.csv",
+          "words": 500,
+          "positive": 237,
+          "empty_positive": 0,
+          "distinct": 480,
+          "min_len": 1,
+          "max_len": 80,
+          "sha256": "f6afb781b8d7da623fd3391a5f31954a17abb7239542b2b7a86290c4c19e4904"
+        },
+        "test": {
+          "file": "test.csv",
+          "words": 1000,
+          "positive": 517,
+          "empty_positive": 0,
+          "distinct": 994,
+          "min_len": 0,
+          "max_len": 200,
+          "sha256": "b932ac485ee9ae47397d0110044b9286c1dc21934f47db17b42c98eea0b3b128"
+        }
+      }
+    },
+    "tomita-1": {
+      "chomsky": "R",
+      "star_free": true,
+      "description": "b*",
+      "alphabet": "a,b",
+      "reference": {
+        "brasp": "benchmarks/learning/reference/classic/tomita-1.brasp",
+        "crasp": "benchmarks/learning/reference/classic/tomita-1.crasp"
+      },
+      "splits": {
+        "train": {
+          "file": "train.csv",
+          "words": 2000,
+          "positive": 974,
+          "empty_positive": 22,
+          "distinct": 947,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "44012142e52713bc0f55fecc567c77ca0bd0cc27bff05a0afcd5b84282d2213a"
+        },
+        "validation-short": {
+          "file": "validation-short.csv",
+          "words": 500,
+          "positive": 255,
+          "empty_positive": 6,
+          "distinct": 267,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "13477b348decd04962bc7d75cecd571b41a5f4e7ac7b74a76e9232d942144ace"
+        },
+        "validation-long": {
+          "file": "validation-long.csv",
+          "words": 500,
+          "positive": 257,
+          "empty_positive": 5,
+          "distinct": 317,
+          "min_len": 0,
+          "max_len": 80,
+          "sha256": "38f2753ce5ca6c9f2d7c195efd9b0d5575693d6650bbf63a37bacb141e26c0a7"
+        },
+        "test": {
+          "file": "test.csv",
+          "words": 1000,
+          "positive": 511,
+          "empty_positive": 4,
+          "distinct": 667,
+          "min_len": 0,
+          "max_len": 200,
+          "sha256": "889b41277644372271d17571e4d3a96950d66f13599380212582b1427a0be3ac"
+        }
+      }
+    },
+    "tomita-2": {
+      "chomsky": "R",
+      "star_free": true,
+      "description": "(ba)*",
+      "alphabet": "a,b",
+      "reference": {
+        "brasp": "benchmarks/learning/reference/classic/tomita-2.brasp",
+        "crasp": "benchmarks/learning/reference/classic/tomita-2.crasp"
+      },
+      "splits": {
+        "train": {
+          "file": "train.csv",
+          "words": 2000,
+          "positive": 1005,
+          "empty_positive": 46,
+          "distinct": 829,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "c9cfb3bc303495c77c17a3df3e00906c1dd8cc69f534ba445ef6c4fb081d2450"
+        },
+        "validation-short": {
+          "file": "validation-short.csv",
+          "words": 500,
+          "positive": 232,
+          "empty_positive": 8,
+          "distinct": 259,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "16acf9fee4fb4d3694c4d61e0ca5f7710c5afbe23d30cbb81d21da5c8a465e0a"
+        },
+        "validation-long": {
+          "file": "validation-long.csv",
+          "words": 500,
+          "positive": 230,
+          "empty_positive": 4,
+          "distinct": 296,
+          "min_len": 0,
+          "max_len": 80,
+          "sha256": "cca48b6969c80c6db8ebe313c132c30c6db45d2b05bfac10fefc8740f10dde04"
+        },
+        "test": {
+          "file": "test.csv",
+          "words": 1000,
+          "positive": 523,
+          "empty_positive": 4,
+          "distinct": 576,
+          "min_len": 0,
+          "max_len": 200,
+          "sha256": "e18feb664c1d5dd852c00d965d412ce5ee485f839bb89553a51f517384e8ffa8"
+        }
+      }
+    },
+    "tomita-3": {
+      "chomsky": "R",
+      "star_free": false,
+      "description": "no odd run of b immediately followed by an odd run of a",
+      "alphabet": "a,b",
+      "reference": {},
+      "splits": {
+        "train": {
+          "file": "train.csv",
+          "words": 2000,
+          "positive": 991,
+          "empty_positive": 25,
+          "distinct": 1789,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "0c19a1aabe78a8f64c31c6626ebd370aca45a97efac04a378351b190e4e2eafb"
+        },
+        "validation-short": {
+          "file": "validation-short.csv",
+          "words": 500,
+          "positive": 266,
+          "empty_positive": 8,
+          "distinct": 470,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "d7208f7fe048352245e3be8da0a75a68600ab2ee88bb9c4273a77f70509c6269"
+        },
+        "validation-long": {
+          "file": "validation-long.csv",
+          "words": 500,
+          "positive": 259,
+          "empty_positive": 2,
+          "distinct": 494,
+          "min_len": 0,
+          "max_len": 80,
+          "sha256": "a865d5984a268c1d8940f076adc6122d165e73363ae3fd3a37a624c605fe72ec"
+        },
+        "test": {
+          "file": "test.csv",
+          "words": 1000,
+          "positive": 486,
+          "empty_positive": 3,
+          "distinct": 985,
+          "min_len": 0,
+          "max_len": 200,
+          "sha256": "bf79ea91936d605c65d3d1ffbd16ea3f0a7bf460b33555ea05bf9186b5da4b8f"
+        }
+      }
+    },
+    "tomita-4": {
+      "chomsky": "R",
+      "star_free": true,
+      "description": "no factor aaa",
+      "alphabet": "a,b",
+      "reference": {
+        "brasp": "benchmarks/learning/reference/classic/tomita-4.brasp",
+        "crasp": "benchmarks/learning/reference/classic/tomita-4.crasp"
+      },
+      "splits": {
+        "train": {
+          "file": "train.csv",
+          "words": 2000,
+          "positive": 1019,
+          "empty_positive": 21,
+          "distinct": 1789,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "17362d12b4bcd9a91c98b93835c922e52a78909a82554dcd116f8137d45bdfe5"
+        },
+        "validation-short": {
+          "file": "validation-short.csv",
+          "words": 500,
+          "positive": 258,
+          "empty_positive": 10,
+          "distinct": 466,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "171ad9b3cfdd5d529dca00967875e3ac8e6da042d472ae31992bfd542f195de4"
+        },
+        "validation-long": {
+          "file": "validation-long.csv",
+          "words": 500,
+          "positive": 268,
+          "empty_positive": 5,
+          "distinct": 490,
+          "min_len": 0,
+          "max_len": 80,
+          "sha256": "23ef131e6d9d9c551baad97226923192338da13af09e4063a404a28066a5f52f"
+        },
+        "test": {
+          "file": "test.csv",
+          "words": 1000,
+          "positive": 492,
+          "empty_positive": 3,
+          "distinct": 990,
+          "min_len": 0,
+          "max_len": 200,
+          "sha256": "ae6c087ca1c851b62ca2b9f858c0a631af47e516cf16bd78cebc65856eed94be"
+        }
+      }
+    },
+    "tomita-5": {
+      "chomsky": "R",
+      "star_free": false,
+      "description": "even number of a and even number of b",
+      "alphabet": "a,b",
+      "reference": {},
+      "splits": {
+        "train": {
+          "file": "train.csv",
+          "words": 2000,
+          "positive": 980,
+          "empty_positive": 42,
+          "distinct": 1720,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "52934c88767bdaa7e9ea4831cb8dc7a58748130ad4f4f3f1ca7a61d6af2f0d8a"
+        },
+        "validation-short": {
+          "file": "validation-short.csv",
+          "words": 500,
+          "positive": 265,
+          "empty_positive": 14,
+          "distinct": 451,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "20c67f923e60c2b92e1ef8b93172d2e932ce9e411da3f09736695b1b1ab74c1f"
+        },
+        "validation-long": {
+          "file": "validation-long.csv",
+          "words": 500,
+          "positive": 240,
+          "empty_positive": 6,
+          "distinct": 485,
+          "min_len": 0,
+          "max_len": 80,
+          "sha256": "e65aeca3d822a5bfe66cb12de97ffe3e21917dea692753d35d49a26948e86d90"
+        },
+        "test": {
+          "file": "test.csv",
+          "words": 1000,
+          "positive": 526,
+          "empty_positive": 3,
+          "distinct": 989,
+          "min_len": 0,
+          "max_len": 200,
+          "sha256": "ff3e37a98d9f6558084beaa0d197a908b1c35fd3760e92cd40f692fc067ea4e9"
+        }
+      }
+    },
+    "tomita-6": {
+      "chomsky": "R",
+      "star_free": false,
+      "description": "#a - #b divisible by 3",
+      "alphabet": "a,b",
+      "reference": {},
+      "splits": {
+        "train": {
+          "file": "train.csv",
+          "words": 2000,
+          "positive": 970,
+          "empty_positive": 24,
+          "distinct": 1782,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "67c12a2fda558c33c6c33ddd553b0eff7f8f631b0d37cf152410fc04cf1f795f"
+        },
+        "validation-short": {
+          "file": "validation-short.csv",
+          "words": 500,
+          "positive": 258,
+          "empty_positive": 8,
+          "distinct": 459,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "d937ee6fabdb6f58800aa6f9b015d626f656065fa48f2bbc6289b37f27c7a381"
+        },
+        "validation-long": {
+          "file": "validation-long.csv",
+          "words": 500,
+          "positive": 250,
+          "empty_positive": 3,
+          "distinct": 487,
+          "min_len": 0,
+          "max_len": 80,
+          "sha256": "488d96b5858f9106267525290e132a5e67beb085d159ad568f5635d77429d87b"
+        },
+        "test": {
+          "file": "test.csv",
+          "words": 1000,
+          "positive": 478,
+          "empty_positive": 3,
+          "distinct": 996,
+          "min_len": 0,
+          "max_len": 200,
+          "sha256": "a0de6db78221147bdf066fe39ba77c5449d4c170caf67286c89b1d67df5031a9"
+        }
+      }
+    },
+    "tomita-7": {
+      "chomsky": "R",
+      "star_free": true,
+      "description": "a*b*a*b*",
+      "alphabet": "a,b",
+      "reference": {
+        "brasp": "benchmarks/learning/reference/classic/tomita-7.brasp",
+        "crasp": "benchmarks/learning/reference/classic/tomita-7.crasp"
+      },
+      "splits": {
+        "train": {
+          "file": "train.csv",
+          "words": 2000,
+          "positive": 1006,
+          "empty_positive": 31,
+          "distinct": 1773,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "4fb18433d0de1b982404cf0e185d559fd78a478932d6c167368d0707e88c70e5"
+        },
+        "validation-short": {
+          "file": "validation-short.csv",
+          "words": 500,
+          "positive": 257,
+          "empty_positive": 9,
+          "distinct": 466,
+          "min_len": 0,
+          "max_len": 40,
+          "sha256": "d9d36966071c4ebce51d1dd6cfd98dde648db1b4b540bc0b2ad6a7a5a92b1b18"
+        },
+        "validation-long": {
+          "file": "validation-long.csv",
+          "words": 500,
+          "positive": 246,
+          "empty_positive": 1,
+          "distinct": 497,
+          "min_len": 0,
+          "max_len": 80,
+          "sha256": "3fac7387a4d3d02eea5185bf0f2dd195dc8eafadd6abf81e18b938844903054a"
+        },
+        "test": {
+          "file": "test.csv",
+          "words": 1000,
+          "positive": 500,
+          "empty_positive": 2,
+          "distinct": 994,
+          "min_len": 0,
+          "max_len": 200,
+          "sha256": "e44258960c83cf21e5ca0e8a83c56db6e920d59b41b4dbe7139c25a5f6b100eb"
+        }
+      }
+    }
+  }
+}

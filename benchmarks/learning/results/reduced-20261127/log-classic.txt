@@ -1,0 +1,58 @@
+a-before-b                 rpni sNone fits          0.0s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+a-before-b                 brasp s1 fits         22.8s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+a-before-b                 crasp s1 fits          5.2s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+a-star-b-star              rpni sNone fits          0.0s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+a-star-b-star              brasp s1 exhausted    38.0s validation-short=0.992 validation-long=0.988 test=0.994 NOT PROVED
+a-star-b-star              crasp s1 exhausted     9.9s validation-short=0.770 validation-long=0.842 test=0.840 NOT PROVED
+aa-star                    rpni sNone fits          0.0s validation-short=0.992 validation-long=0.996 test=0.997 NOT PROVED
+aa-star                    brasp s1 exhausted    21.9s validation-short=0.874 validation-long=0.880 test=0.878 
+aa-star                    crasp s1 fits          1.6s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+anbn                       rpni sNone fits          0.0s validation-short=0.940 validation-long=0.714 test=0.675 NOT PROVED
+anbn                       brasp s1 exhausted    42.7s validation-short=0.802 validation-long=0.794 test=0.809 
+anbn                       crasp s1 fits          3.1s validation-short=0.984 validation-long=0.996 test=0.999 NOT PROVED
+anbncn                     rpni sNone fits          0.0s validation-short=0.938 validation-long=0.878 test=0.812 NOT PROVED
+anbncn                     brasp s1 exhausted     9.8s validation-short=0.710 validation-long=0.764 test=0.727 
+anbncn                     crasp s1 exhausted     7.6s validation-short=0.529 validation-long=0.504 test=0.526 NOT PROVED
+contains-ab                rpni sNone fits          0.0s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+contains-ab                brasp s1 fits         24.3s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+contains-ab                crasp s1 exhausted    16.3s validation-short=0.972 validation-long=0.988 test=0.997 NOT PROVED
+contains-aba               rpni sNone fits          0.0s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+contains-aba               brasp s1 exhausted    66.4s validation-short=0.756 validation-long=0.692 test=0.674 NOT PROVED
+contains-aba               crasp s1 exhausted     7.4s validation-short=0.661 validation-long=0.671 test=0.723 
+contains-abc               rpni sNone fits          0.0s validation-short=0.554 validation-long=0.530 test=0.516 NOT PROVED
+contains-abc               brasp s1 exhausted    75.1s validation-short=0.962 validation-long=0.980 test=0.988 NOT PROVED
+contains-abc               crasp s1 exhausted    17.7s validation-short=0.541 validation-long=0.506 test=0.495 
+count-eq                   rpni sNone fits          0.0s validation-short=0.664 validation-long=0.598 test=0.551 NOT PROVED
+count-eq                   brasp s1 exhausted    50.5s validation-short=0.458 validation-long=0.552 test=0.502 
+count-eq                   crasp s1 fits          7.2s validation-short=1.000 validation-long=1.000 test=1.000 UNKNOWN
+dyck-1                     rpni sNone fits          0.0s validation-short=0.736 validation-long=0.626 test=0.613 NOT PROVED
+dyck-1                     brasp s1 exhausted    64.7s validation-short=0.728 validation-long=0.690 test=0.691 
+dyck-1                     crasp s1 exhausted     6.0s validation-short=0.992 validation-long=0.988 test=0.992 NOT PROVED
+ends-ab                    rpni sNone fits          0.0s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+ends-ab                    brasp s1 fits          3.8s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+ends-ab                    crasp s1 fits          2.5s validation-short=1.000 validation-long=1.000 test=1.000 
+starts-ab                  rpni sNone fits          0.0s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+starts-ab                  brasp s1 exhausted    73.2s validation-short=0.988 validation-long=0.992 test=0.998 NOT PROVED
+starts-ab                  crasp s1 exhausted    15.7s validation-short=0.804 validation-long=0.818 test=0.828 
+tomita-1                   rpni sNone fits          0.0s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+tomita-1                   brasp s1 fits         16.4s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+tomita-1                   crasp s1 fits          0.6s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+tomita-2                   rpni sNone fits          0.0s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+tomita-2                   brasp s1 exhausted    15.8s validation-short=0.724 validation-long=0.684 test=0.721 NOT PROVED
+tomita-2                   crasp s1 fits          2.3s validation-short=0.994 validation-long=0.998 test=0.993 NOT PROVED
+tomita-3                   rpni sNone fits          0.0s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+tomita-3                   brasp s1 exhausted    44.6s validation-short=0.600 validation-long=0.604 test=0.576 
+tomita-3                   crasp s1 exhausted     9.3s validation-short=0.567 validation-long=0.586 test=0.587 
+tomita-4                   rpni sNone fits          0.0s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+tomita-4                   brasp s1 exhausted    65.9s validation-short=0.628 validation-long=0.638 test=0.579 NOT PROVED
+tomita-4                   crasp s1 exhausted    12.6s validation-short=0.784 validation-long=0.802 test=0.839 NOT PROVED
+tomita-5                   rpni sNone fits          0.0s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+tomita-5                   brasp s1 exhausted    77.1s validation-short=0.464 validation-long=0.490 test=0.469 
+tomita-5                   crasp s1 exhausted     7.2s validation-short=0.807 validation-long=0.816 test=0.802 
+tomita-6                   rpni sNone fits          0.0s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+tomita-6                   brasp s1 exhausted    56.9s validation-short=0.522 validation-long=0.508 test=0.496 
+tomita-6                   crasp s1 exhausted    11.2s validation-short=0.868 validation-long=0.771 test=0.670 
+tomita-7                   rpni sNone fits          0.0s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+tomita-7                   brasp s1 exhausted    28.0s validation-short=0.738 validation-long=0.708 test=0.747 NOT PROVED
+tomita-7                   crasp s1 exhausted     5.2s validation-short=0.788 validation-long=0.727 test=0.758 NOT PROVED
+done

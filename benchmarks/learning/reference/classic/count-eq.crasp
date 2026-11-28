@@ -1,0 +1,5 @@
+ALPHABET: a b
+
+CA = #a
+CB = #b
+Out = CA = CB

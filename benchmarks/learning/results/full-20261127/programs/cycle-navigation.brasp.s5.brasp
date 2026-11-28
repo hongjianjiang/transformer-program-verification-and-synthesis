@@ -1,0 +1,11 @@
+alphabet a b c d e f g h
+
+symbol_3 = symbol d
+symbol_5 = symbol f
+symbol_6 = symbol g
+symbol_7 = symbol h
+node_1 = leftmost(!symbol_7@i & !symbol_3@j, !(symbol_6@i | symbol_5@i))
+node_4 = leftmost(node_1@j, node_1@j)
+node_5 = leftmost(!node_4@i, node_1@i)
+
+output node_5

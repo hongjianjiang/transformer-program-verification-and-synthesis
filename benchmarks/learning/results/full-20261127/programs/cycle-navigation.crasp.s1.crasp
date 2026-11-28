@@ -1,0 +1,11 @@
+ALPHABET: a b c d e f g h
+
+B1 = !c
+B2 = #(c) = 0
+B4 = e
+C2 = #(a) + #(b)
+B3 = C2 = 0 & B2
+C1 = B3 ? 2 : #<(1,1)(B3)
+C3 = C1 - #(d)
+Out = C1 <= #(B1) & #(B4) < C3
+

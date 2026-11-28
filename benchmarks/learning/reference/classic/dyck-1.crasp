@@ -1,0 +1,13 @@
+ALPHABET: a b
+
+L = a
+R = b
+V = CL < CR
+M = CV = C0
+B = CL = CR
+Out = M & B
+
+CL = #a
+CR = #b
+CV = #V
+C0 = 0

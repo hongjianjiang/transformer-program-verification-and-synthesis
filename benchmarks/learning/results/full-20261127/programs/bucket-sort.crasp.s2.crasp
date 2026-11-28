@@ -1,0 +1,11 @@
+ALPHABET: a b c d e f
+
+C1 = 1
+C2 = 1
+C3 = max(#(%2=1), #(f))
+B1 = #(a) = C2
+B2 = B1 & C3 < #(B1)
+B3 = B2
+B4 = #(B3) = C1
+Out = B4 & B3
+

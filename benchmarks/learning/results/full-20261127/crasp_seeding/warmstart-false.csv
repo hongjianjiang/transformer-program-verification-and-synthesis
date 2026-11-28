@@ -1,0 +1,15 @@
+target,ok,train_acc,eval_acc,learn_ms,program_size,timeout,seeded,fits_train
+piecewise-testtable-2,true,1.0,1.0,179742,175,false,false,true
+piecewise-testtable-3,false,0.0,0.0,0,0,true,false,false
+piecewise-testtable-4,false,0.0,0.0,0,0,true,false,false
+piecewise-testtable-5,false,0.0,0.0,0,0,true,false,false
+piecewise-testtable-6,false,0.0,0.0,0,0,true,false,false
+piecewise-testtable-7,false,0.0,0.0,0,0,true,false,false
+piecewise-testtable-8,false,0.0,0.0,0,0,true,false,false
+piecewise-testtable-9,false,0.0,0.0,0,0,true,false,false
+piecewise-testtable-10,false,0.0,0.0,0,0,true,false,false
+tomita-4,false,0.0,0.0,0,0,true,false,false
+tomita-7,false,0.0,0.0,0,0,true,false,false
+anbncn,false,0.0,0.0,0,0,true,false,false
+next_max,false,0.0,0.0,0,0,true,false,false
+next_all,false,0.0,0.0,0,0,true,false,false

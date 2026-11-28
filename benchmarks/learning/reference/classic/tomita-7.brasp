@@ -1,0 +1,14 @@
+# classic tomita-7: Tomita grammar from brasp/examples/brasp/tomita_7.brasp, renamed 0 -> a, 1 -> b
+# Tomita 7: 0*1*0*1*  -- equivalently, at most one occurrence of the factor 10.
+alphabet a b
+
+is_a = symbol a
+is_b = symbol b
+prev_b = rightmost(true, is_b@j)
+descent = is_a & prev_b
+earlier_descent = rightmost(descent@j, true)
+second_descent = descent & earlier_descent
+seen_second = rightmost(second_descent@j, true)
+accept = !second_descent & !seen_second
+
+output accept

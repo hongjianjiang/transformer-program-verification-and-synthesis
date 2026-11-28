@@ -1,0 +1,10 @@
+alphabet a b c
+
+bos_input = bos
+symbol_0 = symbol a
+node_1 = rightmost(symbol_0@i, bos_input@j)
+node_2 = rightmost(symbol_0@j, symbol_0@i)
+node_3 = false | (node_1 | node_2)
+node_5 = rightmost(symbol_0@j, !(node_3@j | symbol_0@i))
+
+output node_5

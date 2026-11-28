@@ -41,6 +41,9 @@ brasp/circuit/
 # Generated benchmark data (recreate with benchmarks/learning/fetch_flare.py)
 benchmarks/learning/flare/*
 !benchmarks/learning/flare/manifest.json
+# (recreate with benchmarks/learning/make_classic.py; --check compares checksums)
+benchmarks/learning/classic/*
+!benchmarks/learning/classic/manifest.json
 benchmarks/learning/results/programs/
 
 # Third-party solver binary (download NuSMV 2.7.1 from nusmv.fbk.eu)

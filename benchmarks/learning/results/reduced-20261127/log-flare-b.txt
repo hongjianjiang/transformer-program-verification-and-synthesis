@@ -1,0 +1,19 @@
+marked-copy                brasp s1 exhausted    91.6s validation-short=0.662 validation-long=0.668 test=0.664 
+marked-copy                crasp s1 exhausted     7.5s validation-short=0.938 validation-long=0.951 test=0.942 
+marked-reversal            brasp s1 exhausted    70.4s validation-short=0.694 validation-long=0.694 test=0.691 
+marked-reversal            crasp s1 exhausted     6.4s validation-short=0.954 validation-long=0.963 test=0.947 
+missing-duplicate-string   brasp s1 exhausted    58.4s validation-short=0.806 validation-long=0.845 test=0.851 
+missing-duplicate-string   crasp s1 exhausted     7.7s validation-short=0.946 validation-long=0.953 test=0.945 
+modular-arithmetic-simple  brasp s1 exhausted    41.3s validation-short=0.782 validation-long=0.785 test=0.741 
+modular-arithmetic-simple  crasp s1 exhausted     7.4s validation-short=0.931 validation-long=0.943 test=0.925 
+odds-first                 brasp s1 exhausted    89.3s validation-short=0.670 validation-long=0.695 test=0.695 
+odds-first                 crasp s1 exhausted     8.8s validation-short=0.921 validation-long=0.940 test=0.943 
+parity                     brasp s1 exhausted    14.4s validation-short=0.544 validation-long=0.526 test=0.520 
+parity                     crasp s1 exhausted     5.4s validation-short=0.557 validation-long=0.541 test=0.531 
+repeat-01                  brasp s1 exhausted    22.3s validation-short=0.794 validation-long=0.772 test=0.734 NOT PROVED
+repeat-01                  crasp s1 fits          2.4s validation-short=1.000 validation-long=1.000 test=1.000 
+stack-manipulation         brasp s1 exhausted    48.0s validation-short=0.703 validation-long=0.684 test=0.681 
+stack-manipulation         crasp s1 exhausted     7.6s validation-short=0.699 validation-long=0.727 test=0.742 
+unmarked-reversal          brasp s1 exhausted    55.3s validation-short=0.582 validation-long=0.595 test=0.568 
+unmarked-reversal          crasp s1 exhausted     5.9s validation-short=0.782 validation-long=0.790 test=0.765 
+done

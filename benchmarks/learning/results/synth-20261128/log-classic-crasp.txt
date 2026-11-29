@@ -1,0 +1,54 @@
+a-before-b               crasp s1 PROVED     rounds=1 cex=[] 18.07s
+a-before-b               crasp s2 PROVED     rounds=1 cex=[] 59.4s
+a-before-b               crasp s3 PROVED     rounds=2 cex=['abba'] 211.06s
+a-before-b               crasp s4 PROVED     rounds=2 cex=['abba'] 71.33s
+a-before-b               crasp s5 PROVED     rounds=1 cex=[] 18.64s
+a-star-b-star            crasp s1 PROVED     rounds=2 cex=['bab'] 136.52s
+a-star-b-star            crasp s2 PROVED     rounds=1 cex=[] 24.47s
+a-star-b-star            crasp s3 PROVED     rounds=1 cex=[] 23.5s
+a-star-b-star            crasp s4 PROVED     rounds=2 cex=['bab'] 39.49s
+a-star-b-star            crasp s5 PROVED     rounds=1 cex=[] 7.14s
+aa-star                  crasp s1 PROVED     rounds=1 cex=[] 13.68s
+aa-star                  crasp s2 PROVED     rounds=1 cex=[] 10.53s
+aa-star                  crasp s3 PROVED     rounds=1 cex=[] 78.64s
+aa-star                  crasp s4 PROVED     rounds=1 cex=[] 23.28s
+aa-star                  crasp s5 PROVED     rounds=1 cex=[] 10.42s
+anbn                     crasp s1 UNKNOWN    rounds=3 cex=['ababab', 'bba'] 684.71s
+anbn                     crasp s2 UNKNOWN    rounds=8 cex=['bba', 'aabaab', 'baaa', 'abaa', 'baaab', 'abab', 'bbab'] 684.58s
+anbn                     crasp s3 UNKNOWN    rounds=7 cex=['ababaaab', 'aba', 'abab', 'abaab', 'bbab', 'aabab'] 732.06s
+anbn                     crasp s4 UNKNOWN    rounds=6 cex=['aba', 'baab', 'abaab', 'aababb', 'bbab'] 723.38s
+anbn                     crasp s5 PROVED     rounds=7 cex=['aba', 'baaab', 'abab', 'aababb', 'bbab', 'baab'] 73.15s
+anbncn                   crasp s1 NOT PROVED rounds=10 cex=['bac', 'cbb', 'ba', 'abc', 'abc', 'cba', 'abbacc', 'baacc', 'cc', 'abacc'] 282.18s
+anbncn                   crasp s2 NOT PROVED rounds=10 cex=['bac', 'cba', 'bbac', 'ac', 'bac', 'bac', 'abc', 'abc', 'bca', 'babac'] 432.68s
+anbncn                   crasp s3 NOT PROVED rounds=10 cex=['bac', 'cba', 'bbac', 'ac', 'bac', 'abc', 'abc', 'bca', 'babac', 'acb'] 408.67s
+anbncn                   crasp s4 NOT PROVED rounds=10 cex=['bac', 'cba', 'bbac', 'ac', 'abc', 'abc', 'acb', 'bac', 'c', 'cab'] 308.1s
+anbncn                   crasp s5 NOT PROVED rounds=10 cex=['acb', 'bac', 'cba', 'abc', 'bbaacc', 'bcac', 'abc', 'bac', 'bca', 'ba'] 259.79s
+contains-ab              crasp s1 PROVED     rounds=1 cex=[] 86.27s
+contains-ab              crasp s2 PROVED     rounds=1 cex=[] 150.3s
+contains-ab              crasp s3 PROVED     rounds=1 cex=[] 16.53s
+contains-ab              crasp s4 PROVED     rounds=1 cex=[] 22.69s
+contains-ab              crasp s5 PROVED     rounds=1 cex=[] 8.69s
+count-eq                 crasp s1 PROVED     rounds=1 cex=[] 3.17s
+count-eq                 crasp s2 PROVED     rounds=1 cex=[] 2.84s
+count-eq                 crasp s3 UNKNOWN    rounds=1 cex=[] 605.71s
+count-eq                 crasp s4 UNKNOWN    rounds=1 cex=[] 601.69s
+count-eq                 crasp s5 UNKNOWN    rounds=1 cex=[] 605.93s
+dyck-1                   crasp s1 UNKNOWN    rounds=1 cex=[] 620.72s
+dyck-1                   crasp s2 UNKNOWN    rounds=1 cex=[] 607.49s
+dyck-1                   crasp s3 UNKNOWN    rounds=1 cex=[] 624.91s
+dyck-1                   crasp s4 UNKNOWN    rounds=0 cex=[] 614.79s
+dyck-1                   crasp s5 UNKNOWN    rounds=1 cex=[] 625.36s
+tomita-1                 crasp s1 PROVED     rounds=1 cex=[] 4.0s
+tomita-1                 crasp s2 PROVED     rounds=1 cex=[] 5.41s
+tomita-1                 crasp s3 PROVED     rounds=1 cex=[] 3.62s
+tomita-1                 crasp s4 PROVED     rounds=1 cex=[] 3.37s
+tomita-1                 crasp s5 PROVED     rounds=1 cex=[] 5.18s
+tomita-2                 crasp s1 PROVED     rounds=4 cex=['abba', 'abbb', 'bbaa'] 80.24s
+tomita-2                 crasp s2 PROVED     rounds=5 cex=['abba', 'abbb', 'bbaa', 'abbaba'] 113.09s
+tomita-2                 crasp s3 PROVED     rounds=4 cex=['abba', 'bbaa', 'bbaaba'] 55.11s
+tomita-2                 crasp s4 PROVED     rounds=3 cex=['bbaa', 'abba'] 53.16s
+tomita-2                 crasp s5 PROVED     rounds=2 cex=['abba'] 111.43s
+tomita-4                 crasp s1 PROVED     rounds=6 cex=['aaba', 'a', 'a', 'a', 'aba'] 2966.78s
+tomita-4                 crasp s2 NOT PROVED rounds=10 cex=['aa', 'a', 'a', 'a', 'a', 'aaa', 'aaa', 'baaa', 'baaa', 'baaa'] 8596.05s
+tomita-4                 crasp s3 NOT PROVED rounds=10 cex=['aa', 'a', 'a', 'a', 'aaa', 'aaa', 'baaa', 'baaa', 'baaa', 'abaa'] 8675.64s
+tomita-4                 crasp s4 PROVED     rounds=4 cex=['aaa', 'aaa', 'bbaaa'] 2721.13s

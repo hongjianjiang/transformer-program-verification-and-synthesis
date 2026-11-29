@@ -1,0 +1,15 @@
+even-pairs               brasp s1 PROVED     rounds=1 cex=[] 30.73s
+even-pairs               brasp s2 PROVED     rounds=3 cex=['aa', 'b'] 54.29s
+even-pairs               brasp s3 PROVED     rounds=1 cex=[] 16.53s
+even-pairs               brasp s4 PROVED     rounds=1 cex=[] 5.33s
+even-pairs               brasp s5 PROVED     rounds=1 cex=[] 7.2s
+first                    brasp s1 PROVED     rounds=2 cex=['b'] 10.51s
+first                    brasp s2 PROVED     rounds=2 cex=['b'] 12.8s
+first                    brasp s3 PROVED     rounds=2 cex=['b'] 9.71s
+first                    brasp s4 PROVED     rounds=2 cex=['b'] 10.91s
+first                    brasp s5 PROVED     rounds=2 cex=['b'] 11.75s
+repeat-01                brasp s1 PROVED     rounds=1 cex=[] 19.83s
+repeat-01                brasp s2 PROVED     rounds=1 cex=[] 6.05s
+repeat-01                brasp s3 PROVED     rounds=2 cex=[''] 25.04s
+repeat-01                brasp s4 PROVED     rounds=1 cex=[] 4.59s
+repeat-01                brasp s5 PROVED     rounds=1 cex=[] 17.64s

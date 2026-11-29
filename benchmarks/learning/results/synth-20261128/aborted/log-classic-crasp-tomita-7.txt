@@ -1,0 +1,5 @@
+tomita-7                 crasp s1 PROVED     rounds=1 cex=[] 62.0s
+tomita-7                 crasp s2 PROVED     rounds=1 cex=[] 126.98s
+tomita-7                 crasp s3 PROVED     rounds=1 cex=[] 108.6s
+tomita-7                 crasp s4 PROVED     rounds=1 cex=[] 32.51s
+tomita-7                 crasp s5 timeout    rounds=3 cex=['bab', 'baba', 'baba'] 600.01s

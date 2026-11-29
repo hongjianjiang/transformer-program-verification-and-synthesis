@@ -1,0 +1,5 @@
+first                    crasp s1 error      rounds=0 cex=[] 6.35s
+first                    crasp s2 PROVED     rounds=1 cex=[] 40.73s
+first                    crasp s3 PROVED     rounds=1 cex=[] 7.64s
+first                    crasp s4 PROVED     rounds=1 cex=[] 68.62s
+first                    crasp s5 PROVED     rounds=1 cex=[] 36.84s

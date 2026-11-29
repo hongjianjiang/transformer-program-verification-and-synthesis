@@ -1,0 +1,15 @@
+a-before-b               brasp s1 PROVED     rounds=1 cex=[] 4.29s
+a-before-b               brasp s2 PROVED     rounds=1 cex=[] 3.55s
+a-before-b               brasp s3 PROVED     rounds=1 cex=[] 3.03s
+a-before-b               brasp s4 PROVED     rounds=1 cex=[] 3.23s
+a-before-b               brasp s5 PROVED     rounds=1 cex=[] 2.32s
+a-star-b-star            brasp s1 PROVED     rounds=1 cex=[] 7.9s
+a-star-b-star            brasp s2 PROVED     rounds=1 cex=[] 30.56s
+a-star-b-star            brasp s3 PROVED     rounds=1 cex=[] 18.52s
+a-star-b-star            brasp s4 PROVED     rounds=1 cex=[] 8.93s
+a-star-b-star            brasp s5 PROVED     rounds=1 cex=[] 8.72s
+contains-ab              brasp s1 PROVED     rounds=1 cex=[] 5.43s
+contains-ab              brasp s2 PROVED     rounds=1 cex=[] 4.94s
+contains-ab              brasp s3 PROVED     rounds=1 cex=[] 6.53s
+contains-ab              brasp s4 PROVED     rounds=1 cex=[] 5.76s
+contains-ab              brasp s5 PROVED     rounds=1 cex=[] 5.83s

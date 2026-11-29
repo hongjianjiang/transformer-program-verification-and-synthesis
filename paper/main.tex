@@ -114,6 +114,18 @@ from Tomita grammars~\cite{tomita1982} to Dwyer patterns~\cite{dwyer1999}, with
 ground truths, datasets and checked reference programs. Our experiments show that the direct encoding decides
 eleven more \brasp instances than any elimination route, and that verification
 routinely refutes learned programs that are perfect on held-out data.
+
+\paragraph{What is new.} Relative to our earlier work~\cite{jiang2026synthesis},
+which verified and learned \crasp programs only, \tool adds \brasp verification
+(the 2LTL reduction, the direct circuit encoding and fourteen routes), a \brasp
+learner with exact incremental scoring, the dialect-independent reduction with
+decoded counterexample words, the synthesis loop, and fixes to the \crasp verifier
+and learner found by running them through \tool's common interface
+(Section~\ref{sec:lessons}). Relative to work on the expressiveness of transformer
+programs~\cite{yang2024masked,yang2024counting,strobl2024survey}, which
+characterizes the languages they define, \tool decides concrete questions about
+concrete programs and returns counterexamples.
+
 \section{Transformer Programs}\label{sec:prelim}
 Throughout, $\Sigma$ is a finite alphabet and a word $w=a_1\cdots a_n\in\Sigma^*$ is
 evaluated over positions $0,\dots,n$, where position~$0$ carries a
@@ -341,6 +353,24 @@ NOT PROVED
 The learned program is consistent with all 280 distinct training words and
 misclassifies one test word in 5{,}010, yet it is wrong on a word of length two: it
 rejects $aa$, which never occurs in its training data.
+\end{example}
+
+\begin{example}\label{ex:synth}
+\texttt{synthesize} (Section~\ref{sec:learning}) repairs this program. Each round
+learns from the current sample with the next seed, verifies against the
+reference, and adds the decoded counterexample with the reference's label:
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+$ rasp brasp synthesize --data ep/train.csv --alphabet a,b \
+      --reference ep-ref.brasp --out ep.brasp --seed 2
+round 1: 300 samples, learn fits (39.8s), NOT PROVED, counterexample aa (+)
+round 2: 301 samples, learn exhausted (77.5s), NOT PROVED, counterexample b (+)
+round 3: 301 samples, learn fits (7.4s), PROVED
+PROVED after 3 round(s); added 1 counterexample(s): aa
+\end{lstlisting}
+Round 1 reproduces the program above, now refuted with the decoded word $aa$.
+In round 2 the search does not fit the extended sample, and the best candidate
+errs on $b$, which is already in the sample; round 3 retries with a new seed and
+ends with a program proved equivalent to the reference (137\,s in total).
 \end{example}
 
 \section{Verification}\label{sec:verify}
@@ -626,6 +656,20 @@ $a^nb^nc^n$ & \crasp & $bac$ & accept & reject\\\bottomrule
 \end{tabular}
 \end{table}
 
+\paragraph{RPNI baseline.} RPNI is the natural yardstick for passive learning of
+regular languages, and on small alphabets it is strong: it learns
+\RpniSfPerfect{} of the \RpniSfRuns{} star-free languages exactly on the test
+split (\RpniSfProved{} of \RpniSfRef{} with a reference are proved), and it is the
+only learner that gets Tomita~3, 5 and 6 and \texttt{parity} right, since these are
+not star-free and need no counting. Its weaknesses are the ones a transformer
+program does not have. With 300 words over larger alphabets it overgeneralizes
+(test accuracy 0.52 on \texttt{contains-abc} and 0.54 on \texttt{cycle-navigation},
+where \brasp reaches 0.99 and 0.93), and it cannot represent counting: on the
+\RpniNonregRuns{} non-regular languages its mean test accuracy is \RpniNonregAcc{},
+against 0.95 for \crasp, and all \RpniNonregRef{} with a reference are refuted
+(e.g.\ by $aaa$ for $a^nb^n$ and $bbb$ for Dyck-1). Its automata (2--59 states)
+are also not transformer programs, which is the object a user of \tool wants.
+
 \paragraph{Literature languages.}
 We ran both learners with 3 seeds on every literature language that has a
 reference program in the respective language, each time on 300 training words of
@@ -695,6 +739,13 @@ added words. In the \SynthCUnknown{} UNKNOWN runs, Kind2 neither proved nor refu
 the current candidate within 600\,s; these are the bounded-verified programs of
 Table~\ref{tab:flare} for $\#_a=\#_b$ and Dyck-1, and four $a^nb^n$ runs after
 three to eight rounds of refinement.
+\paragraph{Seeding.} The \crasp learner accepts hand-written warm-start programs.
+On the 14 targets for which the learner ships seeds (nine
+piecewise-testable families, Tomita~4 and~7, $a^nb^nc^n$ and two next-symbol
+tasks), seeded runs fit their samples in under 2\,s each, while unseeded runs
+with the same budget fit only \texttt{piecewise-testtable-2} (180\,s) and reach
+the 300\,s limit on the other 13. Seeds therefore carry most of the difficulty on
+these targets; the sweep and the synthesis runs above use no seeds.
 % TODO(crasp): numbers are partial until the remaining Tomita 4 and 7 C-RASP
 % synthesis runs finish; rerun summarize_paper.py --synth then.
 
@@ -753,6 +804,60 @@ points are timeouts.}\label{fig:scaling}
 
 
 
+\subsection{Soundness Lessons}\label{sec:lessons}
+Running every component through one interface with three verdicts exposed
+errors that each component's own tests had missed. (i) The direct circuit never
+samples the output at BOS, so a bad language containing only the empty word
+compiled to a circuit whose bad output is constant false; \tool now decides the
+empty word with the reference evaluator before any back end, and an audit of
+older equivalence results found 25 earlier PROVED verdicts that are wrong on the
+empty word. (ii) The original \crasp checker read every Kind2 answer without a
+counterexample as ``holds'', including timeouts and incomplete induction; it now
+requires every property to be answered \emph{valid}, and reports the depth up to
+which Kind2 found no counterexample otherwise. (iii) Verification also
+caught wrong reference programs: an earlier $a^nb^nc^n$ program accepted 148 words
+up to length 8 outside the language, a Tomita~2 program rejected the empty word,
+and three Tomita programs were stubs. The corrected programs agree with the
+ground truth on all words up to length 8 ($a^nb^nc^n$) and 10 (Tomita~2), and
+every reference of the classic suite scores 100\% on all of its splits.
+
+\subsection{Threats to Validity}
+All learning experiments use 300 training words, the default budget and five
+seeds; other sample sizes change which programs fit. The learning sweep and the
+synthesis runs shared one laptop with four parallel processes and a throttled
+clock, so absolute times are only indicative; verdicts and accuracies do not
+depend on timing, except where a 600\,s verification limit was reached. The
+reference programs were written by us and checked against ground truths on short
+words only; equivalence with a reference is therefore correctness with respect
+to that reference. Bounded-verified programs agree with their references on all
+words up to length 16, which is not a proof.
+
+\section{Related Work}\label{sec:related}
+\emph{Transformer programs.} RASP~\cite{weiss2021rasp} introduced programs as a
+model of transformer computation, Tracr~\cite{lindner2023tracr} compiles them into
+transformers, and Friedman et al.~\cite{friedman2023learning} train transformers
+whose weights decode into RASP-like programs. \brasp and \crasp characterize
+masked hard-attention and counting transformers
+exactly~\cite{yang2024masked,yang2024counting}; see~\cite{strobl2024survey} for
+a survey of transformer expressiveness. These works establish what programs can
+express; \tool decides properties of given programs.
+\emph{Learning and evaluation.} Formal-language benchmarks for neural sequence
+models~\cite{deletang2023chomsky,butoi2025flare,bhattamishra2020} evaluate on
+longer held-out words; our results show that this misses short counterexamples.
+RPNI~\cite{oncina1992rpni} and L*~\cite{angluin1987lstar} learn automata passively
+and from equivalence queries; Weiss et al.~\cite{weiss2018extracting} extract
+automata from recurrent networks with L*. \tool's synthesis loop answers
+equivalence queries with a model checker, in the style of
+CEGIS~\cite{solarlezama2006sketching}, but its hypotheses are transformer
+programs.
+\emph{Verification.} Neural-network verifiers such as
+Reluplex~\cite{katz2017reluplex} check properties of a trained network on bounded
+inputs; \tool instead verifies symbolic programs on words of every length, by
+reduction to hardware model checking (ABC~\cite{abc}, PDR~\cite{een2011pdr}),
+LTLf satisfiability~\cite{aalta}, NuSMV~\cite{nusmv} and Kind2~\cite{kind2}.
+Our earlier work~\cite{jiang2026synthesis} provides the \crasp-to-Lustre
+translation and the \crasp learner.
+
 \section{Conclusions}\label{sec:concl}
 We introduced \tool, a framework that learns transformer programs and ships them,
 through a common reduction and standard intermediate forms, to existing model
@@ -761,8 +866,22 @@ learned programs that are perfect on held-out data are refuted by one-letter wor
 Feeding counterexamples back into the learner turns most refuted programs into
 proved ones within a few rounds. Future work includes further dialects, replacing
 the reference program by other oracles, and verifying programs extracted from
-trained transformers. Source code, benchmarks and a container with all solvers
-are at \todo{Zenodo DOI}.
+trained transformers.
+
+\section*{Data Availability}
+The artifact~\todo{Zenodo DOI} contains the source code of \tool (Scala~3 and
+Python), a Dockerfile that builds an image with ABC, Kind2~3.0.0 with Z3,
+Aalta and NuSMV~2.7.1 (BLACK, Lisa and Lydia, used only by three alternative
+routes, are not in the image), the 36 literature languages and the 19 classic
+languages with datasets and reference programs, the generator of the classic
+suite (checked against committed SHA-256 checksums), the FLaRe download script,
+and the raw results behind every table and figure, with the exact commands in
+\texttt{COMMANDS.sh} files. A smoke test exercises every component in about
+5\,minutes. The route comparison takes 1--2 days at full size; the learning sweep
+of Table~\ref{tab:flare} took 63 process-hours with the reference scorer, 54 of
+them for \brasp, which the compiled scorer reduces to about 12 process-hours.
+The learning numbers and tables in this paper are generated from the raw
+records by \texttt{summarize\_paper.py}.
 
 \bibliographystyle{splncs04}
 \bibliography{references}

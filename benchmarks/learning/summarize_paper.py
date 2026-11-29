@@ -98,6 +98,14 @@ def main():
     out += macro('LearnRpniRuns', len(rpni))
     out += macro('LearnRpniWithRef', len(rpni_ref))
     out += macro('LearnRpniProved', sum(verdict(r) == 'PROVED' for r in rpni_ref))
+    for cls, name in (('sf', 'Sf'), ('reg', 'Reg'), ('nonreg', 'Nonreg')):
+        g = [r for r in rpni if r['class'] == cls]
+        gref = [r for r in g if verdict(r) is not None]
+        out += macro(f'Rpni{name}Runs', len(g))
+        out += macro(f'Rpni{name}Ref', len(gref))
+        out += macro(f'Rpni{name}Proved', sum(verdict(r) == 'PROVED' for r in gref))
+        out += macro(f'Rpni{name}Acc', f"{mean(test_acc(r) for r in g if test_acc(r) is not None):.2f}")
+        out += macro(f'Rpni{name}Perfect', sum(1 for r in g if (test_acc(r) or 0) >= 0.9995))
     sf = [r for r in learned if r['learner'] == 'brasp' and r['class'] != 'sf']
     out += macro('LearnBraspNonSfFits', sum(fits(r) for r in sf))
     out += macro('LearnBraspNonSfRuns', len(sf))

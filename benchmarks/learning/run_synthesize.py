@@ -12,6 +12,8 @@ per (language, learner, seed), with every round's record from --log.
 """
 import argparse
 import json
+import os
+import signal
 from pathlib import Path
 import subprocess
 import tempfile
@@ -70,12 +72,16 @@ def main():
                            '--seed', str(seed), '--iters', str(args.iters), '--restarts', str(args.restarts),
                            '--rounds', str(args.rounds), '--timeout', str(args.verify_timeout)]
                     start = time.monotonic()
+                    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                            start_new_session=True)
                     try:
-                        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=args.timeout,
-                                              start_new_session=True)
+                        stdout, stderr = proc.communicate(timeout=args.timeout)
                         outcome = OUTCOME.get(proc.returncode, 'error')
-                        tail = proc.stdout.strip().splitlines()[-1:] + proc.stderr.strip().splitlines()[-1:]
+                        tail = stdout.strip().splitlines()[-1:] + stderr.strip().splitlines()[-1:]
                     except subprocess.TimeoutExpired:
+                        # Kill the whole group: rasp's learner JVM and Kind2 outlive the wrapper otherwise.
+                        os.killpg(proc.pid, signal.SIGKILL)
+                        proc.communicate()
                         outcome, tail = 'timeout', []
                     rounds = [json.loads(l) for l in log.read_text().splitlines()] if log.exists() else []
                     record = {'language': lang, 'learner': learner, 'seed': seed, 'outcome': outcome,

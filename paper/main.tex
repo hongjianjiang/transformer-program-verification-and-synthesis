@@ -731,14 +731,18 @@ budget.
 For \crasp (\SynthCLanguages{} languages), \SynthCProved{} of \SynthCRuns{} runs end
 PROVED, \SynthCRefined{} of them after adding counterexamples: $abba$ for
 \texttt{a-before-b}, $bab$ for $a^*b^*$, three or four words such as $abba$, $abbb$
-and $bbaa$ for $(ba)^*$, $a$, $aba$ and $aaba$ for Tomita~4, and six words for one
-$a^nb^n$ run. The \SynthCRefuted{}
+and $bbaa$ for $(ba)^*$, and six words for one $a^nb^n$ run. The \SynthCRefuted{}
 refuted runs are $a^nb^nc^n$: after 10 rounds the learned programs still accept
 misordered words, and the learner, which compares counts, keeps failing to fit the
 added words. In the \SynthCUnknown{} UNKNOWN runs, Kind2 neither proved nor refuted
 the current candidate within 600\,s; these are the bounded-verified programs of
 Table~\ref{tab:flare} for $\#_a=\#_b$ and Dyck-1, and four $a^nb^n$ runs after
-three to eight rounds of refinement.
+three to eight rounds of refinement. Runs on Tomita~4 and~7 had a 10-minute
+wall-clock limit (\SynthCTimeout{} timeouts: all five on Tomita~4, after two or
+three rounds, and one on Tomita~7, whose other four runs are proved in the first
+round). The other languages had a 4-hour limit per run; only the
+\SynthCOverTenMinutes{} UNKNOWN runs took longer than 10 minutes, by at most
+2.2 minutes, since each Kind2 call stops after 600\,s.
 \paragraph{Seeding.} The \crasp learner accepts hand-written warm-start programs.
 On the 14 targets for which the learner ships seeds (nine
 piecewise-testable families, Tomita~4 and~7, $a^nb^nc^n$ and two next-symbol
@@ -746,12 +750,11 @@ tasks), seeded runs fit their samples in under 2\,s each, while unseeded runs
 with the same budget fit only \texttt{piecewise-testtable-2} (180\,s) and reach
 the 300\,s limit on the other 13. Seeds therefore carry most of the difficulty on
 these targets; the sweep and the synthesis runs above use no seeds.
-% TODO(crasp): numbers are partial until the remaining Tomita 4 and 7 C-RASP
-% synthesis runs finish; rerun summarize_paper.py --synth then.
 
 \begin{table}[t]
 \caption{Counterexample-guided synthesis on the FLaRe and classic languages with
-a reference program (5 seeds each, at most 10 rounds).}\label{tab:synth}
+a reference program (5 seeds each, at most 10 rounds; 10-minute limit per run
+for \crasp on Tomita~4 and~7, 4 hours otherwise).}\label{tab:synth}
 \centering\scriptsize
 \input{synth-table}
 \end{table}

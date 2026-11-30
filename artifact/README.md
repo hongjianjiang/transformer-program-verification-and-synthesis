@@ -23,13 +23,26 @@ needs Spot, MONA, CUDD and a C++20 LLVM toolchain.
 
 ## Reproducing the paper
 
-| Paper | Command (inside the image, from `/rasp`) | Time |
+Run from `/rasp` inside the image. `results/...` below is short for
+`benchmarks/learning/results/...`. Each committed results folder has the exact
+commands in a `COMMANDS.sh`; the times below are from a thermally throttled
+4-core laptop running four processes in parallel.
+
+| Paper | Command | Time |
 | --- | --- | --- |
-| Fig. 2, Table 1 | `cd brasp && bash scripts/rerun_figure2.sh results/figure2_rerun` | 1–2 days (`LIMIT=10 REPS=1` for a sample) |
-| Table 2 (FLaRe) | `python3 benchmarks/learning/fetch_flare.py && python3 benchmarks/learning/run_flare.py` | hours |
-| FLaRe verification | `python3 benchmarks/learning/verify_learned.py` | ~2 min |
-| RQ3 (literature) | `python3 benchmarks/literature/run_learning.py --jobs 4` | ~3 h |
-| RQ4 (C-RASP) | `python3 benchmarks/literature/verify_pairs.py` | ~10 min |
+| Fig. 2, Table 2 (B-RASP routes) | `cd brasp && bash scripts/rerun_figure2.sh results/figure2_rerun` | 1–2 days (`LIMIT=10 REPS=1` for a sample) |
+| FLaRe data | `python3 benchmarks/learning/fetch_flare.py` | download |
+| Classic suite data | `python3 benchmarks/learning/make_classic.py --check` (regenerates and compares checksums) | ~10 s |
+| Table 3 (learning sweep), per suite | `python3 benchmarks/learning/run_flare.py --data benchmarks/learning/<flare\|classic> --learners brasp crasp rpni --seeds 1 2 3 4 5 --verify --timeout 7200 --results results/full/<suite>.jsonl --programs results/full/programs` | ~12 process-hours in total with the compiled scorer (63 with the reference scorer); split languages across processes with `--languages` as in `results/full-20261127/COMMANDS.sh` |
+| Table 4 (counterexamples) | `./rasp <brasp\|crasp> verify equivalent <reference> <learned>`, e.g. on `results/full-20261127/programs/anbn.crasp.s1.crasp` | seconds each |
+| Table 6 (synthesis), B-RASP | `python3 benchmarks/learning/run_synthesize.py --data benchmarks/learning/<suite> --learners brasp --seeds 1 2 3 4 5 --rounds 10 --results results/synth/<suite>.brasp.jsonl` | < 1 h per suite |
+| Table 6 (synthesis), C-RASP | the same with `--learners crasp`; for Tomita 4 and 7 add `--languages tomita-4` (or `tomita-7`) `--timeout 600` (10-minute limit per run) | a few hours |
+| C-RASP seeding (§6.3) | `python3 benchmarks/learning/run_crasp_seeding.py --timeout 300 --out results/crasp_seeding` | ~1.25 h |
+| Paper numbers and tables | `python3 benchmarks/learning/summarize_paper.py --sweep results/full-20261127 --synth results/synth-20261128 --out paper` (writes `learning-numbers.tex`, `learning-table.tex`, `synth-table.tex`) | seconds |
+| Table 5 (literature languages) | `python3 benchmarks/literature/run_learning.py --jobs 4` | ~3 h |
+| §6.4 (C-RASP verification) | `python3 benchmarks/literature/verify_pairs.py` | ~10 min |
+| Fig. 3 (C-RASP scaling) | `python3 benchmarks/literature/scaling.py` (`--timeout 300`) | up to 300 s per instance |
+| Verification of the bundled FLaRe programs | `python3 benchmarks/learning/verify_learned.py` | ~2 min |
 
 The Figure 2 inputs live in `brasp/results/*/inputs/`, which git ignores; they are
 included in the archived image and in the Zenodo record.

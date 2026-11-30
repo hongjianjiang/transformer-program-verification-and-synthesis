@@ -49,6 +49,10 @@ included in the archived image and in the Zenodo record.
 
 ## Status
 
-The Dockerfile has not been built yet (no Docker daemon on the authoring
-machine); `artifact/smoke.sh` passes on the host. **TODO:** build the image,
-run the smoke test in it, and deposit image + repository on Zenodo for a DOI.
+Built and smoke-tested on 2026-12-01 (Docker 28.0.1 on an Intel Mac, `linux/amd64`):
+`docker build -f artifact/Dockerfile -t raspv .` produces a 2.43 GB image, and
+`docker run --rm raspv bash artifact/smoke.sh` passes all 17 checks in 39 s. A build
+from scratch took 25–50 minutes, mostly ABC's compilation (~7 min) and sbt
+downloading the Scala dependencies (4–41 min, depending on the network). Only
+`linux/amd64` has been built; an `arm64` image (e.g. for Apple silicon) has not
+been tested. **TODO:** deposit the image and the repository on Zenodo for a DOI.

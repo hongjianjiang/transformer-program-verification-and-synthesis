@@ -43,10 +43,16 @@ RUN cd aaltaf \
     && grep -q "MAXN (1 << 26)" main.cpp \
     && make -j"$(nproc)" FLAG="-I./ -I./minisat/ -D __STDC_LIMIT_MACROS -D __STDC_FORMAT_MACROS -DYYMAXDEPTH=100000000 -std=gnu++98 -w"
 
-# NuSMV 2.7.1 into nusmv/, where the NuSMV scripts look by default.
+# NuSMV 2.7.1 into nusmv/, where the NuSMV scripts look by default. The release
+# binary links libedit.so.0; Ubuntu 24.04 ships the same library as libedit.so.2.
+# Fail the build if any shared library is still missing (`NuSMV -h | head` hid that).
 RUN mkdir -p /tmp/nusmv nusmv \
     && curl -fsSL https://nusmv.fbk.eu/distrib/2.7.1/NuSMV-2.7.1-linux64.tar.xz | tar xJ -C /tmp/nusmv \
-    && cp -R /tmp/nusmv/NuSMV-2.7.1-*/* nusmv/ && nusmv/bin/NuSMV -h 2>&1 | head -1
+    && cp -R /tmp/nusmv/NuSMV-2.7.1-*/* nusmv/ \
+    && libedit="$(ls /usr/lib/*/libedit.so.2 | head -1)" \
+    && ln -sf "$libedit" "$(dirname "$libedit")/libedit.so.0" && ldconfig \
+    && ! ldd nusmv/bin/NuSMV | grep 'not found' \
+    && ! ldd nusmv/bin/ltl2smv | grep 'not found'
 
 # Build both Scala projects and the B-RASP assembly jar once, so runs start warm.
 RUN ./rasp build all && (cd brasp && sbt -batch assembly)

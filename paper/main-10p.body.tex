@@ -1,0 +1,350 @@
+%% 10-page version of main.tex. Generated into main-10p.tex by make-10p.py,
+%% which copies the preamble, front matter and shared figures/tables verbatim
+%% from main.tex; edit the prose here. Numbers come from the same generated
+%% inputs (sweep-numbers.tex, learning-numbers.tex, learning-table.tex,
+%% synth-table.tex) as main.tex.
+@@PREAMBLE@@
+\begin{abstract}
+We present \tool, a framework for learning and formally verifying transformer
+programs. \brasp and \crasp programs capture classes of transformer encoders
+exactly and can be learned from labelled words, but a program that fits every
+training word may still differ from the intended language. \tool reduces
+emptiness, inclusion and equivalence of programs in any supported dialect to
+emptiness of one program, compiles it into standard intermediate forms (2LTL,
+LTLf, AIGER, SMV, Lustre) and ships it to ABC, NuSMV, LTLf solvers and Kind2;
+every negative answer comes with a counterexample word. For \brasp, a direct
+circuit encoding that keeps the second position variable decides 99 of 102
+instances, against at most 88 for routes that eliminate it. On 37 benchmark
+languages, verification refutes \LearnFitRefuted{} learned programs that fit
+their samples and score at least 99\% on held-out data, and \tool's synthesis
+loop, which feeds each counterexample back into learning, ends with a proved
+program in \SynthProved{} of \SynthRuns{} runs.
+\end{abstract}
+
+\section{Introduction}
+Transformers are routinely trained to recognize formal languages, and a line of
+work starting from RASP~\cite{weiss2021rasp} characterizes the languages they
+recognize by small programming languages: \brasp captures masked hard-attention
+transformers and exactly the star-free languages~\cite{yang2024masked}, and
+\crasp adds counting and corresponds to a class of softmax
+transformers~\cite{yang2024counting}. Such programs can be compiled into
+transformers~\cite{lindner2023tracr} or learned directly from data. A learned
+program, however, is only consistent with its sample. Benchmarks measure
+generalization on longer held-out words~\cite{deletang2023chomsky,butoi2025flare},
+which says nothing about short unseen ones. What is missing is a way to
+\emph{decide} whether a learned program recognizes the intended language and, if
+not, to exhibit a word on which it errs.
+
+We present \tool, a verification framework for transformer programming
+languages. RASP dialects differ in their primitives but share the questions one
+asks about them, and each question reduces to emptiness of a single program.
+\tool therefore separates a \emph{front end} per dialect (parser, evaluator,
+learner), a dialect-independent \emph{reduction}, standard \emph{intermediate
+forms} and existing \emph{back ends}: ABC~\cite{abc}, NuSMV~\cite{nusmv}, LTLf
+solvers such as Aalta~\cite{aalta}, and Kind2~\cite{kind2}.
+Our contributions are: (1) this architecture, with fourteen \brasp routes and the
+\crasp route of our earlier work~\cite{jiang2026synthesis}; (2) a direct circuit
+encoding of \brasp that \emph{keeps} the second position variable of attention,
+which temporal-logic tools require eliminating at an exponential cost; (3) a
+counterexample-guided synthesis loop that adds each decoded counterexample to the
+sample until the learned program is proved correct; and (4) benchmarks: 36
+literature languages and 19 classic languages with datasets and checked reference
+programs. Relative to~\cite{jiang2026synthesis}, which covered \crasp only,
+everything for \brasp, the common reduction with decoded counterexamples, the
+synthesis loop and fixes to the \crasp verifier are new.
+
+\section{Transformer Programs}\label{sec:prelim}
+A word $w=a_1\cdots a_n$ is evaluated over positions $0,\dots,n$, where position~0
+carries a beginning-of-sequence marker (BOS); a program defines named predicates
+over positions and accepts $w$ if its output holds at the last position.
+A \brasp program is a sequence of definitions: letter tests \texttt{symbol a},
+Boolean combinations of earlier definitions, and attention operations
+\texttt{rightmost(}$s$\texttt{,}$v$\texttt{)} and
+\texttt{leftmost(}$s$\texttt{,}$v$\texttt{)}, whose score $s$ and value $v$ are
+Boolean combinations evaluated at the query position $i$ (\texttt{@i}) or a key
+position $j$ (\texttt{@j}). At $i$, \texttt{rightmost} selects the largest $j<i$ at
+which $s$ holds and returns $v$ there (false if there is none); \texttt{leftmost}
+selects the smallest. The following program accepts the words containing $ab$:
+\begin{lstlisting}
+is_a = symbol a;  is_b = symbol b
+prev_a  = rightmost(true, is_a@j)     # previous symbol is a
+ab_here = is_b & prev_a;  saw_ab = rightmost(ab_here@j, true)
+output ab_here | saw_ab
+\end{lstlisting}
+A \crasp program has Boolean and counting definitions: \texttt{\#}$P$ counts the
+positions up to $i$ at which $P$ holds, counts can be added and compared, and
+\texttt{\#<(}$k$\texttt{)}~$P$ reads $P$ exactly $k$ positions back. For example,
+Dyck-1 is recognized by $\#a=\#b \land \#(\#a<\#b)=0$. \tool decides emptiness,
+inclusion and equivalence (and, for \crasp, disjointness and validity); these are
+decidable for \brasp and undecidable for \crasp~\cite{jiang2026synthesis}.
+
+\section{Architecture and Usage}\label{sec:arch}
+@@ARCHFIG@@
+Figure~\ref{fig:arch} shows the architecture. Both front ends read one dataset
+format (\texttt{+,}$w$ or \texttt{-,}$w$ per line) and share one command line,
+\texttt{rasp <brasp|crasp>} with the operations \texttt{learn}, \texttt{eval},
+\texttt{score}, \texttt{translate}, \texttt{verify} and \texttt{synthesize}. Every
+question becomes emptiness of one bad program, compiled along a route that
+\texttt{-{}-route} selects (Table~\ref{tab:routes}). Every route
+ends in PROVED (exit code 0), NOT PROVED with a counterexample word (2) or UNKNOWN
+(3); a back end that stops without an answer yields UNKNOWN, never PROVED.
+
+@@ROUTESTABLE@@
+
+\begin{example}\label{ex:session}
+This session learns a \brasp program for the FLaRe task \texttt{even-pairs}
+(first and last symbol agree) from 300 words, scores it on the length-500 test
+split, and verifies it (output verbatim, paths shortened):
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+$ rasp brasp learn --data ep/train.csv --alphabet a,b --out ep.brasp --seed 2
+FITS SAMPLES: 0/280 errors, 51542 evaluations; saved ep.brasp
+$ rasp brasp score ep.brasp ep/test.csv
+accuracy 0.9998 (5009/5010), FP 0, FN 1
+$ rasp brasp verify equivalent ep-ref.brasp ep.brasp
+counterexample: a a
+NOT PROVED                                   # exit code 2
+\end{lstlisting}
+The program misclassifies one test word in 5{,}010, yet rejects $aa$, which never
+occurs in its training data.
+\end{example}
+
+\begin{example}\label{ex:synth}
+\texttt{synthesize} (Section~\ref{sec:learning}) repairs this program:
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+$ rasp brasp synthesize --data ep/train.csv --alphabet a,b \
+      --reference ep-ref.brasp --out ep.brasp --seed 2
+round 1: 300 samples, learn fits (39.8s), NOT PROVED, counterexample aa (+)
+round 2: 301 samples, learn exhausted (77.5s), NOT PROVED, counterexample b (+)
+round 3: 301 samples, learn fits (7.4s), PROVED
+PROVED after 3 round(s); added 1 counterexample(s): aa
+\end{lstlisting}
+Round 1 reproduces the program above; in round 2 the search does not fit the
+extended sample, and round 3 retries with a new seed and ends with a program
+proved equivalent to the reference (137\,s in total).
+\end{example}
+
+\section{Verification}\label{sec:verify}
+\paragraph{Reduction.}\label{sec:reduction}
+Given $P$ and $R$, \tool renames their definitions apart and adds one output,
+$\mathit{out}_P\land\lnot\mathit{out}_R$ for inclusion and the symmetric
+difference for equivalence; the question holds iff the composed program, which is
+a program of the same dialect, accepts no word, and any accepted word is a
+counterexample. The encodings below decide nonempty words, so \tool decides the
+empty word first by evaluating the bad program on it.
+
+\paragraph{\brasp to 2LTL.} 2LTL is past LTL in which a strict-past operator binds
+a key position $j<i$ while its operands may still read the query position $i$.
+Rightmost attention is a strict ``since'',
+$\texttt{rightmost}(s,v)\equiv\lnot s(i,j)\,\mathsf{S}_j\,(s(i,j)\land v(i,j))$;
+leftmost attention is first rewritten into rightmost attentions by splitting the
+score into mutually exclusive cases.
+
+\paragraph{Direct circuit encoding.}\label{sec:encode}
+A strict-past operator $O_j\,\varphi(i,j)$ depends on $i$ only through the
+valuation $v\in\{0,1\}^m$ of the facts $q_1(i),\dots,q_m(i)$ its operands read
+about the query position. The circuit keeps one latch $\ell_v$ per valuation and
+updates it when position $j$ is read, e.g.\ $\ell_v'=\psi_v(j)\lor(\varphi_v(j)
+\land\ell_v)$ for $\varphi\,\mathsf{S}_j\,\psi$; at position $i$ the current
+valuation selects $\ell_{v(i)}$. Valuations no position can realize are pruned:
+facts that depend only on the current letter are fixed by it. The input is the
+letter in $\lceil\log_2|\Sigma|\rceil$ bits, and emptiness becomes a safety property
+that ABC checks with property-directed reachability~\cite{een2011pdr}.
+Eliminating $j$ instead must perform the same case split inside the formula,
+$\psi(i,j)\equiv\bigvee_v(\bigwedge_k q_k(i)\leftrightarrow v_k)\land\psi_v(j)$,
+where the $2^m$ copies cannot be shared.
+
+\paragraph{\crasp to Lustre.} Following~\cite{jiang2026synthesis}, a word is a
+stream of letters followed by an end marker, each definition becomes a Lustre
+equation (a count is an accumulator), and Kind2 checks that the output holds
+whenever the end marker is read. Counts are unbounded integers, so inclusions
+between non-regular languages such as $a^nb^n\subseteq$ Dyck-1 can be proved.
+
+\section{Learning}\label{sec:learning}
+Both learners search for a program consistent with a sample $S=S^+\uplus S^-$ by
+simulated annealing over program syntax. The \brasp learner fills a fixed number
+of definition slots with Boolean combinations and attentions of bounded depth and
+minimizes the class-balanced error plus a small size term; the \crasp learner is
+that of~\cite{jiang2026synthesis}, which \tool now prevents from producing
+same-position cycles that Lustre rejects. \tool scores \brasp candidates with a
+compiled, incremental evaluator that reuses the values of every definition not
+affected by a move; scores are exact, so a seed yields the same program as the
+reference evaluator, 22 times faster (FLaRe \texttt{marked-copy}: 11\,s instead of
+247\,s for 20{,}000 evaluations).
+
+\texttt{rasp }\textit{dialect}\texttt{ synthesize} closes the loop between learning
+and verification, in the style of CEGIS~\cite{solarlezama2006sketching}: it learns
+$P$, checks $L(P)=L(R)$ against a reference $R$, adds the counterexample $w$ to
+$S^+$ or $S^-$ according to $R$, and repeats until the check succeeds or a round
+limit is reached. Counterexamples are decoded from ABC's input trace or Kind2's
+input stream and replayed on both programs before they are added; a round whose
+learner does not fit the sample retries with the next seed.
+
+\section{Evaluation}\label{sec:eval}
+All experiments ran on an Intel Core i7-1068NG7 (4 cores, 16\,GB). The route
+comparison ran one instance at a time with a 900\,s limit (median of three runs);
+the learning and synthesis experiments ran four processes in parallel on the
+throttled laptop, so their times are only indicative. Benchmarks: 102 \brasp
+verification instances from 10 parameterized families; the 18 FLaRe
+tasks~\cite{butoi2025flare}; 19 classic languages in FLaRe's format (Tomita
+grammars, star-free tasks, $(aa)^*$, Dyck-1, $\#_a=\#_b$, $a^nb^n$, $a^nb^nc^n$)
+with 23 checked reference programs; and 36 literature languages
+(Section~\ref{sec:eval}).
+
+\subsection{Comparison of \brasp Verification Routes}
+@@DECIDEDFIG@@
+The direct circuit with ABC decides 99 of the 102 instances
+(Fig.~\ref{fig:decided}); with the same back end, eliminating the second
+variable first decides 88, and the LTLf and NuSMV routes decide between 34 and 81.
+On LMS blocks and an equivalence family, every elimination route stops at size
+$k\leq12$ while the direct circuit reaches $k=16$, and on dot-depth with
+$k=3{,}200$ the direct circuit takes 1.7\,s against 108\,s; on \texttt{since} with
+$k=3{,}000$, elimination is 2.5 times faster (Table~\ref{tab:families}). One of
+the three instances the direct route misses, \texttt{mono\_\_1000}, is a single
+13\,MB formula whose compilation alone takes over 1{,}900\,s.
+
+@@FAMTABLE@@
+
+\subsection{Learning and Verifying Learned Programs}
+We ran \brasp, \crasp and the RPNI DFA learner~\cite{oncina1992rpni} on FLaRe and
+the classic suite, 5 seeds per program learner, each on the first 300 training
+words with the default budget, and verified every learned program that has a
+reference (Table~\ref{tab:flare}). Expressiveness shows up exactly: \brasp fits
+its sample only on star-free languages (0 of \LearnBraspNonSfRuns{} runs
+otherwise), and \crasp fits every counting language. Of the \LearnFitWithRef{}
+fitting programs with a reference, \LearnFitProved{} are proved equivalent and
+\LearnFitRefuted{} are refuted, each of them with at least 99\% test accuracy.
+The counterexamples are short (Table~\ref{tab:cex}): all five \brasp programs for
+\texttt{first} reject $b$, which occurs 121 times in FLaRe's training set but not
+among the 300 words the learner saw, and the \crasp programs for $a^nb^n$, $(ba)^*$
+and $a^nb^nc^n$ accept $ababab$, $abba$ and $bac$: they compare counts without
+checking order. The other \LearnFitUnknown{} fitting \crasp programs (Dyck-1,
+$\#_a=\#_b$, \texttt{contains-ab}) are UNKNOWN for Kind2 within 600\,s but agree
+with their references on all 131{,}070 words of length 1--16; we count them as
+bounded-verified. Verification took at most \LearnVerifyMaxBrasp\,s for \brasp and
+\LearnVerifyMaxCrasp\,s for decided \crasp checks.
+
+\paragraph{RPNI baseline.} On small alphabets RPNI is strong: it learns
+\RpniSfPerfect{} of the \RpniSfRuns{} star-free languages exactly, and it is the
+only learner that gets Tomita~3, 5 and 6 and \texttt{parity} right, which are not
+star-free and need no counting. With 300 words over larger alphabets it
+overgeneralizes (0.52 on \texttt{contains-abc} and 0.54 on
+\texttt{cycle-navigation}, against 0.99 and 0.93 for \brasp), and it cannot
+count: its mean test accuracy on non-regular languages is \RpniNonregAcc{},
+against 0.95 for \crasp, and all \RpniNonregRef{} with a reference are refuted.
+
+\begin{table}[t]
+\caption{Learning followed by verification on FLaRe and the classic suite (5 seeds
+per language and program learner, one RPNI run). ``Ref.'': runs with a reference;
+``Fit, refuted'': fit their sample but are refuted; ``Bounded'': UNKNOWN for Kind2
+but agree with the reference up to length 16; last column: mean test
+accuracy.}\label{tab:flare}
+\centering\scriptsize
+\input{learning-table}
+\end{table}
+
+\begin{table}[t]
+\caption{Decoded counterexamples for learned programs that fit their sample (seed 1
+unless stated).}\label{tab:cex}
+\centering\scriptsize
+\begin{tabular}{@{}lllcc@{}}\toprule
+Language & Learner & Word & Learned & Reference\\\midrule
+\texttt{first} (FLaRe) & \brasp, seeds 1--5 & $b$ & reject & accept\\
+\texttt{even-pairs} (FLaRe) & \brasp, seed 2 & $aa$ & reject & accept\\
+$a^nb^n$ & \crasp & $ababab$ & accept & reject\\
+$(ba)^*$ (Tomita 2) & \crasp & $abba$ & accept & reject\\
+$a^nb^nc^n$ & \crasp & $bac$ & accept & reject\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Literature languages.}\label{app:literature}
+We ran both learners with 3 seeds on every literature language that has a
+reference program in the respective language, each on 300 training words of
+length 1--20, and checked every learned program for equivalence with the reference
+(\brasp with \texttt{-{}-nonempty}, since these datasets exclude the empty word).
+Of the \SweepRuns{} runs over \SweepLanguages{} languages, \SweepFits{} fit their
+sample, \SweepProved{} were proved equivalent and \SweepFitWrong{} fit their sample
+but were refuted (Table~\ref{tab:sweep}); 13 of these score 100\% on the held-out
+test split, e.g.\ the \brasp program for \texttt{dwyer-universality} accepts the
+one-letter word $n$. Exhaustive testing of short words would have found these
+errors too; what testing cannot give are the \SweepProved{} proofs, which hold
+for words of every length.
+
+@@SWEEPTABLE@@
+
+\subsection{Counterexample-Guided Synthesis}\label{sec:synth-eval}
+We ran \texttt{synthesize} on every FLaRe and classic language with a reference,
+5 seeds each, with up to 10 rounds (Table~\ref{tab:synth}). For \brasp, all
+\SynthBProved{} of \SynthBRuns{} runs end PROVED: round 1 reproduces the sweep's
+\SynthBFirstProved{} proved programs, and the other \SynthBRefined{} are proved
+after at most \SynthBMaxRounds{} rounds and \SynthBMaxAdded{} added words of
+length at most 5, such as $b$ for \texttt{first} and the empty word for Tomita~4.
+For \crasp, \SynthCProved{} of \SynthCRuns{} runs end PROVED, \SynthCRefined{} of
+them after refinement; the \SynthCRefuted{} refuted runs are all $a^nb^nc^n$,
+where the counting learner keeps failing to fit misordered words; the
+\SynthCUnknown{} UNKNOWN runs are the bounded-verified programs and four $a^nb^n$
+runs; and the \SynthCTimeout{} timeouts are Tomita~4 and~7 runs, which had a
+10-minute limit (4 hours otherwise). Hand-written warm-start seeds make the
+\crasp learner fit 14 targets in under 2\,s each, against one of 14 without
+seeds; none of our runs use them.
+
+\begin{table}[t]
+\caption{Counterexample-guided synthesis on the FLaRe and classic languages with
+a reference (5 seeds each, at most 10 rounds; 10-minute limit per run for \crasp
+on Tomita~4 and~7, 4 hours otherwise).}\label{tab:synth}
+\centering\scriptsize
+\input{synth-table}
+\end{table}
+
+\subsection{\crasp Verification and Scaling}\label{sec:crasp-eval}
+On 89 checks among reference programs whose answers follow from the language
+definitions, all verdicts are as expected, including the chain $D_1\subseteq
+D_2\subseteq D_3\subseteq D_4\subseteq D_{12}\subseteq$ Dyck-1. On five
+parameterized families for $k$ up to 128 (Fig.~\ref{fig:scaling}), Kind2's default
+portfolio proves every inclusion in under 7\,s, independently of $k$; IC3 alone
+proves $D_k\subseteq D_{k+1}$ only up to $k=4$, and $k$-induction alone proves
+none. Refutation scales with the length of the shortest counterexample: Dyck-1
+$\not\subseteq D_k$ needs a word of length $2k+2$ and is refuted up to $k=16$
+(225\,s). Random testing finds these counterexamples about as far; what it
+cannot provide are the proofs, which hold for words of every length.
+
+@@SCALINGFIG@@
+
+\paragraph{Soundness and validity.}\label{sec:lessons} Running all components
+through one interface exposed errors their own tests had missed: the direct
+circuit never samples BOS, so differences on the empty word were reported as
+PROVED (an audit found 25 such earlier verdicts); the original \crasp checker read
+every Kind2 answer without a counterexample, including timeouts, as ``holds'';
+and verification caught three wrong reference programs. All are fixed. Our
+references were written by us and checked on short words, and bounded-verified
+programs are not proved; all learning used 300 training words and five seeds.
+
+\section{Related Work}\label{sec:related}
+Tracr~\cite{lindner2023tracr} compiles RASP programs~\cite{weiss2021rasp} into
+transformers, and Friedman et al.~\cite{friedman2023learning} train transformers
+that decode into programs; expressiveness
+results~\cite{yang2024masked,yang2024counting,strobl2024survey} characterize the
+languages programs define, whereas \tool decides properties of given programs.
+RPNI~\cite{oncina1992rpni} and L*~\cite{angluin1987lstar} learn automata, and
+Weiss et al.~\cite{weiss2018extracting} extract them from recurrent networks with
+equivalence queries; \tool answers such queries with a model checker, with
+transformer programs as hypotheses. Neural-network verifiers such as
+Reluplex~\cite{katz2017reluplex} check trained networks on bounded inputs; \tool
+verifies symbolic programs on words of every length.
+
+\section{Conclusions}\label{sec:concl}
+\tool learns transformer programs and verifies them with existing model checkers
+through one reduction. Keeping the second variable decides the most \brasp
+instances, learned programs with near-perfect held-out accuracy are refuted by
+short words, and feeding these words back into the learner turns most refuted
+programs into proved ones within a few rounds.
+
+\section*{Data Availability}
+The artifact~\todo{Zenodo DOI} contains the source code, a Dockerfile with ABC,
+Kind2, Aalta and NuSMV, all benchmarks and reference programs, and the raw results
+with the exact commands; \texttt{summarize\_paper.py} generates the learning
+numbers and tables of this paper from them.
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\end{document}

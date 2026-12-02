@@ -34,10 +34,8 @@ programming languages whose programs correspond to transformers. In \brasp, ever
 program is equivalent to a masked unique hard-attention transformer (UHAT) and
 vice versa, and the languages it defines are exactly the star-free
 languages~\cite{yang2024masked}; \crasp adds counting and corresponds to a class
-of softmax transformers~\cite{yang2024counting}. Earlier work on hard
-attention~\cite{hao2022formal,barcelo2024logical} and the survey
-of~\cite{strobl2024survey} characterize the languages such models recognize.
-Transformer programs are used to interpret trained models, can be compiled into
+of softmax transformers~\cite{yang2024counting}; see~\cite{strobl2024survey} for a
+survey. Transformer programs are used to interpret trained models, can be compiled into
 transformers with Tracr~\cite{lindner2023tracr}, and can be learned directly from
 data~\cite{friedman2023learning,jiang2026synthesis}.
 
@@ -201,9 +199,8 @@ star-free languages such as \texttt{contains-ab}; equivalence is decidable for
 
 \section{Architecture of \tool}\label{sec:arch}
 @@ARCHFIG@@
-Figure~\ref{fig:arch} shows the architecture of \tool. It has four layers that
-communicate only through files in fixed formats, so dialects and backends can be
-added independently: a \emph{front end} per dialect (parser, reference evaluator,
+Figure~\ref{fig:arch} shows the architecture of \tool, with four layers that
+communicate through files in fixed formats: a \emph{front end} per dialect (parser, reference evaluator,
 learner and translation), a dialect-independent \emph{reduction} of every question
 to emptiness of one program, a set of \emph{intermediate forms}, and the
 \emph{backends} that read them. Both front ends read one dataset format
@@ -222,15 +219,22 @@ $ rasp brasp verify equivalent ep-ref.brasp ep.brasp
 counterexample: a a
 NOT PROVED                                   # exit code 2
 \end{lstlisting}
-The program misclassifies one test word in 5{,}010, yet rejects $aa$, which never
-occurs in its training data.
+The learned program (pruned to its live definitions) reads:
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize]
+node_0 = leftmost(!bos_input@j, !symbol_1@j & !bos_input@j)
+node_1 = rightmost(symbol_1@i | bos_input@i | node_0@j & symbol_0@i,
+                   !(symbol_1@i & node_0@i))
+node_2 = leftmost(!bos_input@j, true)
+output !node_2 | node_1 & node_2
+\end{lstlisting}
+It misclassifies one test word in 5{,}010, yet rejects $aa$, which never occurs
+in its training data.
 
 \paragraph{Learners.} Both learners search for a program consistent with a sample
 $S=S^+\uplus S^-$ by simulated annealing over program syntax and stop at the first
 candidate without sample errors or when the budget is exhausted. The \brasp
-learner fills a fixed number of definition slots (6 by default) with Boolean
-combinations and attentions of expression depth at most 2, so every candidate is
-well formed, and minimizes the class-balanced error plus a small size term. Each
+learner fills a fixed number of definition slots with Boolean combinations and
+attentions of bounded depth and minimizes the class-balanced error plus a small size term. Each
 step scores the whole sample, so \tool scores candidates with a compiled,
 incremental evaluator: words are arrays of symbol indices, each definition's values
 over a word form one Boolean array, and a candidate that differs from the current
@@ -261,14 +265,17 @@ formula to ABC, to LTLf solvers (over the reversed word) or to NuSMV;
 \texttt{-{}-route} selects one of fourteen routes. For \crasp, a word becomes a
 stream of letters followed by an end marker, each definition a Lustre equation
 (a count an accumulator), and Kind2 checks that the output holds whenever the end
-marker is read~\cite{jiang2026synthesis}. Every route answers PROVED (exit code
-0), NOT PROVED with a counterexample (2) or UNKNOWN (3). The empty word, which the
+marker is read~\cite{jiang2026synthesis}. The dialect fixes the family of
+backends: decidable \brasp questions go to a circuit by default, since PDR both
+proves and refutes, with the other routes as cross-checks; for undecidable \crasp
+questions Kind2 runs bounded model checking, $k$-induction and IC3. Every route answers PROVED (exit code 0), NOT PROVED with a counterexample
+(2) or UNKNOWN (3). The empty word, which the
 encodings do not see, is decided first by evaluating the bad program on it.
 
 \paragraph{Counterexamples and synthesis.} Counterexamples are decoded into words:
 for \brasp from ABC's input trace through the circuit's symbol encoding, for \crasp
-from the input stream of Kind2's falsified property up to the end marker. Each
-decoded word is replayed on both programs. \texttt{rasp }\textit{dialect}\texttt{
+from the input stream of Kind2's falsified property up to the end marker, and
+replayed on both programs. \texttt{rasp }\textit{dialect}\texttt{
 synthesize} closes the loop: it learns $P$ from $S$, checks $L(P)=L(R)$, adds the
 counterexample $w$ to $S^+$ if $w\in L(R)$ and to $S^-$ otherwise, and learns again
 with the next seed. For the \texttt{even-pairs} program above, round~1 adds $aa$,
@@ -277,12 +284,10 @@ round~2 does not fit the extended sample, and round~3 is proved (137\,s).
 \medskip\noindent Altogether, a run of \tool proceeds in three phases:
 \begin{enumerate}
 \item \emph{Learning}: a learner searches for a program consistent with the sample.
-\item \emph{Verification}: the question is reduced to emptiness of one program,
-compiled along the selected route, and decided by a backend; a negative answer is
-decoded into a counterexample word.
+\item \emph{Verification}: the question is reduced to emptiness, compiled along a
+route and decided by a backend; a negative answer yields a counterexample word.
 \item \emph{Counterexample-guided refinement}: the counterexample is added to the
-sample with the reference's label, and the loop returns to phase~1 until the
-program is proved or a round limit is reached.
+sample, and phase~1 repeats until the program is proved or rounds run out.
 \end{enumerate}
 
 \section{Evaluation}\label{sec:eval}
@@ -296,7 +301,8 @@ parameters up to 64{,}000;
 \item 19 classic languages in FLaRe's format (Tomita grammars~\cite{tomita1982},
 star-free tasks, $(aa)^*$, Dyck-1, $\#_a=\#_b$, $a^nb^n$, $a^nb^nc^n$), sampled
 exactly from automata with near-miss negatives, with 23 checked reference programs;
-\item 36 literature languages with Python ground truths (Appendix~\ref{app:extra}).
+\item 36 literature languages with Python ground truths and training (lengths
+1--20), test (21--60) and exhaustive splits.
 \end{itemize}
 All experiments ran on an Intel Core i7-1068NG7 (4 cores) with 16\,GB of memory.
 Verification instances had a 900\,s limit and report the median of three runs;
@@ -318,10 +324,9 @@ E + Lisa & 46 & E + NuSMV BMC & 34\\\bottomrule
 \end{tabular}
 \end{table}
 @@FAMTABLE@@
-Table~\ref{tab:backends} compares the routes. The direct circuit with ABC decides
-99 of the 102 instances; with the same backend, eliminating the second variable
-first decides 88, and the LTLf and NuSMV routes decide between 34 and 81.
-Table~\ref{tab:families} shows where the gain comes from. On LMS blocks and the
+The direct circuit with ABC decides 99 of the 102 instances, against 88 for the
+same backend after elimination (Table~\ref{tab:backends}). Table~\ref{tab:families}
+shows where the gain comes from. On LMS blocks and the
 equivalence family, every elimination route stops at $k\leq12$, whereas the direct
 circuit reaches $k=16$; on dot-depth with $k=3{,}200$, the direct circuit takes
 1.7\,s and elimination 108\,s. The direct circuit is not always faster: on
@@ -329,8 +334,15 @@ circuit reaches $k=16$; on dot-depth with $k=3{,}200$, the direct circuit takes
 Kind2 proved all 26 inclusions and 29 self-equivalences among reference programs
 whose answers follow from the language definitions, including
 $D_1\subseteq D_2\subseteq D_3\subseteq D_4\subseteq D_{12}\subseteq$ Dyck-1 for
-bounded-depth Dyck languages; refutations, in contrast, need an unrolling as long
-as the shortest counterexample (Fig.~\ref{fig:scaling} in the appendix).
+bounded-depth Dyck languages. Figure~\ref{fig:scaling} shows how this scales
+with the depth $k$: the default portfolio proves $D_k\subseteq D_{k+1}$ in under
+7\,s for every $k$ up to 128, whereas IC3 alone stops at $k=4$ and $k$-induction
+alone proves no instance, so the portfolio's invariant generation does the work.
+Refutations need an unrolling as long as the shortest counterexample: Dyck-1
+$\not\subseteq D_k$ needs a word of length $2k+2$ and is refuted up to $k=16$
+(225\,s).
+
+@@SCALINGFIG@@
 
 \subsection{Results of Learning and Synthesis}\label{sec:eval-learning}
 \begin{table}[t]
@@ -385,9 +397,22 @@ for \brasp and \LearnVerifyMaxCrasp\,s for decided \crasp checks. RPNI learns
 \RpniSfPerfect{} of the \RpniSfRuns{} star-free languages exactly and is the only
 learner that gets Tomita~3, 5, 6 and \texttt{parity} right, but it overgeneralizes on
 larger alphabets and averages \RpniNonregAcc{} test accuracy on non-regular
-languages, against 0.95 for \crasp. On the literature languages, verification
-refutes \SweepFitWrong{} fitting programs, 13 of them perfect on held-out data
-(Table~\ref{tab:sweep}).
+languages, against 0.95 for \crasp.
+
+@@SWEEPTABLE@@
+\paragraph{Literature languages.} We ran both learners with 3 seeds on every
+literature language that has a reference program, each on 300 training words of
+length 1--20, and checked every learned program for equivalence with the reference
+(\brasp with \texttt{-{}-nonempty}, since these datasets exclude the empty word).
+Of the \SweepRuns{} runs over \SweepLanguages{} languages, \SweepFits{} fit their
+sample, \SweepProved{} were proved equivalent and \SweepFitWrong{} fit their sample
+but were refuted (Table~\ref{tab:sweep}); 13 of these score 100\% on the held-out
+test split, e.g.\ the \brasp program for \texttt{dwyer-universality} accepts the
+one-letter word $n$.
+Exhaustive testing of short words would also have found these errors (the
+shortest misclassified word has length at most 10 for all 84 refuted literature
+programs); only verification establishes the \SweepProved{} proofs.
+
 
 Synthesis repairs most refuted programs (Table~\ref{tab:synth}). For \brasp, all
 \SynthBProved{} of \SynthBRuns{} runs end PROVED: round 1 reproduces the sweep's
@@ -398,21 +423,25 @@ at most 5, such as $b$ for \texttt{first} and the empty word for Tomita~4. For
 refuted runs are all $a^nb^nc^n$, where the counting learner keeps failing to fit
 misordered words, the \SynthCUnknown{} UNKNOWN runs are Dyck-1, $\#_a=\#_b$ and
 four $a^nb^n$ runs, and the \SynthCTimeout{} timeouts are Tomita~4 and~7 runs.
-Applying the backends at this scale also exposed soundness gaps in our earlier
-tool chain: the circuit encoding ignored the empty word (an audit found 25
-earlier PROVED verdicts that are wrong for this reason), the original \crasp
-checker read Kind2's UNKNOWN as ``holds'', and three reference programs were wrong.
-All are fixed in \tool.
+\paragraph{Soundness gaps found.} Applying the backends at this scale also exposed
+errors that each component's own tests had missed. The circuit encoding never
+samples the output at BOS, so programs that differ only on the empty word were
+reported equivalent; an audit of 9{,}448 earlier learned--specification pairs
+found 25 PROVED verdicts that are wrong for this reason, and \tool now decides the
+empty word before any backend runs. The original \crasp checker read every Kind2 answer without a
+counterexample, including timeouts and incomplete induction, as ``holds''; it now
+requires every property to be answered valid and otherwise reports the depth up to
+which no counterexample exists. Verification also caught three wrong reference
+programs: an earlier $a^nb^nc^n$ program accepted 148 words up to length 8 outside
+the language, a Tomita~2 program rejected the empty word, and three Tomita
+programs were stubs.
 
 \section{Conclusions}\label{sec:concl}
-We presented \tool, a framework that learns \brasp and \crasp programs and verifies
-them through one reduction and several formal backends: circuits for ABC, temporal
-formulas for LTLf solvers and NuSMV, and Lustre for Kind2. Keeping the second
-position variable of attention decides the most \brasp instances. Learned programs
-with near-perfect held-out accuracy are refuted by short words, so verification,
-or at least exhaustive testing of short words, belongs in the evaluation of
-learned programs; feeding the counterexamples back into the learner turns most of
-them into proved programs within a few rounds.
+We presented \tool, which learns \brasp and \crasp programs and verifies them
+through one reduction and several formal backends. Keeping the second position
+variable of attention decides the most \brasp instances; learned programs with
+near-perfect held-out accuracy are refuted by short words, and feeding these
+words back into the learner turns most of them into proved programs.
 
 Future work includes further RASP dialects, invariant generation for counting
 programs that test position parity, replacing the reference program by other
@@ -427,23 +456,4 @@ learning numbers and tables of this paper from them.
 \bibliographystyle{splncs04}
 \bibliography{references}
 
-\appendix
-\section{Appendix: Additional Results}\label{app:extra}
-@@SWEEPTABLE@@
-\paragraph{Literature languages.} We ran both learners with 3 seeds on every
-literature language that has a reference program, each on 300 training words of
-length 1--20, and checked every learned program for equivalence with the reference
-(\brasp with \texttt{-{}-nonempty}, since these datasets exclude the empty word).
-Of the \SweepRuns{} runs over \SweepLanguages{} languages, \SweepFits{} fit their
-sample, \SweepProved{} were proved equivalent and \SweepFitWrong{} fit their sample
-but were refuted (Table~\ref{tab:sweep}); 13 of these score 100\% on the held-out
-test split, e.g.\ the \brasp program for \texttt{dwyer-universality} accepts the
-one-letter word $n$.
-
-@@SCALINGFIG@@
-\paragraph{\crasp scaling.} On five parameterized families for $k$ up to 128
-(Fig.~\ref{fig:scaling}), Kind2's default portfolio proves every inclusion in
-under 7\,s, independently of $k$, while IC3 alone proves $D_k\subseteq D_{k+1}$ only
-up to $k=4$ and $k$-induction alone proves none. Dyck-1 $\not\subseteq D_k$ needs a
-word of length $2k+2$ and is refuted up to $k=16$ (225\,s).
 \end{document}

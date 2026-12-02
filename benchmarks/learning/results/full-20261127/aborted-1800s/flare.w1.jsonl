@@ -1,0 +1,1 @@
+{"language": "marked-copy", "learner": "brasp", "seed": 1, "train_words": 300, "empty_dropped_train": 0, "iters": 20000, "restarts": 5, "config": "full-20261127", "learn_status": "timeout", "learn_seconds": 1800.04}

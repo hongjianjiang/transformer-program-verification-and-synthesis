@@ -1,0 +1,44 @@
+  warmStart=true piecewise-testtable-2,true,1.0,1.0,1246,99,false,true,true
+  warmStart=true piecewise-testtable-3,true,1.0,1.0,929,145,false,true,true
+  warmStart=true piecewise-testtable-4,true,1.0,1.0,956,195,false,true,true
+  warmStart=true piecewise-testtable-5,true,1.0,1.0,765,247,false,true,true
+  warmStart=true piecewise-testtable-6,true,1.0,1.0,1084,299,false,true,true
+  warmStart=true piecewise-testtable-7,true,1.0,1.0,1272,351,false,true,true
+  warmStart=true piecewise-testtable-8,true,1.0,1.0,1182,403,false,true,true
+  warmStart=true piecewise-testtable-9,true,1.0,1.0,1895,455,false,true,true
+  warmStart=true piecewise-testtable-10,true,1.0,1.0,561,509,false,true,true
+  warmStart=true tomita-4,true,1.0,1.0,728,81,false,true,true
+  warmStart=true tomita-7,true,1.0,1.0,1113,63,false,true,true
+  warmStart=true anbncn,true,1.0,1.0,1788,207,false,true,true
+  warmStart=true next_max,true,1.0,1.0,1775,189,false,true,true
+  warmStart=true next_all,true,1.0,1.0,637,287,false,true,true
+  warmStart=false piecewise-testtable-2,true,1.0,1.0,179742,175,false,false,true
+  warmStart=false piecewise-testtable-3,false,0.0,0.0,0,0,true,false,false
+  warmStart=false piecewise-testtable-4,false,0.0,0.0,0,0,true,false,false
+  warmStart=false piecewise-testtable-5,false,0.0,0.0,0,0,true,false,false
+  warmStart=false piecewise-testtable-6,false,0.0,0.0,0,0,true,false,false
+  warmStart=false piecewise-testtable-7,false,0.0,0.0,0,0,true,false,false
+  warmStart=false piecewise-testtable-8,false,0.0,0.0,0,0,true,false,false
+  warmStart=false piecewise-testtable-9,false,0.0,0.0,0,0,true,false,false
+  warmStart=false piecewise-testtable-10,false,0.0,0.0,0,0,true,false,false
+  warmStart=false tomita-4,false,0.0,0.0,0,0,true,false,false
+  warmStart=false tomita-7,false,0.0,0.0,0,0,true,false,false
+  warmStart=false anbncn,false,0.0,0.0,0,0,true,false,false
+  warmStart=false next_max,false,0.0,0.0,0,0,true,false,false
+  warmStart=false next_all,false,0.0,0.0,0,0,true,false,false
+| Target | Seeded: fits | Seeded: eval acc | Seeded: time (s) | Unseeded: fits | Unseeded: eval acc | Unseeded: time (s) |
+|---|---|---|---|---|---|---|
+| piecewise-testtable-2 | yes | 1.0000 | 1.2 | yes | 1.0000 | 179.7 |
+| piecewise-testtable-3 | yes | 1.0000 | 0.9 | timeout | 0.0000 | >300 |
+| piecewise-testtable-4 | yes | 1.0000 | 1.0 | timeout | 0.0000 | >300 |
+| piecewise-testtable-5 | yes | 1.0000 | 0.8 | timeout | 0.0000 | >300 |
+| piecewise-testtable-6 | yes | 1.0000 | 1.1 | timeout | 0.0000 | >300 |
+| piecewise-testtable-7 | yes | 1.0000 | 1.3 | timeout | 0.0000 | >300 |
+| piecewise-testtable-8 | yes | 1.0000 | 1.2 | timeout | 0.0000 | >300 |
+| piecewise-testtable-9 | yes | 1.0000 | 1.9 | timeout | 0.0000 | >300 |
+| piecewise-testtable-10 | yes | 1.0000 | 0.6 | timeout | 0.0000 | >300 |
+| tomita-4 | yes | 1.0000 | 0.7 | timeout | 0.0000 | >300 |
+| tomita-7 | yes | 1.0000 | 1.1 | timeout | 0.0000 | >300 |
+| anbncn | yes | 1.0000 | 1.8 | timeout | 0.0000 | >300 |
+| next_max | yes | 1.0000 | 1.8 | timeout | 0.0000 | >300 |
+| next_all | yes | 1.0000 | 0.6 | timeout | 0.0000 | >300 |

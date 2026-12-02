@@ -26,7 +26,7 @@
         commentstyle=\itshape\color{gray},morecomment=[l]{\#}}
 
 \begin{document}
-\title{Learning and Verifying Transformer Programs Across RASP Dialects and Back Ends}
+\title{\tool: Learning and Verifying Transformer Programs with Multiple Formal Backends}
 \titlerunning{Learning and Verifying Transformer Programs}
 \author{Hongjian Jiang\inst{1}\and Matthew Hague\inst{2} \and
 Philipp R\"ummer\inst{3,4} \and Pascal Bergstr\"a{\ss}er\inst{1} \and
@@ -43,19 +43,20 @@ Max Planck Institute for Software Systems, Kaiserslautern, Germany}
 Transformer programs in \brasp and \crasp describe exactly what classes of
 transformer encoders compute: \brasp corresponds to masked unique hard-attention
 transformers and \crasp to a class of softmax transformers. They are used to
-interpret transformers, to compile algorithms into them, and they can be learned
-from labelled words, where learned programs are judged by their accuracy on longer
-held-out words. We apply model checking and counterexample-guided synthesis to
-this domain. Our framework \tool reduces equivalence of programs to emptiness of
-one program and decides it with ABC, NuSMV, LTLf solvers and Kind2, using a
-circuit encoding of \brasp attention that decides 99 of 102 benchmark instances.
-On 37 languages, verification refutes \LearnFitRefuted{} learned programs that fit
-their samples and score at least 99\% on held-out data, with counterexamples such
-as $b$, $aa$ and $abba$ that the samples lack; feeding them back into learning
-ends with a program proved equivalent to the reference in \SynthProved{} of
-\SynthRuns{} runs. The application also exposed where the verifiers stop
-(invariants over counts and parity) and soundness gaps in earlier tooling and
-benchmarks.
+interpret transformers and to compile algorithms into them, and they can be
+learned from labelled words, where learned programs are judged by their accuracy
+on longer held-out words. We present \tool, a unified front end for learning and
+verifying \brasp and \crasp programs. One command line learns programs, reduces
+emptiness, inclusion and equivalence to emptiness of one program, and dispatches
+it to several formal backends: circuit model checking with ABC, LTL and LTLf
+satisfiability and model checking with Aalta and NuSMV, and SMT-based Lustre
+verification with Kind2; counterexamples are decoded into words and fed back into
+learning. A direct circuit encoding of \brasp attention decides 99 of 102
+benchmark instances. On 37 languages, verification refutes \LearnFitRefuted{}
+learned programs that fit their samples and score at least 99\% on held-out data,
+with counterexamples such as $b$, $aa$ and $abba$, and counterexample-guided
+synthesis ends with a program proved equivalent to the reference in
+\SynthProved{} of \SynthRuns{} runs.
 \end{abstract}
 
 \section{Introduction}
@@ -74,17 +75,18 @@ a learned program is scored on longer held-out
 words~\cite{deletang2023chomsky,butoi2025flare}, which says nothing about the
 short words its sample happens to miss.
 
-This paper applies formal verification and synthesis to this new domain. Because
-transformer programs are past-only logics over words, questions about them reduce
-to standard model-checking problems: \tool reduces emptiness, inclusion and
-equivalence of \brasp and \crasp programs to emptiness of one program, compiles
-\brasp programs into AIGER circuits for ABC (with a direct encoding of attention
-that keeps its second position variable) and \crasp programs into Lustre for
-Kind2, decodes counterexamples into words, and feeds them back into a learner in a
-CEGIS loop. We apply this pipeline to learned programs for 37 languages from FLaRe
+We present \tool, which brings learning and formal verification of transformer
+programs together behind one front end. The same command line learns \brasp and
+\crasp programs from samples, reduces emptiness, inclusion and equivalence of
+programs to emptiness of one program, and dispatches that question to one of
+several formal backends: AIGER circuits for ABC (with a direct encoding of
+attention that keeps its second position variable), one-variable LTL and LTLf for
+Aalta and NuSMV, and Lustre for the SMT-based Kind2. Counterexamples come back as
+words and drive a counterexample-guided synthesis loop. Adding a dialect requires
+only a front end; adding a backend requires reading one intermediate form. We apply this pipeline to learned programs for 37 languages from FLaRe
 and a suite of classic languages and ask:
 \begin{description}
-\item[RQ1] Can model checkers decide questions about transformer programs at
+\item[RQ1] Can the formal backends decide questions about transformer programs at
 realistic sizes?
 \item[RQ2] Do learned programs that fit their samples, and look perfect on held-out
 data, implement the intended language?
@@ -213,7 +215,7 @@ star-free languages such as \texttt{contains-ab}; equivalence is decidable for
 \brasp but undecidable for \crasp~\cite{jiang2026synthesis}, so a verifier for
 \crasp must be allowed to answer UNKNOWN.
 
-\section{Applying Model Checking and Synthesis}\label{sec:setup}
+\section{Learning and Verifying with \tool}\label{sec:setup}
 \paragraph{Verification.} \tool reduces every question to emptiness of one ``bad''
 program: for equivalence of $P$ and $R$, it renames their definitions apart and
 outputs the symmetric difference of their outputs, so any accepted word is a
@@ -257,7 +259,7 @@ compared with the RPNI DFA learner~\cite{oncina1992rpni}. All runs used one
 Intel Core i7-1068NG7 laptop (4 cores, 16\,GB); learning and synthesis ran four
 processes in parallel on a throttled clock, so their times are indicative only.
 
-\section{RQ1: Can Model Checkers Decide Transformer Programs?}\label{sec:rq1}
+\section{RQ1: Can Formal Backends Decide Transformer Programs?}\label{sec:rq1}
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}
@@ -415,7 +417,7 @@ Tracr~\cite{lindner2023tracr} compiles programs into transformers and Friedman e
 al.~\cite{friedman2023learning} train transformers that decode into programs.
 RPNI~\cite{oncina1992rpni} and L*~\cite{angluin1987lstar} learn automata, and
 Weiss et al.~\cite{weiss2018extracting} extract them from recurrent networks with
-equivalence queries, which \tool answers with a model checker. Neural-network
+equivalence queries, which \tool answers with its verification backends. Neural-network
 verifiers such as Reluplex~\cite{katz2017reluplex} check trained networks on
 bounded inputs, whereas we verify symbolic programs on words of every length; our
 earlier work~\cite{jiang2026synthesis} introduced the \crasp verifier and learner

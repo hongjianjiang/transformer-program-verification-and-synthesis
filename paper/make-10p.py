@@ -27,7 +27,7 @@ blocks = {
     'SWEEPTABLE': env_with_label('tab:sweep'),
     'SCALINGFIG': env_with_label('fig:scaling'),
 }
-TITLE = 'Learning and Verifying Transformer Programs Across RASP Dialects and Back Ends'
+TITLE = '\\tool: Learning and Verifying Transformer Programs with Multiple Formal Backends'
 pre = blocks['PREAMBLE']
 pre = re.sub(r'\\title\{[^\n]*\}', lambda m: '\\title{%s}' % TITLE, pre, count=1)
 pre = re.sub(r'\\titlerunning\{[^\n]*\}', lambda m: '\\titlerunning{Learning and Verifying Transformer Programs}', pre, count=1)

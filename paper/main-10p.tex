@@ -62,59 +62,64 @@ with a program proved equivalent to the reference in \SynthProved{} of
 \end{abstract}
 
 \section{Introduction}
-Transformers are routinely trained to recognize formal languages, and a line of
-work starting from RASP~\cite{weiss2021rasp} describes what they compute by small
-programming languages whose programs correspond to transformers. In \brasp, every
-program is equivalent to a masked unique hard-attention transformer (UHAT) and
-vice versa, and the languages it defines are exactly the star-free
-languages~\cite{yang2024masked}; \crasp adds counting and corresponds to a class
-of softmax transformers~\cite{yang2024counting}; see~\cite{strobl2024survey} for a
-survey. Transformer programs are used to interpret trained models, can be compiled into
-transformers with Tracr~\cite{lindner2023tracr}, and can be learned directly from
-data~\cite{friedman2023learning,jiang2026synthesis}.
+Understanding what a trained or hand-built transformer computes has become a
+question in its own right, and transformer programs give a symbolic handle on it.
+RASP~\cite{weiss2021rasp} introduced small programming languages whose programs
+correspond to transformers; Tracr~\cite{lindner2023tracr} compiles such programs
+into transformer weights, and Friedman et al.~\cite{friedman2023learning} train
+transformers whose weights decode back into programs. For two such languages the
+correspondence is exact. Every \brasp program is equivalent to a masked unique
+hard-attention transformer and vice versa, and \brasp defines exactly the
+star-free languages~\cite{yang2024masked,hao2022formal,barcelo2024logical};
+\crasp adds counting and corresponds to a class of softmax
+transformers~\cite{yang2024counting,strobl2024survey}.
 
-\paragraph{Learning is not verification.} A program learned from labelled words is
-consistent with its sample but need not be equivalent to the target language.
-Benchmarks for neural sequence models~\cite{deletang2023chomsky,butoi2025flare,bhattamishra2020}
-measure generalization on longer held-out words, which is evidence, not proof,
-and says nothing about short words the sample happens to miss. Classical automata
-learning has long combined learning with equivalence
-queries~\cite{angluin1987lstar,oncina1992rpni}, including for extracting automata
-from recurrent networks~\cite{weiss2018extracting}, and neural-network
-verifiers~\cite{katz2017reluplex} check trained networks on bounded inputs. What
-is missing for transformer programs is a way to \emph{decide} whether a program
-recognizes the intended language on words of every length and, if not, to exhibit
-a word on which it errs.
+Such programs are written by hand or learned from labelled
+words~\cite{friedman2023learning,jiang2026synthesis}, and they are judged by their
+accuracy on held-out words, usually longer than the training
+words~\cite{deletang2023chomsky,butoi2025flare,bhattamishra2020}. Accuracy is
+evidence, not proof: it says nothing about short words that a sample happens to
+miss. Checking a program against a specification on words of every length is a
+verification problem, and mature tools for such problems exist: hardware model
+checkers such as ABC~\cite{abc} and NuSMV~\cite{nusmv}, LTLf satisfiability solvers
+such as Aalta~\cite{aalta}, and Kind2~\cite{kind2} for Lustre. None of them,
+however, accepts transformer programs, and our earlier work~\cite{jiang2026synthesis}
+connected only \crasp to Kind2. Automata learning has long paired learning with
+equivalence queries~\cite{angluin1987lstar,oncina1992rpni,weiss2018extracting},
+and network verifiers~\cite{katz2017reluplex} check bounded inputs; for
+transformer programs, no such tool exists.
 
-\paragraph{Transformer programs meet formal verification.} Because \brasp and
-\crasp are past-only logics over words, questions about their programs reduce to
-problems that existing verifiers solve: emptiness of a circuit, satisfiability of
-temporal formulas, and invariants of synchronous dataflow programs. Our earlier
-work~\cite{jiang2026synthesis} verified \crasp programs by a reduction to Lustre
-checked with Kind2~\cite{kind2}. \brasp is harder for off-the-shelf tools: its
-attention binds a second position, which LTL and LTLf tools can handle only after
-an elimination that can blow the formula up exponentially.
+We close this gap by reducing questions about transformer programs to inputs that
+existing backends accept. Because \brasp and \crasp are past-only logics over
+words, emptiness, inclusion and equivalence of programs reduce to emptiness of a
+single program, which can be compiled into an AIGER circuit, a temporal formula or
+a Lustre node. The main obstacle is \brasp attention, which binds a second
+position that LTL and LTLf tools accept only after a possibly exponential
+elimination, whereas a circuit can keep it. Negative answers are decoded into
+words that are added to the sample, so that learning and verification form a
+counterexample-guided synthesis loop in the style of
+CEGIS~\cite{solarlezama2006sketching}.
 
-Our first contribution is \tool, a framework that brings learning and
-verification of transformer programs together behind one command line. It learns
-\brasp and \crasp programs from samples, reduces emptiness, inclusion and
-equivalence to emptiness of one program, and dispatches it to several formal
-backends: AIGER circuits for ABC~\cite{abc}, using a direct encoding that
-\emph{keeps} the second position variable; one-variable LTL and LTLf for
-NuSMV~\cite{nusmv} and LTLf solvers such as Aalta~\cite{aalta}; and Lustre for
-Kind2. Counterexamples are decoded into words and drive a counterexample-guided
-synthesis loop in the style of CEGIS~\cite{solarlezama2006sketching}.
+Our first contribution is \textbf{\tool}, a framework that learns and verifies
+\brasp and \crasp programs behind one command line and dispatches each question
+to several formal backends: ABC on a direct circuit encoding that keeps the second
+position variable, ABC, LTLf solvers and NuSMV after eliminating it, and Kind2 on
+Lustre, with a synthesis loop on top.
 
-Our second contribution is an \textbf{evaluation on new benchmarks}. Besides the
-FLaRe tasks~\cite{butoi2025flare} we contribute a suite of 19 classic languages
-(Tomita grammars, star-free tasks, counting languages) with datasets and checked
-reference programs. The direct circuit encoding decides 99 of 102 \brasp
-instances, against at most 88 for routes that eliminate the second variable;
-verification refutes \LearnFitRefuted{} learned programs that fit their samples
-and score at least 99\% on held-out data, with counterexamples as short as $b$;
-and counterexample-guided synthesis ends with a proved program in \SynthProved{}
-of \SynthRuns{} runs. Applying the backends at scale also exposed soundness gaps
-in our earlier tool chain and wrong reference programs, which we report.
+Our second contribution is \textbf{an evaluation on FLaRe and a new suite of 19
+classic languages} (Tomita grammars, star-free tasks and counting languages) with
+datasets and checked reference programs. The direct circuit decides 99 of 102
+\brasp instances, against at most 88 for routes that eliminate the second
+variable. Verification refutes \LearnFitRefuted{} of \LearnFitWithRef{} learned
+programs that fit their samples and have a reference, every one of them with at
+least 99\% held-out accuracy and a counterexample as short as $b$, and synthesis
+ends with a proved program in \SynthProved{} of \SynthRuns{} runs. Applying the
+backends at this scale also exposed soundness gaps in our earlier tool chain and
+wrong reference programs, which we report.
+
+Section~\ref{sec:prelim} defines \brasp and \crasp, Section~\ref{sec:arch}
+presents the architecture of \tool, Section~\ref{sec:eval} reports the evaluation,
+and Section~\ref{sec:concl} concludes.
 
 \section{Transformer Programs}\label{sec:prelim}
 Throughout, $\Sigma$ is a finite alphabet and a word $w=a_1\cdots a_n\in\Sigma^*$ is

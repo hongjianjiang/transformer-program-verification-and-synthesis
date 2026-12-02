@@ -82,7 +82,8 @@ evidence, not proof: it says nothing about short words that a sample happens to
 miss. Checking a program against a specification on words of every length is a
 verification problem, and mature tools for such problems exist: hardware model
 checkers such as ABC~\cite{abc} and NuSMV~\cite{nusmv}, LTLf satisfiability solvers
-such as Aalta~\cite{aalta}, and Kind2~\cite{kind2} for Lustre. None of them,
+such as Aalta~\cite{aalta}, and Kind2~\cite{kind2} for
+Lustre~\cite{halbwachs1991lustre}. None of them,
 however, accepts transformer programs, and our earlier work~\cite{jiang2026synthesis}
 connected only \crasp to Kind2. Automata learning has long paired learning with
 equivalence queries~\cite{angluin1987lstar,oncina1992rpni,weiss2018extracting},
@@ -92,8 +93,8 @@ transformer programs, no such tool exists.
 We close this gap by reducing questions about transformer programs to inputs that
 existing backends accept. Because \brasp and \crasp are past-only logics over
 words, emptiness, inclusion and equivalence of programs reduce to emptiness of a
-single program, which can be compiled into an AIGER circuit, a temporal formula or
-a Lustre node. The main obstacle is \brasp attention, which binds a second
+single program, which can be compiled into an AIGER circuit~\cite{biere2007aiger}, a
+temporal formula or a Lustre node. The main obstacle is \brasp attention, which binds a second
 position that LTL and LTLf tools accept only after a possibly exponential
 elimination, whereas a circuit can keep it. Negative answers are decoded into
 words that are added to the sample, so that learning and verification form a
@@ -323,8 +324,10 @@ star-free languages such as \texttt{contains-ab}; equivalence is decidable for
 \caption{Architecture of \tool. Front ends (one lane per dialect) produce a program
 $P$; a reference or specification $R$ may be supplied by the user. Every question
 is reduced to emptiness of one bad program, which is compiled into an intermediate
-form and decided by a back end; all routes report the same three verdicts and exit
-codes.}\label{fig:arch}
+form and decided by a back end (ABC~\cite{abc}, NuSMV~\cite{nusmv},
+Aalta~\cite{aalta}, Lydia~\cite{degiacomo2021lydia}, Lisa~\cite{bansal2020lisa},
+BLACK~\cite{geatti2019black}, Kind2~\cite{kind2} with Z3~\cite{demoura2008z3}); all routes
+report the same three verdicts and exit codes.}\label{fig:arch}
 \end{figure}
 Figure~\ref{fig:arch} shows the architecture of \tool, with four layers that
 communicate through files in fixed formats: a \emph{front end} per dialect (parser, reference evaluator,
@@ -395,7 +398,8 @@ stream of letters followed by an end marker, each definition a Lustre equation
 marker is read~\cite{jiang2026synthesis}. The dialect fixes the family of
 backends: decidable \brasp questions go to a circuit by default, since PDR both
 proves and refutes, with the other routes as cross-checks; for undecidable \crasp
-questions Kind2 runs bounded model checking, $k$-induction and IC3. Every route answers PROVED (exit code 0), NOT PROVED with a counterexample
+questions Kind2 runs BMC~\cite{biere1999bmc}, $k$-induction~\cite{sheeran2000kinduction}
+and IC3~\cite{bradley2011ic3}. Every route answers PROVED (exit code 0), NOT PROVED with a counterexample
 (2) or UNKNOWN (3). The empty word, which the
 encodings do not see, is decided first by evaluating the bad program on it.
 

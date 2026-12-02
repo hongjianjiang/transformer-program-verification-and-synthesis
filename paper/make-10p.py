@@ -27,6 +27,11 @@ blocks = {
     'SWEEPTABLE': env_with_label('tab:sweep'),
     'SCALINGFIG': env_with_label('fig:scaling'),
 }
+TITLE = 'Verifying Learned Transformer Programs: A Case Study with \\tool'
+pre = blocks['PREAMBLE']
+pre = re.sub(r'\\title\{[^\n]*\}', lambda m: '\\title{%s}' % TITLE, pre, count=1)
+pre = re.sub(r'\\titlerunning\{[^\n]*\}', lambda m: '\\titlerunning{Verifying Learned Transformer Programs}', pre, count=1)
+blocks['PREAMBLE'] = pre
 for name, text in blocks.items():
     body = body.replace('@@%s@@' % name, text)
 assert '@@' not in body, 'unreplaced block'

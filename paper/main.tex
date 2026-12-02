@@ -91,9 +91,11 @@ each question reduces to the emptiness of a single program. \tool therefore sepa
 dialect-independent \emph{reduction} of emptiness, inclusion and equivalence to
 emptiness of one ``bad'' program, a set of \emph{intermediate forms} into which
 bad programs are compiled (two-variable past LTL, one-variable LTL and LTLf,
-AIGER circuits, SMV models and Lustre), and the \emph{back ends} that read these
+AIGER circuits~\cite{biere2007aiger}, SMV models and Lustre~\cite{halbwachs1991lustre}),
+and the \emph{back ends} that read these
 forms: ABC~\cite{abc}, NuSMV~\cite{nusmv}, the LTLf satisfiability solvers
-Aalta~\cite{aalta}, Lydia, Lisa and BLACK, and Kind2~\cite{kind2}. Every back
+Aalta~\cite{aalta}, Lydia~\cite{degiacomo2021lydia}, Lisa~\cite{bansal2020lisa} and
+BLACK~\cite{geatti2019black}, and Kind2~\cite{kind2}. Every back
 end answers in the same three verdicts. A new dialect only needs a front end and
 a compilation into one intermediate form, and thereby inherits every back end
 that reads that form; a new back end only needs to read one form.
@@ -294,8 +296,10 @@ added independently.
 \caption{Architecture of \tool. Front ends (one lane per dialect) produce a program
 $P$; a reference or specification $R$ may be supplied by the user. Every question
 is reduced to emptiness of one bad program, which is compiled into an intermediate
-form and decided by a back end; all routes report the same three verdicts and exit
-codes.}\label{fig:arch}
+form and decided by a back end (ABC~\cite{abc}, NuSMV~\cite{nusmv},
+Aalta~\cite{aalta}, Lydia~\cite{degiacomo2021lydia}, Lisa~\cite{bansal2020lisa},
+BLACK~\cite{geatti2019black}, Kind2~\cite{kind2} with Z3~\cite{demoura2008z3}); all routes
+report the same three verdicts and exit codes.}\label{fig:arch}
 \end{figure}
 
 \paragraph{Front ends.} A front end implements one RASP dialect: a parser, a
@@ -327,10 +331,10 @@ never PROVED, and LTLf witnesses are replayed through the reference evaluator.
 \centering\scriptsize
 \begin{tabular}{@{}lll@{}}\toprule
 Route & Encoding & Back end\\\midrule
-\texttt{circuit} (default) & 2LTL $\to$ direct circuit & ABC PDR\\
+\texttt{circuit} (default) & 2LTL $\to$ direct circuit & ABC~\cite{abc} PDR~\cite{een2011pdr}\\
 \texttt{direct-support}, \texttt{direct-realizable} & 2LTL $\to$ direct circuit variants & ABC PDR\\
 \texttt{one-variable}, \texttt{-shared}, \texttt{-realizable} & 2LTL $\to$ one-variable LTL $\to$ circuit & ABC PDR\\
-\texttt{aalta}, \texttt{lydia}, \texttt{lisa}, \texttt{black} & 2LTL $\to$ one-variable LTLf & LTLf solvers\\
+\texttt{aalta}, \texttt{lydia}, \texttt{lisa}, \texttt{black} & 2LTL $\to$ one-variable LTLf & LTLf solvers~\cite{aalta,degiacomo2021lydia,bansal2020lisa,geatti2019black}\\
 \texttt{nusmv-bdd}, \texttt{nusmv-bmc} & 2LTL $\to$ one-variable LTL & NuSMV~\cite{nusmv}\\
 \texttt{nusmv-circuit-bdd}, \texttt{-kind} & 2LTL $\to$ direct circuit & NuSMV BDD, $k$-ind.\\\bottomrule
 \end{tabular}
@@ -457,7 +461,8 @@ to false. A checking node assumes, as a contract, that the stream is well formed
 and asserts that whenever the end marker is read, the output held at the previous
 step. For binary questions, both programs read the same stream and the assertion
 compares their outputs. Kind2 decides the resulting invariance property with its
-portfolio of bounded model checking, $k$-induction and IC3 over Z3. Because
+portfolio of bounded model checking~\cite{biere1999bmc}, $k$-induction~\cite{sheeran2000kinduction}
+and IC3~\cite{bradley2011ic3} over Z3~\cite{demoura2008z3}. Because
 counts remain unbounded integers, inclusion between non-regular languages, such
 as $a^nb^n\subseteq$ Dyck-1, can be proved, while incompleteness is unavoidable.
 
@@ -515,7 +520,8 @@ which $P$ errs, it is never already in $S$ when $P$ fits $S$; when the learner
 exhausts its budget without fitting $S$, the next round retries with a new seed.
 
 \paragraph{Implementation.} \tool has about 13{,}000 lines of Scala~3 and 5{,}600
-lines of Python; ABC, Kind2~3.0.0, Aalta and NuSMV~2.7.1 are pinned.
+lines of Python; ABC~\cite{abc}, Kind2~3.0.0~\cite{kind2}, Aalta~\cite{aalta} and
+NuSMV~2.7.1~\cite{nusmv} are pinned.
 
 \section{Evaluation}\label{sec:eval}
 In this section, we evaluate \tool on three questions: how the direct encoding
@@ -569,8 +575,9 @@ fix compilation alone takes over 1{,}900\,s, so the instance remains undecided.
 \addplot[fill=blue!60, draw=blue!60!black, bar shift=0pt] coordinates {(99,D+ABC)};
 \end{axis}
 \end{tikzpicture}
-\caption{Instances decided per engine. D = direct circuit (keeps the second
-variable), E = eliminate it first, C = circuit with NuSMV $k$-induction.}\label{fig:decided}
+\caption{Instances decided per engine (ABC~\cite{abc}, NuSMV~\cite{nusmv} with BDDs, BMC or
+$k$-induction, Aalta~\cite{aalta}, Lisa~\cite{bansal2020lisa}). D = direct circuit (keeps the
+second variable), E = eliminate it first, C = circuit with NuSMV $k$-induction.}\label{fig:decided}
 \end{figure}
 
 \begin{table}[t]

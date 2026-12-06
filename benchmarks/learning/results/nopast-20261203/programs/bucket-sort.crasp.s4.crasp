@@ -1,0 +1,11 @@
+ALPHABET: a b c d e f
+
+B3 = f
+C3 = 5
+C1 = #(B3)
+B4 = #(b) = C3 | c
+B1 = C1 = 0 | f
+C2 = B4 ? C1 : #(a)
+B2 = 1 = C2 & B1
+Out = %2=0 & B2
+

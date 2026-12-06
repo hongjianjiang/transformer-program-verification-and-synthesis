@@ -1,0 +1,5 @@
+tomita-4                 crasp s1 timeout    rounds=9 cex=['aaba', 'aa', 'aaa', 'aaa', 'aaa', 'aaa', 'aa', 'aa', 'aa'] 600.01s
+tomita-4                 crasp s2 timeout    rounds=8 cex=['aaba', 'aa', 'aaa', 'aaa', 'aaa', 'aa', 'aa', 'aa'] 600.01s
+tomita-4                 crasp s3 timeout    rounds=8 cex=['abaa', 'a', 'a', 'aaa', 'ab', 'ab', 'aabb', 'aaba'] 600.02s
+tomita-4                 crasp s4 timeout    rounds=9 cex=['aaba', 'a', 'aaa', 'aa', 'aa', 'aa', 'aa', 'aa', 'baaa'] 600.01s
+tomita-4                 crasp s5 timeout    rounds=7 cex=['abaa', 'aaa', 'ab', 'ab', 'aaba', 'aa', 'aa'] 600.02s

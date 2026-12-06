@@ -28,14 +28,27 @@ object VerificationModel:
   /** Whether the bad language contains the empty word (the case the circuit misses). */
   def acceptsEmptyWord(bad: Program): Boolean = Brasp.accepts(bad, Vector.empty)
 
+  /** The same question answered from the two programs separately, without the
+    * composed bad-language program: a cross-check that costs no extra JVM.
+    */
+  def emptyWordViolates(relation: String, left: Program, right: => Program): Boolean =
+    val l = Brasp.accepts(left, Vector.empty)
+    relation match
+      case "empty" => l
+      case "subset" => l && !Brasp.accepts(right, Vector.empty)
+      case "equivalent" => l != Brasp.accepts(right, Vector.empty)
+      case other => throw IllegalArgumentException(s"unsupported relation: $other")
+
   def run(args: Array[String]): Int =
     val nonempty = args.length == 5 && args(4) == "--nonempty"
     require(args.length == 4 || nonempty, "expected RELATION LEFT RIGHT_OR_DASH OUTPUT.aig [--nonempty]")
     def read(path: String): Program =
       val text = Files.readString(Path.of(path))
       if path.endsWith(".json") then Brasp.fromJson(Json.parse(text)) else BraspText.parse(text)
-    val bad = badProgram(args(0), read(args(1)), read(args(2)))
-    if !nonempty && acceptsEmptyWord(bad) then
+    val left = read(args(1))
+    lazy val right = read(args(2))
+    val bad = badProgram(args(0), left, right)
+    if !nonempty && (acceptsEmptyWord(bad) || emptyWordViolates(args(0), left, right)) then
       System.err.println("witness: (empty word)")
       return EmptyWordCounterexample
     if args(3).endsWith(".brasp") then

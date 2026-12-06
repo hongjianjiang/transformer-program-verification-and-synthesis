@@ -1,0 +1,6 @@
+Input for summarize_paper.py --synth: the C-RASP synthesis records of this directory with the two runs
+that spanned the clamshell sleep (09:25:56-13:27:56 UTC, 2026-12-03) replaced by their reruns:
+  classic.crasp.jsonl          minus anbn s3     (tainted: NOT PROVED, 10 rounds, 1273.86 s)
+  classic.crasp.tomita-4.jsonl minus tomita-4 s5 (tainted: timeout, 600.02 s)
+  + rerun.classic.crasp.anbn.s3.jsonl, rerun.classic.crasp.tomita-4.s5.jsonl
+Other lines are verbatim copies; the originals in .. are unchanged.

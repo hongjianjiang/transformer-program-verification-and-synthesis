@@ -8,7 +8,10 @@ import java.nio.file.{Files, Path}
 object DatasetLearning:
   def main(args: Array[String]): Unit =
     try
-      require(args.length == 8, "expected DATA ALPHABET OUT SEED ITERS RESTARTS BOOL COUNT")
+      require(args.length == 8 || (args.length == 9 && args(8) == "--allow-past-recursion"),
+        "expected DATA ALPHABET OUT SEED ITERS RESTARTS BOOL COUNT [--allow-past-recursion]")
+      // Recursion through #< is forbidden unless --allow-past-recursion is given.
+      val forbidPastRecursion = args.length == 8
       val alphabet = args(1).split(",", -1).toVector
       require(alphabet.nonEmpty && alphabet.distinct == alphabet && alphabet.forall(s => s.length == 1 && !s.head.isWhitespace),
         "C-RASP dataset learning requires distinct single-character symbols")
@@ -28,7 +31,8 @@ object DatasetLearning:
       val counts = args(7).toInt
       require(iterations >= 0 && restarts > 0 && bools >= 0 && counts >= 0, "invalid search budget")
       val config = UniversalLearnerConfig(numBoolVars = bools, numCountVars = counts, allowRunParity = false,
-        sa = LocalSearchSA.SAConfig(iters = iterations, continueAfterPerfect = false, logEvery = Int.MaxValue))
+        sa = LocalSearchSA.SAConfig(iters = iterations, continueAfterPerfect = false, logEvery = Int.MaxValue,
+          forbidPastRecursion = forbidPastRecursion))
       var best: Option[LearningResult] = None
       for restart <- 0 until restarts if best.forall(_.accuracy < 1.0) do
         val result = UniversalLearner.learn(rows.collect { case (w, true) => w },
@@ -39,6 +43,10 @@ object DatasetLearning:
       StaticCycles.findCycle(program).foreach { name =>
         throw new IllegalArgumentException(s"learned program has a same-position dependency cycle through '$name'")
       }
+      if forbidPastRecursion then
+        StaticCycles.findCycle(program, throughPast = true).foreach { name =>
+          throw new IllegalArgumentException(s"learned program has recursion through #< at '$name'")
+        }
       val evaluator = new CRASPEvaluator(program)
       val errors = rows.count { (w, label) => evaluator.classifyWith("Out", w.toVector.map(_.toString)) != label }
       val output = Path.of(args(2))

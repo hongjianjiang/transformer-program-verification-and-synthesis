@@ -1,0 +1,11 @@
+ALPHABET: a b c
+
+B1 = b
+B2 = c
+C2 = #(a)
+C3 = 1
+C1 = B1 ? 5 : #<(1,1)(c)
+B3 = #(B2) = C2
+B4 = B3 & #(B1) = C2
+Out = B4 & C3 = C1
+

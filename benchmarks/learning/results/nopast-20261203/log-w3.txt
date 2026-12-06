@@ -1,0 +1,45 @@
+cycle-navigation           crasp s1 exhausted    31.3s validation-short=0.862 validation-long=0.909 test=0.920 
+cycle-navigation           crasp s2 exhausted    30.1s validation-short=0.862 validation-long=0.909 test=0.920 
+cycle-navigation           crasp s3 exhausted    30.2s validation-short=0.862 validation-long=0.909 test=0.920 
+cycle-navigation           crasp s4 exhausted    41.1s validation-short=0.882 validation-long=0.921 test=0.928 
+cycle-navigation           crasp s5 exhausted    33.2s validation-short=0.884 validation-long=0.916 test=0.930 
+marked-reversal            crasp s1 exhausted    30.2s validation-short=0.959 validation-long=0.969 test=0.951 
+marked-reversal            crasp s2 exhausted    26.4s validation-short=0.959 validation-long=0.969 test=0.951 
+marked-reversal            crasp s3 exhausted    21.0s validation-short=0.959 validation-long=0.969 test=0.951 
+marked-reversal            crasp s4 exhausted    19.7s validation-short=0.964 validation-long=0.971 test=0.963 
+marked-reversal            crasp s5 exhausted    17.9s validation-short=0.964 validation-long=0.971 test=0.963 
+binary-addition            crasp s1 exhausted    34.2s validation-short=0.899 validation-long=0.896 test=0.912 
+binary-addition            crasp s2 exhausted    42.9s validation-short=0.889 validation-long=0.904 test=0.913 
+binary-addition            crasp s3 exhausted    38.8s validation-short=0.889 validation-long=0.904 test=0.913 
+binary-addition            crasp s4 exhausted    22.8s validation-short=0.889 validation-long=0.904 test=0.913 
+binary-addition            crasp s5 exhausted    28.9s validation-short=0.889 validation-long=0.904 test=0.913 
+modular-arithmetic-simple  crasp s1 exhausted    28.5s validation-short=0.976 validation-long=0.978 test=0.993 
+modular-arithmetic-simple  crasp s2 exhausted    38.6s validation-short=0.976 validation-long=0.978 test=0.993 
+modular-arithmetic-simple  crasp s3 exhausted    59.2s validation-short=0.944 validation-long=0.952 test=0.970 
+modular-arithmetic-simple  crasp s4 exhausted    58.3s validation-short=0.944 validation-long=0.952 test=0.970 
+modular-arithmetic-simple  crasp s5 exhausted    37.0s validation-short=0.944 validation-long=0.952 test=0.970 
+tomita-4                   crasp s1 exhausted   100.2s validation-short=0.829 validation-long=0.796 test=0.777 NOT PROVED
+tomita-4                   crasp s2 exhausted    67.0s validation-short=0.829 validation-long=0.796 test=0.777 NOT PROVED
+tomita-4                   crasp s3 exhausted    82.3s validation-short=0.829 validation-long=0.796 test=0.777 NOT PROVED
+tomita-4                   crasp s4 exhausted    92.5s validation-short=0.829 validation-long=0.796 test=0.777 NOT PROVED
+tomita-4                   crasp s5 exhausted    57.2s validation-short=0.829 validation-long=0.796 test=0.777 NOT PROVED
+contains-aba               crasp s1 exhausted   115.2s validation-short=0.758 validation-long=0.737 test=0.767 
+contains-aba               crasp s2 exhausted    77.0s validation-short=0.758 validation-long=0.737 test=0.767 
+contains-aba               crasp s3 exhausted    81.3s validation-short=0.758 validation-long=0.737 test=0.767 
+contains-aba               crasp s4 exhausted    96.3s validation-short=0.758 validation-long=0.737 test=0.767 
+contains-aba               crasp s5 exhausted    46.5s validation-short=0.609 validation-long=0.590 test=0.619 
+a-star-b-star              crasp s1 fits         30.3s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+a-star-b-star              crasp s2 fits         22.4s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+a-star-b-star              crasp s3 fits         15.9s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+a-star-b-star              crasp s4 fits          9.3s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+a-star-b-star              crasp s5 fits          1.6s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+a-before-b                 crasp s1 fits          3.1s validation-short=0.994 validation-long=0.998 test=0.998 NOT PROVED
+a-before-b                 crasp s2 fits          2.2s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+a-before-b                 crasp s3 fits          3.3s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+a-before-b                 crasp s4 fits          3.3s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+a-before-b                 crasp s5 fits          1.7s validation-short=1.000 validation-long=1.000 test=1.000 PROVED
+ends-ab                    crasp s1 fits          1.5s validation-short=1.000 validation-long=1.000 test=1.000 
+ends-ab                    crasp s2 fits          1.3s validation-short=1.000 validation-long=1.000 test=1.000 
+ends-ab                    crasp s3 fits          1.1s validation-short=1.000 validation-long=1.000 test=1.000 
+ends-ab                    crasp s4 fits          1.5s validation-short=1.000 validation-long=1.000 test=1.000 
+ends-ab                    crasp s5 fits          1.7s validation-short=1.000 validation-long=1.000 test=1.000 

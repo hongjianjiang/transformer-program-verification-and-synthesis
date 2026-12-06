@@ -40,6 +40,11 @@ object LocalSearchSA {
     // Output rule name
     outName: String = "Out",
 
+    // Reject programs in which a rule depends on itself at an earlier position (through #<).
+    // On by default: such programs are fine for Kind2 but have no fixed-depth transformer
+    // (Yang and Chiang's construction). Set false to allow them.
+    forbidPastRecursion: Boolean = true,
+
     // -------------------------
     // Main objective weights
     // -------------------------
@@ -380,6 +385,19 @@ object LocalSearchSA {
     }
   }
 
+  // The search scores thousands of candidates on one sample; encode it once.
+  @volatile private var encodedCache: (List[(Vector[String], Boolean)], EncodedSample) = (Nil, EncodedSample(Nil))
+
+  private def encoded(examples: List[(Vector[String], Boolean)]): EncodedSample = {
+    val cached = encodedCache
+    if (cached._1 eq examples) cached._2
+    else {
+      val fresh = EncodedSample(examples)
+      encodedCache = (examples, fresh)
+      fresh
+    }
+  }
+
   /**
    * Cheap misclassification count — skips AST stats (programStats / reachabilityFromOut).
    * Used as a fast gate in hardKeepPerfect mode before paying for the full score() call.
@@ -387,20 +405,14 @@ object LocalSearchSA {
   private def countMisclassified(
     p: CRASP,
     examples: List[(Vector[String], Boolean)],
-    outName: String
+    outName: String,
+    forbidPastRecursion: Boolean
   ): Int = {
     try {
-      // Kind2/Lustre reject same-position cycles even when evaluation never follows them.
-      if (StaticCycles.hasCycle(p)) throw new IllegalArgumentException("same-position dependency cycle")
-      val ev = new CRASPEvaluator(p)
-      var bad = 0
-      var j = 0
-      while (j < examples.length) {
-        val (w, y) = examples(j)
-        if (ev.classifyWith(outName, w) != y) bad += 1
-        j += 1
-      }
-      bad
+      // Kind2/Lustre reject same-position cycles even when evaluation never follows them;
+      // recursion through #< is rejected only on request.
+      if (StaticCycles.hasCycle(p, forbidPastRecursion)) throw new IllegalArgumentException("dependency cycle")
+      new FastEvaluator(p, outName, encoded(examples)).misclassified()
     } catch {
       case _: IllegalArgumentException => examples.length + 10_000
     }
@@ -410,24 +422,18 @@ object LocalSearchSA {
   private def score(
     p: CRASP,
     examples: List[(Vector[String], Boolean)],
-    outName: String
+    outName: String,
+    forbidPastRecursion: Boolean
   ): Score = {
     val st = programStats(p)
     val reach = reachabilityFromOut(p)
     val unreachable = reach.unreachableTotal(p)
 
     try {
-      // Kind2/Lustre reject same-position cycles even when evaluation never follows them.
-      if (StaticCycles.hasCycle(p)) throw new IllegalArgumentException("same-position dependency cycle")
-      val ev = new CRASPEvaluator(p)
-      var bad = 0
-      var j = 0
-      while (j < examples.length) {
-        val (w, y) = examples(j)
-        val pred = ev.classifyWith(outName, w)
-        if (pred != y) bad += 1
-        j += 1
-      }
+      // Kind2/Lustre reject same-position cycles even when evaluation never follows them;
+      // recursion through #< is rejected only on request.
+      if (StaticCycles.hasCycle(p, forbidPastRecursion)) throw new IllegalArgumentException("dependency cycle")
+      val bad = new FastEvaluator(p, outName, encoded(examples)).misclassified()
       Score(
         misclassified = bad,
         numBoolRules = p.boolRules.length,
@@ -484,7 +490,7 @@ object LocalSearchSA {
     val rnd = new Random(sa.seed)
 
     var cur = init
-    var curScore = score(cur, examples, sa.outName)
+    var curScore = score(cur, examples, sa.outName, sa.forbidPastRecursion)
 
     var best = cur
     var bestScore = curScore
@@ -547,10 +553,10 @@ object LocalSearchSA {
 
       // Fast gate for hardKeepPerfect: count misclassified cheaply (no AST stats) and
       // skip the full score() call if the mutation clearly breaks the perfect solution.
-      val skipNxt = sa.hardKeepPerfect && pp && (countMisclassified(nxt, examples, sa.outName) > 0)
+      val skipNxt = sa.hardKeepPerfect && pp && (countMisclassified(nxt, examples, sa.outName, sa.forbidPastRecursion) > 0)
 
       if (!skipNxt) {
-        val nxtScore = score(nxt, examples, sa.outName)
+        val nxtScore = score(nxt, examples, sa.outName, sa.forbidPastRecursion)
         val nxtTotal = nxtScore.total(sa, pp)
         val d = nxtTotal - cachedCurTotal
 

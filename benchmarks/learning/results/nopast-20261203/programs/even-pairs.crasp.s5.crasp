@@ -1,0 +1,11 @@
+ALPHABET: a b
+
+C1 = 0
+C3 = 0
+B1 = !#(b) <= C3
+B4 = !B1
+C2 = max(#(B4), C1)
+B2 = C3 < C2
+B3 = B2
+Out = b | B3
+

@@ -1,0 +1,11 @@
+ALPHABET: a b
+
+B1 = a
+C1 = 1
+C3 = 5
+B2 = B1
+B3 = B2
+B4 = B3
+C2 = B4 ? C1 : 2
+Out = b & #(a) = #(%2=0)
+

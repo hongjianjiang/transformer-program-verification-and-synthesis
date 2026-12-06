@@ -1,0 +1,11 @@
+ALPHABET: a b c
+
+B2 = c
+C2 = max(#(b), 3)
+C3 = 1
+B1 = C3 = 5 | c
+B3 = B1
+B4 = B3
+C1 = B4 ? #(B2) : 2
+Out = C1 = #(a) & C2 = C1
+

@@ -83,9 +83,13 @@ def run_one(args, lang, learner, seed, alphabet, work):
         cmd += ['--slots', str(args.slots), '--depth', str(args.depth)] + ([] if args.balanced else ['--no-balanced'])
     else:
         cmd += ['--bools', str(args.bools), '--counts', str(args.counts)]
+        if args.allow_past_recursion:
+            cmd.append('--allow-past-recursion')
     record = {'language': lang, 'learner': learner, 'seed': seed, 'train_words': n_train,
               'empty_dropped_train': dropped, 'iters': args.iters, 'restarts': args.restarts,
               'config': vars(args).get('tag')}
+    if learner == 'crasp' and args.allow_past_recursion:
+        record['allow_past_recursion'] = True
     start = time.monotonic()
     try:
         proc = run_group(cmd, args.timeout)
@@ -192,6 +196,9 @@ def main():
     p.add_argument('--depth', type=int, default=2, help='B-RASP expression depth')
     p.add_argument('--bools', type=int, default=4)
     p.add_argument('--counts', type=int, default=3)
+    p.add_argument('--allow-past-recursion', action='store_true',
+                   help='C-RASP: allow recursion through #< (default: forbidden, so every program '
+                        'compiles to a fixed-depth transformer)')
     p.add_argument('--balanced', action=argparse.BooleanOptionalAction, default=True,
                    help='B-RASP class-balanced search objective (default: on)')
     p.add_argument('--tag', help='label stored with each record')

@@ -45,20 +45,19 @@ Transformer programs in \brasp and \crasp describe exactly what classes of
 transformer encoders compute: \brasp corresponds to masked unique hard-attention
 transformers, \crasp to a class of softmax transformers. Such programs are
 learned from labelled words and judged by their accuracy on longer held-out
-words, which says nothing about short words a sample happens to miss. We present
-\tool, a framework that learns \brasp and \crasp programs and verifies them
-behind one command line. \tool reduces emptiness, inclusion and equivalence of
-programs to emptiness of a single program and dispatches it to several formal
-backends: AIGER circuits for ABC, using a direct encoding of attention that keeps
-its second position variable; one-variable LTL and LTLf for NuSMV and LTLf
+words, which says nothing about the short words a sample happens to miss. We
+present \tool, a framework that learns \brasp and \crasp programs and verifies
+them behind one command line. \tool reduces emptiness, inclusion and equivalence
+of programs to emptiness of a single program and dispatches it to several formal
+backends: AIGER circuits for ABC, built by a direct encoding of attention that
+keeps its second position variable; one-variable LTL and LTLf for NuSMV and LTLf
 solvers; and Lustre for Kind2. Negative answers come with counterexample words,
-which a counterexample-guided synthesis loop feeds back into learning. The direct
-circuit encoding decides 99 of 102 \brasp benchmark instances, against at most 88
-for routes that eliminate the second variable. On FLaRe and a new suite of 19
-classic languages, verification refutes \LearnFitRefuted{} learned programs that
-fit their samples and score at least 99\% on held-out data, and synthesis ends
-with a program proved equivalent to the reference in \SynthProved{} of
-\SynthRuns{} runs.
+which a synthesis loop feeds back into learning. The direct circuit encoding
+decides 99 of 102 \brasp benchmark instances, more than any route that eliminates
+the second variable. On FLaRe and a new suite of classic languages, verification
+refutes learned programs with at least 99\% held-out accuracy by words as short
+as $b$, and counterexample-guided synthesis turns most of them into programs
+proved equivalent to their specification.
 \end{abstract}
 
 \section{Introduction}
@@ -80,8 +79,8 @@ accuracy on held-out words, usually longer than the training
 words~\cite{deletang2023chomsky,butoi2025flare,bhattamishra2020}. Accuracy is
 evidence, not proof: it says nothing about short words that a sample happens to
 miss. Checking a program against a specification on words of every length is a
-verification problem, and mature tools for such problems exist: hardware model
-checkers such as ABC~\cite{abc} and NuSMV~\cite{nusmv}, LTLf satisfiability solvers
+verification problem, and mature tools for such problems exist: hardware
+verifiers such as ABC~\cite{abc} and NuSMV~\cite{nusmv}, LTLf satisfiability solvers
 such as Aalta~\cite{aalta}, and Kind2~\cite{kind2} for
 Lustre~\cite{halbwachs1991lustre}. None of them,
 however, accepts transformer programs, and our earlier work~\cite{jiang2026synthesis}
@@ -114,9 +113,9 @@ datasets and checked reference programs. The direct circuit decides 99 of 102
 variable. Verification refutes \LearnFitRefuted{} of \LearnFitWithRef{} learned
 programs that fit their samples and have a reference, every one of them with at
 least 99\% held-out accuracy and a counterexample as short as $b$, and synthesis
-ends with a proved program in \SynthProved{} of \SynthRuns{} runs. Applying the
-backends at this scale also exposed soundness gaps in our earlier tool chain and
-wrong reference programs, which we report.
+ends with a proved program in \SynthProved{} of \SynthRuns{} runs. Running the
+backends at this scale also uncovered wrong verdicts of our earlier tool chain and
+wrong reference programs, which \tool now rules out.
 
 Section~\ref{sec:prelim} defines \brasp and \crasp, Section~\ref{sec:arch}
 presents the architecture of \tool, Section~\ref{sec:eval} reports the evaluation,
@@ -185,23 +184,20 @@ attended feature; position-wise definitions are the feed-forward layers.
 transformer (UHAT), each attention head selects, at every query position, a
 single key position with maximal attention score (ties broken towards the
 leftmost or rightmost one) instead of a softmax average~\cite{hao2022formal}.
-UHAT encoders recognize only languages in $\mathsf{AC}^0$, and with positional
-information they capture logics with counting-free first-order
-features~\cite{barcelo2024logical}. With \emph{strict causal masking} (a position
-attends only to earlier positions) and no position embeddings, masked UHAT encoders
-recognize exactly the star-free languages, and every such transformer corresponds
-to a \brasp program and vice versa~\cite{yang2024masked}. Deciding a property of a
-\brasp program thus decides it for the corresponding transformer, on inputs of
-every length; this is what makes verifying \brasp programs relevant to real
-architectures, and \crasp plays the same role for a class of softmax
-transformers~\cite{yang2024counting}.
+UHAT encoders recognize only languages in $\mathsf{AC}^0$~\cite{hao2022formal,barcelo2024logical}.
+With \emph{strict causal masking} and no position embeddings, they correspond
+exactly to \brasp programs~\cite{yang2024masked}, so deciding a property of a
+\brasp program decides it for the corresponding transformer on inputs of every
+length. The languages defined are exactly the star-free ones, equivalently those
+of past LTL and of first-order logic over words; parity and $a^nb^n$ are not
+definable.
 
-\noindent \brasp defines exactly the star-free languages, equivalently those of
-past LTL and of first-order logic over words~\cite{yang2024masked}. Each attention
-is a past temporal operator, but one whose operands may also read the query
-position; translating \brasp into past LTL with \emph{two} position variables
-(2LTL) is linear, whereas eliminating the second variable can blow the formula up
-exponentially (Section~\ref{sec:eval-backends}). Parity and $a^nb^n$ are not definable.
+\paragraph{Two position variables.} Each attention is a past temporal operator,
+but one whose operands may also read the query position. Translating \brasp into
+past LTL with \emph{two} position variables (2LTL) is therefore linear, whereas
+eliminating the second variable can blow the formula up exponentially
+(Section~\ref{sec:eval-backends}); this is the gap that the direct circuit
+encoding of Section~\ref{sec:arch} avoids.
 
 \subsection{\crasp}
 \begin{definition}[\crasp~\cite{yang2024counting}]
@@ -372,7 +368,10 @@ program in one slot reuses the arrays of every definition that does not depend o
 it. Scores are exact, so a seed yields the same program as the reference
 evaluator; 20{,}000 evaluations on FLaRe's \texttt{marked-copy} take 11\,s instead
 of 247\,s. For \crasp, \tool uses the learner of~\cite{jiang2026synthesis}, which it
-now prevents from producing same-position cycles that Lustre rejects.
+now prevents from producing same-position cycles that Lustre rejects. By
+default, it also rejects programs in which a definition depends on itself at an
+earlier position through \texttt{\#<}, so that every learned program compiles to
+a fixed-depth softmax transformer in the style of~\cite{yang2024counting}.
 
 \paragraph{Reduction and backends.} Given $P$ and $R$, \tool renames their
 definitions apart, concatenates them and adds one output,
@@ -422,6 +421,7 @@ sample, and phase~1 repeats until the program is proved or rounds run out.
 \end{enumerate}
 
 \section{Evaluation}\label{sec:eval}
+\def\UrlBreaks{\do\/\do-}%
 \tool is implemented in about 13{,}000 lines of Scala~3 and 5{,}600 lines of
 Python\footnote{\url{https://github.com/hongjianjiang/transformer-program-verification-and-synthesis}};
 ABC, Kind2~3.0.0, Aalta and NuSMV~2.7.1 are pinned. We use four benchmark sets:
@@ -485,7 +485,7 @@ $D_1\subseteq D_2\subseteq D_3\subseteq D_4\subseteq D_{12}\subseteq$ Dyck-1 for
 bounded-depth Dyck languages. Figure~\ref{fig:scaling} shows how this scales
 with the depth $k$: the default portfolio proves $D_k\subseteq D_{k+1}$ in under
 7\,s for every $k$ up to 128, whereas IC3 alone stops at $k=4$ and $k$-induction
-alone proves no instance, so the portfolio's invariant generation does the work.
+alone proves no instance.
 Refutations need an unrolling as long as the shortest counterexample: Dyck-1
 $\not\subseteq D_k$ needs a word of length $2k+2$ and is refuted up to $k=16$
 (225\,s).
@@ -519,9 +519,9 @@ unless stated).}\label{tab:cex}
 Language & Learner & Word & Learned & Reference\\\midrule
 \texttt{first} (FLaRe) & \brasp, seeds 1--5 & $b$ & reject & accept\\
 \texttt{even-pairs} (FLaRe) & \brasp, seed 2 & $aa$ & reject & accept\\
-$a^nb^n$ & \crasp & $ababab$ & accept & reject\\
-$(ba)^*$ (Tomita 2) & \crasp & $abba$ & accept & reject\\
-$a^nb^nc^n$ & \crasp & $bac$ & accept & reject\\\bottomrule
+$a^nb^n$ & \crasp & $aaababab$ & accept & reject\\
+$(ba)^*$ (Tomita 2) & \crasp & $abb$ & accept & reject\\
+$a^nb^nc^n$ & \crasp & $cb$ & accept & reject\\\bottomrule
 \end{tabular}
 \end{table}
 
@@ -544,16 +544,14 @@ one of them with at least 99\% test accuracy. The counterexamples are short
 (Table~\ref{tab:cex}): all five \brasp programs for \texttt{first} reject $b$, which
 occurs 121 times in FLaRe's training set but not among the 300 words the learner
 saw, and the \crasp programs for $a^nb^n$, $(ba)^*$ and $a^nb^nc^n$ score
-99.8--99.9\% but accept $ababab$, $abba$ and $bac$: they compare counts without
-checking order. The other \LearnFitUnknown{} fitting \crasp programs (Dyck-1,
-$\#_a=\#_b$, \texttt{contains-ab}) are UNKNOWN for Kind2 within 600\,s, mostly
-because they test position parity, but agree with their references on all
-131{,}070 words of length 1--16. Verification took at most \LearnVerifyMaxBrasp\,s
-for \brasp and \LearnVerifyMaxCrasp\,s for decided \crasp checks. RPNI learns
+99.7--100\% but accept $aaababab$, $abb$ and $cb$: they combine counts with a test
+of the previous letter only. The other \LearnFitUnknown{} fitting programs (Dyck-1, $\#_a=\#_b$)
+test position parity and are UNKNOWN after 120\,s, but agree with their
+references on all 131{,}070 words of length 1--16. RPNI learns
 \RpniSfPerfect{} of the \RpniSfRuns{} star-free languages exactly and is the only
 learner that gets Tomita~3, 5, 6 and \texttt{parity} right, but it overgeneralizes on
 larger alphabets and averages \RpniNonregAcc{} test accuracy on non-regular
-languages, against 0.95 for \crasp.
+languages, against 0.94 for \crasp.
 
 \begin{table}[t]
 \caption{Learning followed by verification on the literature languages (3 seeds per
@@ -569,47 +567,45 @@ Learner & Language class & Runs & Fit & PROVED & Fit, refuted & Test acc.\\\midr
 \end{tabular}
 \end{table}
 \paragraph{Literature languages.} We ran both learners with 3 seeds on every
-literature language that has a reference program, each on 300 training words of
+literature language with a reference program, each on 300 training words of
 length 1--20, and checked every learned program for equivalence with the reference
-(\brasp with \texttt{-{}-nonempty}, since these datasets exclude the empty word).
+(\brasp with \texttt{-{}-nonempty}, as the datasets exclude the empty word).
 Of the \SweepRuns{} runs over \SweepLanguages{} languages, \SweepFits{} fit their
 sample, \SweepProved{} were proved equivalent and \SweepFitWrong{} fit their sample
-but were refuted (Table~\ref{tab:sweep}); 13 of these score 100\% on the held-out
+but were refuted (Table~\ref{tab:sweep}); 12 of these score 100\% on the held-out
 test split, e.g.\ the \brasp program for \texttt{dwyer-universality} accepts the
 one-letter word $n$.
-Exhaustive testing of short words would also have found these errors (the
-shortest misclassified word has length at most 10 for all 84 refuted literature
+Testing all short words would also have found these errors (the
+shortest misclassified word has length at most 10 for all 82 refuted literature
 programs); only verification establishes the \SweepProved{} proofs.
 
 
 Synthesis repairs most refuted programs (Table~\ref{tab:synth}). For \brasp, all
-\SynthBProved{} of \SynthBRuns{} runs end PROVED: round 1 reproduces the sweep's
-\SynthBFirstProved{} proved programs, and the other \SynthBRefined{} are proved
-after at most \SynthBMaxRounds{} rounds and \SynthBMaxAdded{} added words of length
-at most 5, such as $b$ for \texttt{first} and the empty word for Tomita~4. For
-\crasp, \SynthCProved{} of \SynthCRuns{} runs end PROVED; the \SynthCRefuted{}
-refuted runs are all $a^nb^nc^n$, where the counting learner keeps failing to fit
-misordered words, the \SynthCUnknown{} UNKNOWN runs are Dyck-1, $\#_a=\#_b$ and
-four $a^nb^n$ runs, and the \SynthCTimeout{} timeouts are Tomita~4 and~7 runs.
-\paragraph{Soundness gaps found.} Applying the backends at this scale also exposed
-errors that each component's own tests had missed. The circuit encoding never
-samples the output at BOS, so programs that differ only on the empty word were
-reported equivalent; an audit of 9{,}448 earlier learned--specification pairs
-found 25 PROVED verdicts that are wrong for this reason, and \tool now decides the
-empty word before any backend runs. The original \crasp checker read every Kind2 answer without a
-counterexample, including timeouts and incomplete induction, as ``holds''; it now
-requires every property to be answered valid and otherwise reports the depth up to
-which no counterexample exists. Verification also caught three wrong reference
-programs: an earlier $a^nb^nc^n$ program accepted 148 words up to length 8 outside
-the language, a Tomita~2 program rejected the empty word, and three Tomita
-programs were stubs.
+\SynthBRuns{} runs end PROVED, \SynthBRefined{} of them after up to
+\SynthBMaxRounds{} rounds and \SynthBMaxAdded{} added words of length at most 5.
+For \crasp, \SynthCProved{} of \SynthCRuns{} runs end PROVED; the \SynthCRefuted{}
+refuted runs are five $a^nb^nc^n$ runs and one $a^nb^n$ run, the
+\SynthCUnknown{} UNKNOWN runs four Dyck-1 and four $a^nb^n$ runs, and the
+\SynthCTimeout{} timeouts all Tomita~4 runs.
+\paragraph{Cross-checking the verifiers.} The circuit encoding
+never samples the output at BOS, so programs that differ only on the empty word
+were reported equivalent (25 wrong PROVED verdicts among 9{,}448 earlier
+pairs); \tool now decides the empty word first. The
+earlier \crasp checker read every Kind2 answer without a counterexample,
+including timeouts, as ``holds''; \tool requires every property to be proved
+valid. Verification also caught wrong reference programs: an
+$a^nb^nc^n$ program accepting 148 words outside the language, a Tomita~2
+program rejecting the empty word, and three stub Tomita programs.
 
 \section{Conclusions}\label{sec:concl}
 We presented \tool, which learns \brasp and \crasp programs and verifies them
 through one reduction and several formal backends. Keeping the second position
 variable of attention decides the most \brasp instances; learned programs with
 near-perfect held-out accuracy are refuted by short words, and feeding these
-words back into the learner turns most of them into proved programs.
+words back into the learner turns most of them into proved programs. Held-out
+accuracy is thus a poor proxy for correctness even on the simplest languages,
+and checking learned programs on words of every length is cheap enough to be
+part of the learning loop, with a median of \LearnVerifyMedian\,s per check.
 
 Future work includes further RASP dialects, invariant generation for counting
 programs that test position parity, replacing the reference program by other

@@ -2,6 +2,7 @@ import contextlib
 import io
 from pathlib import Path
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 from cli import rasp
@@ -29,6 +30,14 @@ class CliTests(unittest.TestCase):
         self.assertNotIn('--no-balanced', default)
         self.assertIn('--no-balanced', disabled)
 
+    def test_crasp_past_recursion_is_forbidden_unless_allowed(self):
+        base = ['crasp', 'learn', '--data', 'd.csv', '--alphabet', 'a,b', '--out', 'o.crasp']
+        with patch.object(rasp, 'classpath', return_value='/classes'):
+            default = rasp.learn_command(rasp.parser().parse_args(base))
+            allowed = rasp.learn_command(rasp.parser().parse_args(base + ['--allow-past-recursion']))
+        self.assertNotIn('--allow-past-recursion', default)
+        self.assertEqual(allowed[-1], '--allow-past-recursion')
+
     def test_binary_relation_validation_happens_before_backend(self):
         with patch.object(rasp, 'verify_brasp') as backend, contextlib.redirect_stderr(io.StringIO()):
             with self.assertRaises(SystemExit):
@@ -48,9 +57,8 @@ class CliTests(unittest.TestCase):
             done = rasp.subprocess.CompletedProcess([], rasp.EMPTY_WORD_COUNTEREXAMPLE)
             out = io.StringIO()
             with patch.object(rasp, 'classpath', return_value='/classes'), \
-                    patch.object(rasp, 'empty_word_violates', return_value=False), \
                     patch.object(rasp.shutil, 'which', return_value='/bin/abc'), \
-                    patch.object(rasp.subprocess, 'run', return_value=done) as run, \
+                    patch.object(rasp, 'run_limited', return_value=done) as run, \
                     patch.object(rasp, 'run_abc') as abc, patch.object(rasp, 'run_baseline') as baseline, \
                     contextlib.redirect_stdout(out):
                 self.assertEqual(rasp.verify_brasp(args), 2, route)
@@ -65,18 +73,6 @@ class CliTests(unittest.TestCase):
         for route in ('one-variable', 'aalta', 'lydia', 'nusmv-bdd', 'nusmv-bmc', 'nusmv-circuit-bdd', 'nusmv-circuit-kind'):
             self.assertEqual(rasp.parser().parse_args(['brasp', 'verify', 'empty', 'p.brasp', '--route', route]).route,
                              route)
-
-    def test_empty_word_decides_relations_the_routes_cannot_see(self):
-        # Routes only decide nonempty words; the empty word is checked separately.
-        cases = [('empty', (True,), True), ('empty', (False,), False),
-                 ('subset', (True, False), True), ('subset', (False, True), False), ('subset', (True, True), False),
-                 ('equivalent', (True, False), True), ('equivalent', (False, True), True),
-                 ('equivalent', (False, False), False)]
-        for relation, accepts, violated in cases:
-            args = rasp.parser().parse_args(['brasp', 'verify', relation, 'l.brasp'] +
-                                            (['r.brasp'] if relation != 'empty' else []))
-            with patch.object(rasp, 'brasp_accepts_empty', side_effect=list(accepts)):
-                self.assertEqual(rasp.empty_word_violates(args, '/cp', 0), violated, (relation, accepts))
 
     def test_baseline_verdict_needs_a_decided_status(self):
         self.assertEqual(rasp.classify_baseline({'status': 'empty'}), ('PROVED', 0))
@@ -141,15 +137,12 @@ class CliTests(unittest.TestCase):
             rasp.parser().parse_args(['brasp', 'learn', '--data', 'x', '--alphabet', 'a', '--out', 'y', '--restarts', '0'])
 
 
-if __name__ == '__main__':
-    unittest.main()
-
     def test_brasp_nonempty_flag_reaches_the_compiler(self):
         args = rasp.parser().parse_args(['brasp', 'verify', 'equivalent', 'a.brasp', 'b.brasp', '--nonempty'])
         done = rasp.subprocess.CompletedProcess([], 1)
         with patch.object(rasp, 'classpath', return_value='/classes'), \
                 patch.object(rasp.shutil, 'which', return_value='/bin/abc'), \
-                patch.object(rasp.subprocess, 'run', return_value=done) as run:
+                patch.object(rasp, 'run_limited', return_value=done) as run:
             rasp.verify_brasp(args)
         self.assertEqual(run.call_args.args[0][-1], '--nonempty')
 
@@ -166,3 +159,94 @@ if __name__ == '__main__':
         self.assertIsNone(rasp.kind2_bounded_depth('not xml'))
         # A bounded depth never turns UNKNOWN into PROVED.
         self.assertEqual(rasp.classify_kind2(0, xml(prop('unknown', 1000))), ('UNKNOWN', 3))
+
+    def test_timeout_kills_processes_started_by_the_child(self):
+        # The child starts a grandchild in a session of its own (as the baseline
+        # drivers do) and waits; a timeout must stop both.
+        with tempfile.TemporaryDirectory() as directory:
+            pidfile = Path(directory) / 'pid'
+            script = ('import subprocess, sys, time\n'
+                      'p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], '
+                      'start_new_session=True)\n'
+                      f'open({str(pidfile)!r}, "w").write(str(p.pid))\n'
+                      'time.sleep(60)\n')
+            with self.assertRaises(rasp.subprocess.TimeoutExpired):
+                rasp.run_limited([rasp.sys.executable, '-c', script], 2)
+            grandchild = int(pidfile.read_text())
+            for _ in range(50):
+                try:
+                    rasp.os.kill(grandchild, 0)
+                except ProcessLookupError:
+                    break
+                time.sleep(.1)
+            else:
+                self.fail('grandchild survived the timeout')
+
+    def test_run_limited_returns_output_and_exit_code(self):
+        done = rasp.run_limited([rasp.sys.executable, '-c', 'import sys; print(sys.stdin.read()); sys.exit(3)'],
+                                30, input='hello')
+        self.assertEqual((done.returncode, done.stdout.strip()), (3, 'hello'))
+
+    def test_synthesis_retries_the_next_seed_after_unknown(self):
+        def run(verdicts, retries, rounds=5):
+            with tempfile.TemporaryDirectory() as directory:
+                data = Path(directory) / 'd.csv'
+                data.write_text('+,a\n-,b\n')
+                args = rasp.parser().parse_args(['crasp', 'synthesize', '--data', str(data), '--alphabet', 'a,b',
+                                                 '--reference', 'ref.crasp', '--out', str(Path(directory) / 'o.crasp'),
+                                                 '--rounds', str(rounds), '--unknown-retries', str(retries)])
+                learned = rasp.subprocess.CompletedProcess([], 0, '', '')
+                out = io.StringIO()
+                with patch.object(rasp, 'learn_command', return_value=['learner']) as learn, \
+                        patch.object(rasp.subprocess, 'run', return_value=learned), \
+                        patch.object(rasp, 'verify_crasp', side_effect=list(verdicts)) as verify, \
+                        contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                    code = rasp.synthesize(args)
+                seeds = [call.args[0].seed for call in learn.call_args_list]
+                return code, verify.call_count, seeds, out.getvalue()
+        # UNKNOWN twice, then a program the backend proves: three rounds, three different seeds.
+        self.assertEqual(run([3, 3, 0], retries=2)[:3], (0, 3, [0, 1, 2]))
+        # The retry budget is spent: inconclusive, and never reported as proved or refuted.
+        code, calls, _, text = run([3, 3, 3, 0], retries=2)
+        self.assertEqual((code, calls), (3, 3))
+        self.assertIn('UNKNOWN', text)
+        # --unknown-retries 0 stops at the first UNKNOWN, and the last round is never retried.
+        self.assertEqual(run([3, 0], retries=0)[:2], (3, 1))
+        self.assertEqual(run([3, 3], retries=5, rounds=2)[:2], (3, 2))
+
+    def test_crasp_compile_checks_the_transformer_against_the_evaluator(self):
+        with tempfile.TemporaryDirectory() as directory:
+            program = Path(directory) / 'p.crasp'
+            program.write_text('ALPHABET: a b\nOut = CA = CB\nCA = #a\nCB = #b\n')
+            out = Path(directory) / 'model.npz'
+            args = rasp.parser().parse_args(['crasp', 'compile', str(program), '--out', str(out),
+                                             '--check-length', '4', '--random-words', '3', '--max-length', '40'])
+
+            def evaluator(command, **kwargs):
+                words = Path(command[-1]).read_text().split('\n')[:-1]
+                answers = [str(len(w) > 0 and w.count('a') == w.count('b')).lower() for w in words]
+                if flip:
+                    answers[5] = 'true' if answers[5] == 'false' else 'false'
+                return rasp.subprocess.CompletedProcess(command, 0, '\n'.join(answers) + '\n', '')
+            for flip, expected in ((False, 0), (True, 2)):
+                printed = io.StringIO()
+                with patch.object(rasp, 'classpath', return_value='/classes'), \
+                        patch.object(rasp.subprocess, 'run', side_effect=evaluator), \
+                        contextlib.redirect_stdout(printed), contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(rasp.compile_crasp(args), expected)
+                self.assertEqual(printed.getvalue().strip(), 'AGREES' if expected == 0 else 'DISAGREES')
+            self.assertTrue(out.is_file())
+
+    def test_crasp_compile_rejects_recursion_through_the_past(self):
+        with tempfile.TemporaryDirectory() as directory:
+            program = Path(directory) / 'p.crasp'
+            program.write_text('ALPHABET: a b\nB1 = a | 1 <= C2\nOut = B1\nC2 = #<(1) B1\n')
+            args = rasp.parser().parse_args(['crasp', 'compile', str(program)])
+            printed = io.StringIO()
+            with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(rasp.compile_crasp(args), 1)
+            self.assertEqual(printed.getvalue().strip(), 'UNSUPPORTED')
+
+
+if __name__ == '__main__':
+    unittest.main()

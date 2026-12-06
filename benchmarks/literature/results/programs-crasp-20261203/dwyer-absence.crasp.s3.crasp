@@ -1,0 +1,11 @@
+ALPHABET: n p q
+
+B1 = n
+C1 = B1 ? 3 : 4
+C2 = max(0, C1)
+B3 = B1 & C2 = #<(1,1)(p)
+C3 = min(#(p), C2)
+B2 = p | #<(1,1)(n) < C3
+B4 = B3 | #(B2) = 0
+Out = B4 | B3
+

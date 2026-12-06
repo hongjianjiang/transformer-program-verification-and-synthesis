@@ -1,0 +1,11 @@
+ALPHABET: a b
+
+B1 = !#(b) = #(a)
+B3 = #(a) = #(b) & a
+B2 = B1
+C1 = min(#(B3), 4)
+C2 = B1 ? 5 : C1
+C3 = min(#(B1), C2)
+B4 = b & 0 = C3
+Out = B4
+

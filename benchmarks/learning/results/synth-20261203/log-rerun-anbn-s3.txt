@@ -1,0 +1,1 @@
+anbn                     crasp s3 NOT PROVED rounds=10 cex=['baab', 'bbab', 'bbabab', 'aababb', 'abaaa', 'abab', 'abaaabbb', 'aaaaabbbabb'] 1310.88s

@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -68,6 +69,9 @@ def parser():
         else:
             learn.add_argument('--bools', type=nonnegative, default=4, help='auxiliary Boolean rules, excluding Out')
             learn.add_argument('--counts', type=nonnegative, default=3)
+            learn.add_argument('--allow-past-recursion', action='store_true',
+                               help='allow rules that depend on themselves at an earlier position through #<; '
+                                    'such programs have no fixed-depth transformer')
         synth = actions.add_parser('synthesize', help='learn, verify against a reference, add the '
                                    'counterexample to the data, and repeat until PROVED')
         synth.add_argument('--data', required=True, type=absolute, help='initial +,word / -,word samples')
@@ -80,6 +84,9 @@ def parser():
         synth.add_argument('--iters', type=nonnegative, default=20000)
         synth.add_argument('--restarts', type=positive, default=4)
         synth.add_argument('--timeout', type=positive, default=120, help='seconds per verification call')
+        synth.add_argument('--unknown-retries', type=nonnegative, default=2,
+                           help='after an UNKNOWN verification, learn again with the next seed at most this '
+                                'many times before giving up (default 2; 0 stops at the first UNKNOWN)')
         if language == 'brasp':
             synth.add_argument('--slots', type=positive, default=6)
             synth.add_argument('--depth', type=nonnegative, default=2)
@@ -89,6 +96,9 @@ def parser():
         else:
             synth.add_argument('--bools', type=nonnegative, default=4)
             synth.add_argument('--counts', type=nonnegative, default=3)
+            synth.add_argument('--allow-past-recursion', action='store_true',
+                               help='allow rules that depend on themselves at an earlier position through #<; '
+                                    'such programs have no fixed-depth transformer')
         evaluate = actions.add_parser('eval', help='evaluate a concrete word')
         evaluate.add_argument('input', type=absolute)
         evaluate.add_argument('word', help='quote the empty word as ""')
@@ -98,6 +108,19 @@ def parser():
         score.add_argument('--json', action='store_true', help='print a JSON summary instead of text')
         translate = actions.add_parser('translate', help='translate to LTL (B-RASP) or Lustre (C-RASP)')
         translate.add_argument('input', type=absolute)
+        if language == 'crasp':
+            compile_ = actions.add_parser('compile', help='compile to softmax-transformer weights (Yang and Chiang '
+                                          'construction) and check them against the evaluator')
+            compile_.add_argument('input', type=absolute)
+            compile_.add_argument('--out', type=absolute, help='write the weights to this .npz file')
+            compile_.add_argument('--output-rule', default='Out')
+            compile_.add_argument('--check-length', type=nonnegative, default=8,
+                                  help='compare with the evaluator on every word up to this length (default 8)')
+            compile_.add_argument('--random-words', type=nonnegative, default=50,
+                                  help='also compare on this many random longer words (default 50)')
+            compile_.add_argument('--max-length', type=positive, default=300,
+                                  help='maximum length of the random words (default 300)')
+            compile_.add_argument('--seed', type=int, default=0)
         if language == 'crasp':
             for command in (evaluate, score, translate):
                 command.add_argument('--output-rule', default='Out')
@@ -160,6 +183,56 @@ def classpath(language, force=False):
     return cp
 
 
+def descendants(pid):
+    """Process ids of every descendant of pid (children first is not guaranteed)."""
+    try:
+        table = subprocess.run(['ps', '-A', '-o', 'pid=,ppid='], capture_output=True, text=True).stdout
+    except OSError:
+        return []
+    children = {}
+    for line in table.splitlines():
+        fields = line.split()
+        if len(fields) == 2 and fields[0].isdigit() and fields[1].isdigit():
+            children.setdefault(int(fields[1]), []).append(int(fields[0]))
+    found, stack = [], [pid]
+    while stack:
+        for child in children.get(stack.pop(), []):
+            found.append(child)
+            stack.append(child)
+    return found
+
+
+def kill_tree(process):
+    """Kill a child and everything it started.
+
+    Kind2 runs SMT solvers and the baseline drivers run their solvers in
+    sessions of their own, so killing only the child leaves them running.
+    The children stay in this process's group (no new session here), so a
+    caller that kills our group still reaches them."""
+    for pid in [*descendants(process.pid), process.pid]:
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError):
+            pass
+
+
+def run_limited(command, timeout, input=None, capture=True, cwd=None):
+    """subprocess.run with a time limit that also stops the child's descendants.
+
+    Raises subprocess.TimeoutExpired like subprocess.run; on a timeout or an
+    interrupt no process started by the command is left behind."""
+    pipe = subprocess.PIPE if capture else None
+    process = subprocess.Popen(command, cwd=cwd, text=True, stdout=pipe, stderr=pipe,
+                               stdin=subprocess.PIPE if input is not None else None)
+    try:
+        out, err = process.communicate(input, timeout=timeout)
+    except BaseException:
+        kill_tree(process)
+        process.communicate()
+        raise
+    return subprocess.CompletedProcess(command, process.returncode, out, err)
+
+
 def java(language, main, args):
     return ['java', '-Xss16m', '-cp', classpath(language), main, *map(str, args)]
 
@@ -177,7 +250,8 @@ def learn_command(args):
             options.append('--no-balanced')
         return java('brasp', 'brasp.synthesis.RunSynthesis', options)
     return java('crasp', 'cli.DatasetLearning', [args.data, args.alphabet, args.out, args.seed,
-                args.iters, args.restarts, args.bools, args.counts])
+                args.iters, args.restarts, args.bools, args.counts]
+                + (['--allow-past-recursion'] if getattr(args, 'allow_past_recursion', False) else []))
 
 
 def read_dataset(path):
@@ -265,9 +339,8 @@ def brasp_jar():
 
 def run_abc(abc, directory, deadline):
     import time
-    solved = subprocess.run([abc, '-c', 'read_aiger model.aig; scleanup; dc2; pdr; print_status; write_cex -n cex.txt'],
-                            cwd=directory, capture_output=True, text=True,
-                            timeout=max(.001, deadline - time.monotonic()))
+    solved = run_limited([abc, '-c', 'read_aiger model.aig; scleanup; dc2; pdr; print_status; write_cex -n cex.txt'],
+                         max(.001, deadline - time.monotonic()), cwd=directory)
     print(solved.stdout + solved.stderr, file=sys.stderr, end='')
     return classify_abc(solved.returncode, solved.stdout + solved.stderr)
 
@@ -336,8 +409,7 @@ def run_baseline(args, bad, directory, deadline):
                '--timeout', str(remaining)]
     if args.route not in NUSMV_CIRCUIT_ROUTES:
         command += ['--repetitions', '1', '--out', str(records)]
-    solved = subprocess.run(command, cwd=ROOT / 'brasp', capture_output=True, text=True,
-                            timeout=remaining + 30)
+    solved = run_limited(command, remaining + 30, cwd=ROOT / 'brasp')
     print(solved.stdout + solved.stderr, file=sys.stderr, end='')
     lines = records.read_text().splitlines() if records.is_file() else []
     if not lines:
@@ -346,25 +418,6 @@ def run_baseline(args, bad, directory, deadline):
     if record.get('witness') is not None:
         print('witness: ' + (' '.join(record['witness']) or '(empty word)'), file=sys.stderr)
     return classify_baseline(record)
-
-
-def brasp_accepts_empty(cp, program, deadline):
-    import time
-    result = subprocess.run(['java', '-Xss16m', '-cp', cp, 'brasp.Translator', program, '--word', ''],
-                            capture_output=True, text=True, timeout=max(.001, deadline - time.monotonic()))
-    answer = result.stdout.strip().splitlines()[-1:] if result.returncode == 0 else []
-    if answer not in (['true'], ['false']):
-        raise RuntimeError(f'cannot evaluate the empty word on {program}: {result.stderr.strip()[-200:]}')
-    return answer == ['true']
-
-
-def empty_word_violates(args, cp, deadline):
-    """True iff the empty word is in the bad language of the requested relation."""
-    left = brasp_accepts_empty(cp, args.input, deadline)
-    if args.relation == 'empty':
-        return left
-    right = brasp_accepts_empty(cp, args.other, deadline)
-    return left and not right if args.relation == 'subset' else left != right
 
 
 def verify_brasp(args):
@@ -377,13 +430,9 @@ def verify_brasp(args):
     cp = classpath('brasp')
     # Every route decides the bad language over NONEMPTY words (acceptance at the
     # last ordinary position), while B-RASP evaluation also accepts or rejects the
-    # empty word at BOS. Decide the empty word here so a difference there is
-    # never reported as PROVED.
-    if not args.nonempty and empty_word_violates(args, cp, deadline):
-        args.witness = []
-        print('counterexample: the empty word', file=sys.stderr)
-        print('NOT PROVED')
-        return 2
+    # empty word at BOS. VerificationModel decides the empty word in the same JVM
+    # that compiles the model (exit code EMPTY_WORD_COUNTEREXAMPLE), so a
+    # difference there is never reported as PROVED.
     with tempfile.TemporaryDirectory(prefix='rasp-verify-') as directory:
         # Relative fixed file name avoids embedding user paths in ABC's command language.
         model = str(Path(directory) / 'model.aig')
@@ -396,18 +445,18 @@ def verify_brasp(args):
                        args.relation, args.input, args.other or '-', target]
         if args.nonempty:
             compile_cmd.append('--nonempty')
-        compiled = subprocess.run(compile_cmd, timeout=max(.001, deadline - time.monotonic()))
+        compiled = run_limited(compile_cmd, max(.001, deadline - time.monotonic()), capture=False)
         if compiled.returncode == EMPTY_WORD_COUNTEREXAMPLE:
             # Decided by the evaluator: no backend sees the empty word (see VerificationModel).
             args.witness = []
+            print('counterexample: the empty word', file=sys.stderr)
             print('NOT PROVED')
             return 2
         if compiled.returncode:
             return 1
         if args.route in CIRCUIT_ROUTES:
-            encoded = subprocess.run(['java', '-Xss16m', '-cp', cp, 'brasp.CircuitStudy', target, args.route, model],
-                                     capture_output=True, text=True,
-                                     timeout=max(.001, deadline - time.monotonic()))
+            encoded = run_limited(['java', '-Xss16m', '-cp', cp, 'brasp.CircuitStudy', target, args.route, model],
+                                  max(.001, deadline - time.monotonic()))
             print(encoded.stdout + encoded.stderr, file=sys.stderr, end='')
             if encoded.returncode:
                 return 1
@@ -434,6 +483,64 @@ def crasp_lustre(args):
         return crasp_to_lustre(Path(args.input), args.output_rule)
     comparison = {'equivalent': Comparison.EQUAL, 'subset': Comparison.SUBSET, 'disjoint': Comparison.DISJOINT}[args.relation]
     return compare_to_lustre(Path(args.input), args.output_rule, Path(args.other), args.other_output_rule, comparison)
+
+
+def compile_crasp(args):
+    """Compile a C-RASP program into a softmax transformer and check the
+    transformer against the Scala evaluator, the reference semantics.
+
+    Exit 0 when they agree on every checked word, 2 on a disagreement (the
+    word is printed), 1 when the program is outside the compiled fragment."""
+    import itertools
+    import random
+    sys.path.insert(0, str(ROOT / 'crasp/rasp-translation'))
+    try:
+        from rasptranslation.api import parse
+        from rasptranslation.transformer import CompileError, compile_crasp as build
+    except ImportError as error:
+        raise RuntimeError(f'C-RASP compilation requires lark and numpy ({error})') from error
+    program = parse(Path(args.input))
+    try:
+        model = build(program, args.output_rule)
+    except CompileError as error:
+        print(f'cannot compile: {error}', file=sys.stderr)
+        print('UNSUPPORTED')
+        return 1
+    summary = model.summary()
+    print(f"transformer: d_model {summary['d_model']}, {summary['blocks']} blocks, "
+          f"{sum(summary['heads'])} attention heads ({summary['relative_offset_heads']} with a relative "
+          f"position bias), FFN widths {summary['ffn_hidden']}, periodic encodings "
+          f"{summary['periodic_encodings'] or 'none'}, {summary['parameters']} parameters", file=sys.stderr)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        model.save(Path(args.out))
+        print(f'saved {args.out}', file=sys.stderr)
+    alphabet = sorted(program.alphabet)
+    words = [''.join(w) for n in range(args.check_length + 1) for w in itertools.product(alphabet, repeat=n)]
+    rng = random.Random(args.seed)
+    longest = max(args.check_length + 1, args.max_length)
+    words += [''.join(rng.choice(alphabet) for _ in range(rng.randint(args.check_length + 1, longest)))
+              for _ in range(args.random_words)]
+    with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False) as handle:
+        handle.write(''.join(w + '\n' for w in words))
+        words_file = handle.name
+    try:
+        result = subprocess.run(java('crasp', 'cli.EvaluateWords', [args.input, args.output_rule, words_file]),
+                                cwd=ROOT / 'crasp', stdout=subprocess.PIPE, stderr=sys.stderr, text=True)
+    finally:
+        os.unlink(words_file)
+    answers = result.stdout.split()
+    if result.returncode or len(answers) != len(words) or any(a not in ('true', 'false') for a in answers):
+        raise RuntimeError('the C-RASP evaluator failed')
+    for word, answer in zip(words, answers):
+        if model.accepts(list(word)) != (answer == 'true'):
+            print(f"disagreement on {word or '(empty word)'}: evaluator {answer}", file=sys.stderr)
+            print('DISAGREES')
+            return 2
+    print(f'agrees with the evaluator on all {len(words) - args.random_words} words up to length '
+          f'{args.check_length} and {args.random_words} random words up to length {longest}', file=sys.stderr)
+    print('AGREES')
+    return 0
 
 
 def crasp_property(args):
@@ -519,8 +626,8 @@ def verify_crasp(args):
     if not executable:
         raise RuntimeError('Kind2 not found; pass --kind2 /path/to/kind2, --config FILE, or set KIND2_BIN')
     lustre = crasp_lustre(args)
-    solved = subprocess.run([executable, '-xml', '--exit_code_mode', 'only_errors', '--timeout', str(args.timeout)],
-                            input=lustre, capture_output=True, text=True, timeout=args.timeout + 2)
+    solved = run_limited([executable, '-xml', '--exit_code_mode', 'only_errors', '--timeout', str(args.timeout)],
+                         args.timeout + 2, input=lustre)
     # Preserve raw diagnostics and counterexamples on stderr.
     print(solved.stdout + solved.stderr, file=sys.stderr, end='')
     verdict, code = classify_kind2(solved.returncode, solved.stdout)
@@ -556,10 +663,13 @@ def synthesize(args):
     add the counterexample with its reference label to the samples, repeat.
 
     Each round uses the next seed. A counterexample that is already in the
-    samples (the learner did not fit them) is not added again.
+    samples (the learner did not fit them) is not added again. An UNKNOWN
+    verdict says nothing about the program, but another seed often yields a
+    program the backend can decide, so the round is repeated with the next
+    seed and the same samples, at most --unknown-retries times.
     Exit 0 when a learned program is PROVED equivalent to the reference,
     2 when the rounds run out,
-    3 when verification is inconclusive, 1 on errors."""
+    3 when verification stays inconclusive, 1 on errors."""
     import time
     language = args.action
     alphabet = args.alphabet.split(',')
@@ -570,6 +680,7 @@ def synthesize(args):
         rows = [r for r in rows if r not in ('+,', '-,')]  # C-RASP learning is over nonempty words
     log = Path(args.log).open('w') if args.log else None
     added = []
+    unknown = 0
     try:
         with tempfile.TemporaryDirectory(prefix='rasp-synth-') as work:
             data = Path(work) / 'data.csv'
@@ -581,7 +692,7 @@ def synthesize(args):
                     learn.slots, learn.depth, learn.tokens, learn.balanced = args.slots, args.depth, False, args.balanced
                     learn.threads = args.threads
                 else:
-                    learn.bools, learn.counts = args.bools, args.counts
+                    learn.bools, learn.counts, learn.allow_past_recursion = args.bools, args.counts, args.allow_past_recursion
                 start = time.monotonic()
                 learned = subprocess.run(learn_command(learn), cwd=ROOT / language, capture_output=True, text=True)
                 learn_seconds = time.monotonic() - start
@@ -629,8 +740,11 @@ def synthesize(args):
                           + (', '.join(w or '(empty word)' for w in added) or 'none'))
                     return 0
                 if code != 2:
-                    print('UNKNOWN: verification inconclusive')
-                    return 3
+                    unknown += 1
+                    if unknown > getattr(args, 'unknown_retries', 0) or round_number == args.rounds:
+                        print(f'UNKNOWN: verification inconclusive in {unknown} round(s)')
+                        return 3
+                    continue  # same samples, next seed
                 if witness is None:
                     raise RuntimeError('verification refuted the program but no counterexample word was recovered')
                 line = f"{record['label']},{''.join(witness)}"
@@ -672,6 +786,8 @@ def main(argv=None):
             return subprocess.run(command, cwd=ROOT / language).returncode
         if args.operation == 'score':
             return score_dataset(args)
+        if args.operation == 'compile':
+            return compile_crasp(args)
         if args.operation == 'translate':
             if language == 'brasp':
                 return subprocess.run(java(language, 'brasp.Translator', [args.input, '--ltl']), cwd=ROOT / language).returncode

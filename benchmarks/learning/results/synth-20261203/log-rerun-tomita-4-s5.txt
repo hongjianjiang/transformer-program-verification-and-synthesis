@@ -1,0 +1,1 @@
+tomita-4                 crasp s5 timeout    rounds=4 cex=['aaba', 'aaa', 'aa', 'aa'] 600.04s

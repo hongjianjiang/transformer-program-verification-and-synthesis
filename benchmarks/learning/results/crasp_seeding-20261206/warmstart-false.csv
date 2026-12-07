@@ -1,0 +1,15 @@
+target,ok,train_acc,eval_acc,learn_ms,program_size,timeout,seeded,fits_train
+piecewise-testtable-2,true,1.0,1.0,29287,214,false,false,true
+piecewise-testtable-3,true,0.9889415481832543,0.9820359281437125,72825,325,false,false,false
+piecewise-testtable-4,true,0.9715447154471545,0.9692307692307692,109056,377,false,false,false
+piecewise-testtable-5,true,0.9742268041237113,0.92,72164,502,false,false,false
+piecewise-testtable-6,true,0.9719626168224299,0.9166666666666666,68141,504,false,false,false
+piecewise-testtable-7,true,0.9666666666666667,0.8769230769230769,112042,628,false,false,false
+piecewise-testtable-8,true,1.0,0.9672131147540983,34344,669,false,false,true
+piecewise-testtable-9,true,0.9949238578680203,0.96,104358,518,false,false,false
+piecewise-testtable-10,true,1.0,0.8936170212765957,74975,621,false,false,true
+tomita-4,true,0.8925,0.91,78798,210,false,false,false
+tomita-7,true,1.0,1.0,70358,307,false,false,true
+anbncn,true,0.9976744186046511,1.0,49078,301,false,false,false
+next_max,true,0.9562594268476622,0.9655172413793104,43045,368,false,false,false
+next_all,true,0.9981481481481481,0.9929078014184397,26857,404,false,false,false

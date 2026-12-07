@@ -1,0 +1,263 @@
+=== dyck-1 s1 chc exit=3 301.76s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck-1.crasp benchmarks/literature/results/programs-crasp-20261203/dyck-1.crasp.s1.crasp --route chc --timeout 300
+--stdout--
+UNKNOWN
+--stderr--
+eldarica:
+unknown
+
+=== dyck-1 s1 eldarica exit=3 301.39s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck-1.crasp benchmarks/literature/results/programs-crasp-20261203/dyck-1.crasp.s1.crasp --route eldarica --timeout 300
+--stdout--
+UNKNOWN
+--stderr--
+eldarica:
+unknown
+
+=== dyck-1 s1 z3 exit=3 300.64s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck-1.crasp benchmarks/literature/results/programs-crasp-20261203/dyck-1.crasp.s1.crasp --route z3 --timeout 300
+--stdout--
+UNKNOWN
+--stderr--
+z3:
+timeout
+
+=== dyck-1 s2 chc exit=3 301.76s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck-1.crasp benchmarks/literature/results/programs-crasp-20261203/dyck-1.crasp.s2.crasp --route chc --timeout 300
+--stdout--
+UNKNOWN
+--stderr--
+eldarica:
+unknown
+
+=== dyck-1 s2 eldarica exit=3 301.46s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck-1.crasp benchmarks/literature/results/programs-crasp-20261203/dyck-1.crasp.s2.crasp --route eldarica --timeout 300
+--stdout--
+UNKNOWN
+--stderr--
+eldarica:
+unknown
+
+=== dyck-1 s2 z3 exit=3 300.63s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck-1.crasp benchmarks/literature/results/programs-crasp-20261203/dyck-1.crasp.s2.crasp --route z3 --timeout 300
+--stdout--
+UNKNOWN
+--stderr--
+z3:
+timeout
+
+=== dyck-1 s3 chc exit=3 301.43s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck-1.crasp benchmarks/literature/results/programs-crasp-20261203/dyck-1.crasp.s3.crasp --route chc --timeout 300
+--stdout--
+UNKNOWN
+--stderr--
+eldarica:
+unknown
+
+=== dyck-1 s3 eldarica exit=3 301.53s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck-1.crasp benchmarks/literature/results/programs-crasp-20261203/dyck-1.crasp.s3.crasp --route eldarica --timeout 300
+--stdout--
+UNKNOWN
+--stderr--
+eldarica:
+unknown
+
+=== dyck-1 s3 z3 exit=3 300.71s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck-1.crasp benchmarks/literature/results/programs-crasp-20261203/dyck-1.crasp.s3.crasp --route z3 --timeout 300
+--stdout--
+UNKNOWN
+--stderr--
+z3:
+timeout
+
+=== dyck1-depth-12 s1 chc exit=2 106.32s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck1-depth-12.crasp benchmarks/literature/results/programs-crasp-20261203/dyck1-depth-12.crasp.s1.crasp --route chc --timeout 300
+--stdout--
+NOT PROVED
+--stderr--
+z3:
+unsat
+counterexample: a a a a a a a a a a a a a b b b b b b b b b b b b b
+
+=== dyck1-depth-12 s1 eldarica exit=2 111.47s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck1-depth-12.crasp benchmarks/literature/results/programs-crasp-20261203/dyck1-depth-12.crasp.s1.crasp --route eldarica --timeout 300
+--stdout--
+NOT PROVED
+--stderr--
+eldarica:
+unsat
+
+0: FALSE -> 1
+1: Inv(25, 12, 1, 13, true) -> 2
+2: Inv(24, 11, 1, 13, true) -> 3
+3: Inv(23, 10, 1, 13, true) -> 4
+4: Inv(22, 9, 1, 13, true) -> 5
+5: Inv(21, 8, 1, 13, true) -> 6
+6: Inv(20, 7, 1, 13, true) -> 7
+7: Inv(19, 6, 1, 13, true) -> 8
+8: Inv(18, 5, 1, 13, true) -> 9
+9: Inv(17, 4, 1, 13, true) -> 10
+10: Inv(16, 3, 1, 13, true) -> 11
+11: Inv(15, 2, 1, 13, true) -> 12
+12: Inv(14, 1, 1, 13, true) -> 13
+13: Inv(13, 0, 1, 13, false) -> 14
+14: Inv(12, 0, 0, 12, false) -> 15
+15: Inv(11, 0, 0, 11, false) -> 16
+16: Inv(10, 0, 0, 10, false) -> 17
+17: Inv(9, 0, 0, 9, false) -> 18
+18: Inv(8, 0, 0, 8, false) -> 19
+19: Inv(7, 0, 0, 7, false) -> 20
+20: Inv(6, 0, 0, 6, false) -> 21
+21: Inv(5, 0, 0, 5, false) -> 22
+22: Inv(4, 0, 0, 4, false) -> 23
+23: Inv(3, 0, 0, 3, false) -> 24
+24: Inv(2, 0, 0, 2, false) -> 25
+25: Inv(1, 0, 0, 1, false) -> 26
+26: Inv(0, 0, 0, 0, false)
+counterexample: a a a a a a a a a a a a a b b b b b b b b b b b b b
+
+=== dyck1-depth-12 s1 z3 exit=2 96.18s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck1-depth-12.crasp benchmarks/literature/results/programs-crasp-20261203/dyck1-depth-12.crasp.s1.crasp --route z3 --timeout 300
+--stdout--
+NOT PROVED
+--stderr--
+z3:
+unsat
+counterexample: a a a a a b a a a a a a a a a b b b b b b b b b b b b b
+
+=== dyck1-depth-12 s2 chc exit=2 164.35s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck1-depth-12.crasp benchmarks/literature/results/programs-crasp-20261203/dyck1-depth-12.crasp.s2.crasp --route chc --timeout 300
+--stdout--
+NOT PROVED
+--stderr--
+z3:
+unsat
+counterexample: a a a a a a a a a a a a a b b b b b b b b b b b b b
+
+=== dyck1-depth-12 s2 eldarica exit=2 88.06s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck1-depth-12.crasp benchmarks/literature/results/programs-crasp-20261203/dyck1-depth-12.crasp.s2.crasp --route eldarica --timeout 300
+--stdout--
+NOT PROVED
+--stderr--
+eldarica:
+unsat
+
+0: FALSE -> 1
+1: Inv(25, 12, 1, 13, true) -> 2
+2: Inv(24, 11, 1, 13, true) -> 3
+3: Inv(23, 10, 1, 13, true) -> 4
+4: Inv(22, 9, 1, 13, true) -> 5
+5: Inv(21, 8, 1, 13, true) -> 6
+6: Inv(20, 7, 1, 13, true) -> 7
+7: Inv(19, 6, 1, 13, true) -> 8
+8: Inv(18, 5, 1, 13, true) -> 9
+9: Inv(17, 4, 1, 13, true) -> 10
+10: Inv(16, 3, 1, 13, true) -> 11
+11: Inv(15, 2, 1, 13, true) -> 12
+12: Inv(14, 1, 1, 13, true) -> 13
+13: Inv(13, 0, 1, 13, false) -> 14
+14: Inv(12, 0, 0, 12, false) -> 15
+15: Inv(11, 0, 0, 11, false) -> 16
+16: Inv(10, 0, 0, 10, false) -> 17
+17: Inv(9, 0, 0, 9, false) -> 18
+18: Inv(8, 0, 0, 8, false) -> 19
+19: Inv(7, 0, 0, 7, false) -> 20
+20: Inv(6, 0, 0, 6, false) -> 21
+21: Inv(5, 0, 0, 5, false) -> 22
+22: Inv(4, 0, 0, 4, false) -> 23
+23: Inv(3, 0, 0, 3, false) -> 24
+24: Inv(2, 0, 0, 2, false) -> 25
+25: Inv(1, 0, 0, 1, false) -> 26
+26: Inv(0, 0, 0, 0, false)
+counterexample: a a a a a a a a a a a a a b b b b b b b b b b b b b
+
+=== dyck1-depth-12 s2 z3 exit=2 240.83s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck1-depth-12.crasp benchmarks/literature/results/programs-crasp-20261203/dyck1-depth-12.crasp.s2.crasp --route z3 --timeout 300
+--stdout--
+NOT PROVED
+--stderr--
+z3:
+unsat
+counterexample: a a a a a a a a a a a a a b b b b b b b b b b b b b
+
+=== dyck1-depth-12 s3 chc exit=2 85.46s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck1-depth-12.crasp benchmarks/literature/results/programs-crasp-20261203/dyck1-depth-12.crasp.s3.crasp --route chc --timeout 300
+--stdout--
+NOT PROVED
+--stderr--
+z3:
+unsat
+counterexample: a a a a a b a a a a a a a a a b b b b b b b b b b b b b
+
+=== dyck1-depth-12 s3 eldarica exit=2 65.13s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck1-depth-12.crasp benchmarks/literature/results/programs-crasp-20261203/dyck1-depth-12.crasp.s3.crasp --route eldarica --timeout 300
+--stdout--
+NOT PROVED
+--stderr--
+eldarica:
+unsat
+
+0: FALSE -> 1
+1: Inv(27, 13, 1, 14, true) -> 2
+2: Inv(26, 12, 1, 14, true) -> 3
+3: Inv(25, 11, 1, 14, true) -> 4
+4: Inv(24, 10, 1, 14, true) -> 5
+5: Inv(23, 9, 1, 14, true) -> 6
+6: Inv(22, 8, 1, 14, true) -> 7
+7: Inv(21, 7, 1, 14, true) -> 8
+8: Inv(20, 6, 1, 14, true) -> 9
+9: Inv(19, 5, 1, 14, true) -> 10
+10: Inv(18, 4, 1, 14, true) -> 11
+11: Inv(17, 3, 1, 14, true) -> 12
+12: Inv(16, 2, 1, 14, true) -> 13
+13: Inv(15, 1, 1, 14, false) -> 14
+14: Inv(14, 1, 0, 13, false) -> 15
+15: Inv(13, 1, 0, 12, false) -> 16
+16: Inv(12, 1, 0, 11, false) -> 17
+17: Inv(11, 1, 0, 10, false) -> 18
+18: Inv(10, 1, 0, 9, false) -> 19
+19: Inv(9, 1, 0, 8, false) -> 20
+20: Inv(8, 1, 0, 7, false) -> 21
+21: Inv(7, 1, 0, 6, false) -> 22
+22: Inv(6, 1, 0, 5, true) -> 23
+23: Inv(5, 0, 0, 5, false) -> 24
+24: Inv(4, 0, 0, 4, false) -> 25
+25: Inv(3, 0, 0, 3, false) -> 26
+26: Inv(2, 0, 0, 2, false) -> 27
+27: Inv(1, 0, 0, 1, false) -> 28
+28: Inv(0, 0, 0, 0, false)
+counterexample: a a a a a b a a a a a a a a a b b b b b b b b b b b b b
+
+=== dyck1-depth-12 s3 z3 exit=2 100.38s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck1-depth-12.crasp benchmarks/literature/results/programs-crasp-20261203/dyck1-depth-12.crasp.s3.crasp --route z3 --timeout 300
+--stdout--
+NOT PROVED
+--stderr--
+z3:
+unsat
+counterexample: a a a a a a a a a a a a a b b b b b b b b b b b b b
+
+=== dyck1-depth-2 s3 chc exit=0 31.73s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck1-depth-2.crasp benchmarks/literature/results/programs-crasp-20261203/dyck1-depth-2.crasp.s3.crasp --route chc --timeout 300
+--stdout--
+PROVED
+--stderr--
+eldarica:
+sat
+
+=== dyck1-depth-2 s3 eldarica exit=0 30.14s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck1-depth-2.crasp benchmarks/literature/results/programs-crasp-20261203/dyck1-depth-2.crasp.s3.crasp --route eldarica --timeout 300
+--stdout--
+PROVED
+--stderr--
+eldarica:
+sat
+
+=== dyck1-depth-2 s3 z3 exit=3 300.44s
+$ caffeinate -i python3 cli/rasp.py crasp verify equivalent benchmarks/literature/programs/crasp/dyck1-depth-2.crasp benchmarks/literature/results/programs-crasp-20261203/dyck1-depth-2.crasp.s3.crasp --route z3 --timeout 300
+--stdout--
+UNKNOWN
+--stderr--
+z3:
+timeout
+

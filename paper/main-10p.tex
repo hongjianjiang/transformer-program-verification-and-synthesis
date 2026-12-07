@@ -51,7 +51,7 @@ them behind one command line. \tool reduces emptiness, inclusion and equivalence
 of programs to emptiness of a single program and dispatches it to several formal
 backends: AIGER circuits for ABC, built by a direct encoding of attention that
 keeps its second position variable; one-variable LTL and LTLf for NuSMV and LTLf
-solvers; and Lustre for Kind2. Negative answers come with counterexample words,
+solvers; Lustre for Kind2; and Horn clauses for Eldarica and Z3. Negative answers come with counterexample words,
 which a synthesis loop feeds back into learning. The direct circuit encoding
 decides 99 of 102 \brasp benchmark instances, more than any route that eliminates
 the second variable. On FLaRe and a new suite of classic languages, verification
@@ -85,9 +85,8 @@ such as Aalta~\cite{aalta}, and Kind2~\cite{kind2} for
 Lustre~\cite{halbwachs1991lustre}. None of them,
 however, accepts transformer programs, and our earlier work~\cite{jiang2026synthesis}
 connected only \crasp to Kind2. Automata learning has long paired learning with
-equivalence queries~\cite{angluin1987lstar,oncina1992rpni,weiss2018extracting},
-and network verifiers~\cite{katz2017reluplex} check bounded inputs; for
-transformer programs, no such tool exists.
+equivalence queries~\cite{angluin1987lstar,oncina1992rpni,weiss2018extracting};
+for transformer programs, no such tool exists.
 
 We close this gap by reducing questions about transformer programs to inputs that
 existing backends accept. Because \brasp and \crasp are past-only logics over
@@ -103,8 +102,8 @@ CEGIS~\cite{solarlezama2006sketching}.
 Our first contribution is \textbf{\tool}, a framework that learns and verifies
 \brasp and \crasp programs behind one command line and dispatches each question
 to several formal backends: ABC on a direct circuit encoding that keeps the second
-position variable, ABC, LTLf solvers and NuSMV after eliminating it, and Kind2 on
-Lustre, with a synthesis loop on top.
+position variable, ABC, LTLf solvers and NuSMV after eliminating it, Kind2 on
+Lustre, and Eldarica and Z3 on Horn clauses, with a synthesis loop on top.
 
 Our second contribution is \textbf{an evaluation on FLaRe and a new suite of 19
 classic languages} (Tomita grammars, star-free tasks and counting languages) with
@@ -259,7 +258,7 @@ star-free languages such as \texttt{contains-ab}; equivalence is decidable for
 \node[head] at (14.3,0.0) {verdict};
 % lanes
 \draw[lane] (1.0,-0.1) rectangle (12.95,-2.6);
-\draw[lane] (1.0,-2.8) rectangle (12.95,-4.0);
+\draw[lane] (1.0,-2.8) rectangle (12.95,-4.15);
 \node[anchor=north west, font=\scriptsize\bfseries, inner sep=2pt] at (1.0,-0.1) {\brasp};
 \node[anchor=north west, font=\scriptsize\bfseries, inner sep=2pt] at (1.0,-2.8) {\crasp};
 % input
@@ -277,15 +276,17 @@ star-free languages such as \texttt{contains-ab}; equivalence is decidable for
 \node[box] (lc) at (2.25,-3.45) {annealing~\cite{jiang2026synthesis},\\ acyclic};
 \node[box=0.8cm] (pc) at (4.0,-3.45) {$P$};
 \node[box=2.2cm] (rc) at (6.0,-3.45) {$P\setminus R$, $P\mathbin{\triangle}R$,\\ $P\cap R$, $\overline{P}$};
-\node[box=2.3cm] (ir3) at (8.8,-3.45) {Lustre~\cite{jiang2026synthesis}};
-\node[ext, minimum height=6.5mm] (k2) at (11.85,-3.45) {Kind2 + Z3};
+\node[main=2.3cm, minimum height=5.5mm] (ir3) at (8.8,-3.15) {Lustre~\cite{jiang2026synthesis}};
+\node[box=2.3cm, minimum height=5.5mm] (ir4) at (8.8,-3.8) {Horn clauses};
+\node[ext, minimum height=5.5mm] (k2) at (11.85,-3.15) {Kind2 + Z3};
+\node[ext, minimum height=5.5mm] (chc) at (11.85,-3.8) {Eldarica, Z3};
 % user-supplied reference / specification
 \node[inner sep=1pt] (R) at (5.3,-0.45) {$R$};
 \draw[flow] (R) -- (R|-rb.north);
-\node[inner sep=1pt] (R2) at (5.3,-4.3) {$R$};
+\node[inner sep=1pt] (R2) at (5.3,-4.45) {$R$};
 \draw[flow] (R2) -- (R2|-rc.south);
 % verdict
-\node[box=2.15cm, minimum height=3.7cm] (v) at (14.3,-2.05)
+\node[box=2.15cm, minimum height=3.85cm] (v) at (14.3,-2.1)
   {\textcolor{green!45!black}{\textbf{PROVED}}\\ exit 0\\[6pt] \textcolor{red!65!black}{\textbf{NOT PROVED}}\\ + witness word\\ exit 2\\[6pt] \textcolor{orange!75!black}{\textbf{UNKNOWN}}\\ timeout, exit 3};
 % input arrows
 \draw[flow] (w.north) |- (lb.west);
@@ -306,23 +307,27 @@ star-free languages such as \texttt{contains-ab}; equivalence is decidable for
 % C-RASP flow
 \draw[flow] (lc) -- (pc);
 \draw[flow] (pc) -- (rc);
-\draw[flow] (rc) -- (ir3);
-\draw[flow] (ir3) -- (k2);
-\draw[flow] (k2.east) -- (k2.east-|v.west);
+\draw[route] (rc.east) -- ++(0.2,0) |- (ir3.west);
+\draw[alt] ([xshift=0.2cm]rc.east) |- (ir4.west);
+\draw[route] (ir3) -- (k2);
+\draw[alt] ([yshift=-1mm]ir4.east) -- ([yshift=-1mm]ir4.east-|chc.west);
+\draw[alt, over] ([yshift=1.5mm]ir4.east) -- ++(0.3,0) |- ([yshift=-1mm]k2.west);
+\foreach \n in {k2, chc} \draw[flow] (\n.east) -- (\n.east-|v.west);
 % legend
-\node[box=3mm, minimum height=2.5mm, inner sep=0] (l1) at (1.2,-4.75) {};
+\node[box=3mm, minimum height=2.5mm, inner sep=0] (l1) at (1.2,-4.85) {};
 \node[anchor=west] at (l1.east) {\tool component};
-\node[ext=3mm, minimum height=2.5mm, inner sep=0] (l2) at (4.4,-4.75) {};
+\node[ext=3mm, minimum height=2.5mm, inner sep=0] (l2) at (4.4,-4.85) {};
 \node[anchor=west] at (l2.east) {external solver};
-\draw[route] (7.3,-4.75) -- ++(0.5,0) node[anchor=west, black] {default route};
-\draw[alt] (10.4,-4.75) -- ++(0.5,0) node[anchor=west, black] {\texttt{-{}-route} alternatives};
+\draw[route] (7.3,-4.85) -- ++(0.5,0) node[anchor=west, black] {default route};
+\draw[alt] (10.4,-4.85) -- ++(0.5,0) node[anchor=west, black] {\texttt{-{}-route} alternatives};
 \end{tikzpicture}}%
 \caption{Architecture of \tool. Front ends (one lane per dialect) produce a program
 $P$; a reference or specification $R$ may be supplied by the user. Every question
 is reduced to emptiness of one bad program, which is compiled into an intermediate
 form and decided by a back end (ABC~\cite{abc}, NuSMV~\cite{nusmv},
 Aalta~\cite{aalta}, Lydia~\cite{degiacomo2021lydia}, Lisa~\cite{bansal2020lisa},
-BLACK~\cite{geatti2019black}, Kind2~\cite{kind2} with Z3~\cite{demoura2008z3}); all routes
+BLACK~\cite{geatti2019black}, Kind2~\cite{kind2} with Z3~\cite{demoura2008z3}, Eldarica~\cite{eldarica},
+Z3's Spacer~\cite{spacer}); all routes
 report the same three verdicts and exit codes.}\label{fig:arch}
 \end{figure}
 Figure~\ref{fig:arch} shows the architecture of \tool, with four layers that
@@ -393,23 +398,26 @@ v_k)\land\psi_v(j)$ whose copies cannot be shared, and pass the one-variable
 formula to ABC, to LTLf solvers (over the reversed word) or to NuSMV;
 \texttt{-{}-route} selects one of fourteen routes. For \crasp, a word becomes a
 stream of letters followed by an end marker, each definition a Lustre equation
-(a count an accumulator), and Kind2 checks that the output holds whenever the end
-marker is read~\cite{jiang2026synthesis}. The dialect fixes the family of
+(a count an accumulator)~\cite{jiang2026synthesis}, and Kind2 checks that the output
+holds after every nonempty prefix. The dialect fixes the family of
 backends: decidable \brasp questions go to a circuit by default, since PDR both
 proves and refutes, with the other routes as cross-checks; for undecidable \crasp
 questions Kind2 runs BMC~\cite{biere1999bmc}, $k$-induction~\cite{sheeran2000kinduction}
-and IC3~\cite{bradley2011ic3}. Every route answers PROVED (exit code 0), NOT PROVED with a counterexample
+and IC3~\cite{bradley2011ic3}. Alternatively, \crasp questions become Horn clauses over the lockstep
+product of the programs (length, letter and prefix counts, recent values of
+windowed bodies), solved by Eldarica~\cite{eldarica} and Z3's
+Spacer~\cite{demoura2008z3,spacer} in parallel, or by Kind2 as one Lustre node. Every route answers PROVED (exit code 0), NOT PROVED with a counterexample
 (2) or UNKNOWN (3). The empty word, which the
 encodings do not see, is decided first by evaluating the bad program on it.
 
 \paragraph{Counterexamples and synthesis.} Counterexamples are decoded into words:
 for \brasp from ABC's input trace through the circuit's symbol encoding, for \crasp
-from the input stream of Kind2's falsified property up to the end marker, and
+from the input stream of Kind2's falsified property up to the end marker or
+Eldarica's derivation, and
 replayed on both programs. \texttt{rasp }\textit{dialect}\texttt{
 synthesize} closes the loop: it learns $P$ from $S$, checks $L(P)=L(R)$, adds the
 counterexample $w$ to $S^+$ if $w\in L(R)$ and to $S^-$ otherwise, and learns again
-with the next seed. For the \texttt{even-pairs} program above, round~1 adds $aa$,
-round~2 does not fit the extended sample, and round~3 is proved (137\,s).
+with the next seed. 
 
 \medskip\noindent Altogether, a run of \tool proceeds in three phases:
 \begin{enumerate}
@@ -424,7 +432,7 @@ sample, and phase~1 repeats until the program is proved or rounds run out.
 \def\UrlBreaks{\do\/\do-}%
 \tool is implemented in about 13{,}000 lines of Scala~3 and 5{,}600 lines of
 Python\footnote{\url{https://github.com/hongjianjiang/transformer-program-verification-and-synthesis}};
-ABC, Kind2~3.0.0, Aalta and NuSMV~2.7.1 are pinned. We use four benchmark sets:
+ABC, Kind2~3.0.0, Eldarica~2.1, Aalta and NuSMV~2.7.1 are pinned. We use four benchmark sets:
 \begin{itemize}
 \item 102 \brasp verification instances from 10 parameterized families with size
 parameters up to 64{,}000;
@@ -504,8 +512,8 @@ points are timeouts.}\label{fig:scaling}
 \begin{table}[t]
 \caption{Learning followed by verification on FLaRe and the classic suite (5 seeds
 per language and program learner, one RPNI run). ``Ref.'': runs with a reference;
-``Fit, refuted'': fit their sample but are refuted; ``Bounded'': UNKNOWN for Kind2
-but agree with the reference up to length 16; last column: mean test
+``Fit, refuted'': fit their sample but are refuted; ``UNKN.'': UNKNOWN for Kind2,
+all proved by Eldarica and Z3; last column: mean test
 accuracy.}\label{tab:flare}
 \centering\scriptsize
 \input{learning-table}
@@ -546,8 +554,8 @@ occurs 121 times in FLaRe's training set but not among the 300 words the learner
 saw, and the \crasp programs for $a^nb^n$, $(ba)^*$ and $a^nb^nc^n$ score
 99.7--100\% but accept $aaababab$, $abb$ and $cb$: they combine counts with a test
 of the previous letter only. The other \LearnFitUnknown{} fitting programs (Dyck-1, $\#_a=\#_b$)
-test position parity and are UNKNOWN after 120\,s, but agree with their
-references on all 131{,}070 words of length 1--16. RPNI learns
+test position parity and are UNKNOWN for Kind2 after 120\,s; Eldarica and Z3
+prove all \ChcLearnKindUnknownProved{} in at most \ChcLearnKindUnknownMax\,s and agree with every Kind2 verdict. RPNI learns
 \RpniSfPerfect{} of the \RpniSfRuns{} star-free languages exactly and is the only
 learner that gets Tomita~3, 5, 6 and \texttt{parity} right, but it overgeneralizes on
 larger alphabets and averages \RpniNonregAcc{} test accuracy on non-regular
@@ -561,15 +569,14 @@ sample; the last column is the mean accuracy on the held-out test split.}\label{
 \begin{tabular}{@{}llrrrrr@{}}\toprule
 Learner & Language class & Runs & Fit & PROVED & Fit, refuted & Test acc.\\\midrule
 \brasp & star-free & 63 & 45 & 37 & 8 & 0.962\\
-\crasp & star-free & 63 & 37 & 22 & 14 & 0.960\\
-\crasp & regular, not star-free & 9 & 9 & 3 & 6 & 0.950\\
-\crasp & non-regular & 15 & 12 & 2 & 9 & 0.965\\\bottomrule
+\crasp & star-free & 63 & 36 & 21 & 11 & 0.954\\
+\crasp & regular, not star-free & 9 & 9 & 3 & 6 & 0.939\\
+\crasp & non-regular & 15 & 12 & 0 & 9 & 0.958\\\bottomrule
 \end{tabular}
 \end{table}
 \paragraph{Literature languages.} We ran both learners with 3 seeds on every
 literature language with a reference program, each on 300 training words of
-length 1--20, and checked every learned program for equivalence with the reference
-(\brasp with \texttt{-{}-nonempty}, as the datasets exclude the empty word).
+length 1--20, and checked every learned program for equivalence with the reference.
 Of the \SweepRuns{} runs over \SweepLanguages{} languages, \SweepFits{} fit their
 sample, \SweepProved{} were proved equivalent and \SweepFitWrong{} fit their sample
 but were refuted (Table~\ref{tab:sweep}); 12 of these score 100\% on the held-out
@@ -585,7 +592,8 @@ Synthesis repairs most refuted programs (Table~\ref{tab:synth}). For \brasp, all
 \SynthBMaxRounds{} rounds and \SynthBMaxAdded{} added words of length at most 5.
 For \crasp, \SynthCProved{} of \SynthCRuns{} runs end PROVED; the \SynthCRefuted{}
 refuted runs are five $a^nb^nc^n$ runs and one $a^nb^n$ run, the
-\SynthCUnknown{} UNKNOWN runs four Dyck-1 and four $a^nb^n$ runs, and the
+\SynthCUnknown{} UNKNOWN runs four Dyck-1 and four $a^nb^n$ runs (Eldarica and Z3
+prove all \ChcSynthUnknownRunsProved{} of their final programs, so \ChcSynthProvedRuns{} runs end PROVED), and the
 \SynthCTimeout{} timeouts all Tomita~4 runs.
 \paragraph{Cross-checking the verifiers.} The circuit encoding
 never samples the output at BOS, so programs that differ only on the empty word
@@ -605,17 +613,15 @@ near-perfect held-out accuracy are refuted by short words, and feeding these
 words back into the learner turns most of them into proved programs. Held-out
 accuracy is thus a poor proxy for correctness even on the simplest languages,
 and checking learned programs on words of every length is cheap enough to be
-part of the learning loop, with a median of \LearnVerifyMedian\,s per check.
-
-Future work includes further RASP dialects, invariant generation for counting
-programs that test position parity, replacing the reference program by other
+part of the learning loop, with a median of \LearnVerifyMedian\,s per check. Future work includes further RASP dialects, replacing the reference program by other
 oracles, and verifying programs extracted from trained transformers.
 
 \section*{Data Availability}
 The artifact~\todo{Zenodo DOI} contains the source code of \tool, a Dockerfile with
-ABC, Kind2, Aalta and NuSMV, all benchmarks and reference programs, and the raw
-results with the exact commands; \texttt{summarize\_paper.py} generates the
-learning numbers and tables of this paper from them.
+ABC, Kind2, Z3, Eldarica, Aalta and NuSMV, all benchmarks and reference programs, and the raw
+results with the exact commands, from which the script
+\texttt{summarize\_paper.py} generates the
+learning numbers and tables of this paper.
 
 \bibliographystyle{splncs04}
 \bibliography{references}

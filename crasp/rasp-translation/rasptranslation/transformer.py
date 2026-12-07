@@ -108,6 +108,12 @@ class Evaluator:
     def accepts(self, word: Sequence[str], output: str = 'Out') -> bool:
         if not word:
             return False
+        rule_b, _, _ = self.semantics(word)
+        return rule_b(output, len(word) - 1)
+
+    def semantics(self, word: Sequence[str]):
+        """(rule_b, expr_b, expr_c) on this word: values of rules and expressions
+        at a position, memoized."""
         memo_b: Dict[Tuple[str, int], bool] = {}
         memo_c: Dict[Tuple[str, int], int] = {}
         n = len(word)
@@ -169,7 +175,7 @@ class Evaluator:
                 return max(expr_c(e.left, i), expr_c(e.right, i))
             raise CompileError(f'unsupported count expression {e!r}')
 
-        return rule_b(output, n - 1)
+        return rule_b, expr_b, expr_c
 
 
 def window(e: CountAtomCounting, i: int) -> Tuple[int, int]:

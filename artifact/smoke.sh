@@ -30,6 +30,12 @@ expect "PROVED" ./rasp crasp verify subset $L/crasp/anbn.crasp $L/crasp/dyck-1.c
 expect "PROVED" ./rasp crasp verify subset $L/crasp/dyck1-depth-2.crasp $L/crasp/dyck1-depth-3.crasp
 expect "NOT PROVED" ./rasp crasp verify subset $L/crasp/dyck1-depth-3.crasp $L/crasp/dyck1-depth-2.crasp
 
+echo "== C-RASP (Horn clauses: Eldarica, Z3)"
+for route in eldarica z3; do
+  expect "PROVED" ./rasp crasp verify subset $L/crasp/anbn.crasp $L/crasp/dyck-1.crasp --route $route
+  expect "NOT PROVED" ./rasp crasp verify subset $L/crasp/dyck1-depth-3.crasp $L/crasp/dyck1-depth-2.crasp --route $route
+done
+
 echo "== learning"
 ./rasp brasp learn --data benchmarks/literature/data/tomita-1/train.csv --alphabet a,b --out /tmp/t1.brasp \
   --seed 1 --iters 2000 --restarts 1 > /dev/null 2>&1

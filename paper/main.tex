@@ -41,14 +41,15 @@ words; but a learned program that fits every training word may still differ from
 the intended language, and held-out accuracy cannot reveal where. \tool reduces
 emptiness, inclusion and equivalence of programs in any supported RASP dialect to
 emptiness of a single program, compiles it into standard intermediate forms
-(two-variable past LTL, LTLf, AIGER, SMV, Lustre), and ships it to existing back
-ends: ABC, NuSMV, four LTLf solvers and Kind2. Every negative answer comes with a
+(two-variable past LTL, LTLf, AIGER, SMV, Lustre, Horn clauses), and ships it to
+existing back ends: ABC, NuSMV, four LTLf solvers, Kind2, Eldarica and Z3. Every negative answer comes with a
 counterexample word. For \brasp, we contribute a direct circuit encoding that
 keeps the second position variable; on 102 instances it decides 99, against at
 most 88 for any route that eliminates that variable first. For \crasp, \tool
-integrates and hardens the verifier and learner of our earlier work. On 32
+integrates and hardens the verifier and learner of our earlier work, and a new
+Horn-clause encoding proves every learned program on which Kind2 is inconclusive. On 32
 languages from the literature, verification refutes \SweepFitWrong{} learned
-programs that fit their training data, 13 of which score 100\% on held-out data.
+programs that fit their training data, 12 of which score 100\% on held-out data.
 Counterexamples feed back into learning: \tool's synthesis loop adds each
 refuting word to the sample and learns again, and ends with a program proved
 equivalent to the reference in \SynthProved{} of \SynthRuns{} runs.
@@ -91,17 +92,20 @@ each question reduces to the emptiness of a single program. \tool therefore sepa
 dialect-independent \emph{reduction} of emptiness, inclusion and equivalence to
 emptiness of one ``bad'' program, a set of \emph{intermediate forms} into which
 bad programs are compiled (two-variable past LTL, one-variable LTL and LTLf,
-AIGER circuits~\cite{biere2007aiger}, SMV models and Lustre~\cite{halbwachs1991lustre}),
+AIGER circuits~\cite{biere2007aiger}, SMV models, Lustre~\cite{halbwachs1991lustre}
+and constrained Horn clauses),
 and the \emph{back ends} that read these
 forms: ABC~\cite{abc}, NuSMV~\cite{nusmv}, the LTLf satisfiability solvers
 Aalta~\cite{aalta}, Lydia~\cite{degiacomo2021lydia}, Lisa~\cite{bansal2020lisa} and
-BLACK~\cite{geatti2019black}, and Kind2~\cite{kind2}. Every back
+BLACK~\cite{geatti2019black}, Kind2~\cite{kind2}, and the Horn-clause solvers
+Eldarica~\cite{eldarica} and Z3's Spacer~\cite{demoura2008z3,spacer}. Every back
 end answers in the same three verdicts. A new dialect only needs a front end and
 a compilation into one intermediate form, and thereby inherits every back end
 that reads that form; a new back end only needs to read one form.
 
 Our first contribution is this architecture, instantiated for \brasp (fourteen
-routes) and \crasp (the Lustre route of~\cite{jiang2026synthesis}). Our second
+routes) and \crasp (the Lustre route of~\cite{jiang2026synthesis} and a new Horn-clause
+encoding). Our second
 contribution is a verification technique for \brasp: programs are compiled into
 past LTL with two position variables (2LTL) and then into a circuit that
 \emph{keeps} the second variable, with one latch per realizable valuation of the
@@ -123,7 +127,8 @@ routinely refutes learned programs that are perfect on held-out data.
 which verified and learned \crasp programs only, \tool adds \brasp verification
 (the 2LTL reduction, the direct circuit encoding and fourteen routes), a \brasp
 learner with exact incremental scoring, the dialect-independent reduction with
-decoded counterexample words, the synthesis loop, and fixes to the \crasp verifier
+decoded counterexample words, the synthesis loop, a Horn-clause encoding of \crasp
+questions, and fixes to the \crasp verifier
 and learner found by running them through \tool's common interface
 (Section~\ref{sec:lessons}). Relative to work on the expressiveness of transformer
 programs~\cite{yang2024masked,yang2024counting,strobl2024survey}, which
@@ -235,7 +240,7 @@ added independently.
 \node[head] at (14.3,0.0) {verdict};
 % lanes
 \draw[lane] (1.0,-0.1) rectangle (12.95,-2.6);
-\draw[lane] (1.0,-2.8) rectangle (12.95,-4.0);
+\draw[lane] (1.0,-2.8) rectangle (12.95,-4.15);
 \node[anchor=north west, font=\scriptsize\bfseries, inner sep=2pt] at (1.0,-0.1) {\brasp};
 \node[anchor=north west, font=\scriptsize\bfseries, inner sep=2pt] at (1.0,-2.8) {\crasp};
 % input
@@ -253,15 +258,17 @@ added independently.
 \node[box] (lc) at (2.25,-3.45) {annealing~\cite{jiang2026synthesis},\\ acyclic};
 \node[box=0.8cm] (pc) at (4.0,-3.45) {$P$};
 \node[box=2.2cm] (rc) at (6.0,-3.45) {$P\setminus R$, $P\mathbin{\triangle}R$,\\ $P\cap R$, $\overline{P}$};
-\node[box=2.3cm] (ir3) at (8.8,-3.45) {Lustre~\cite{jiang2026synthesis}};
-\node[ext, minimum height=6.5mm] (k2) at (11.85,-3.45) {Kind2 + Z3};
+\node[main=2.3cm, minimum height=5.5mm] (ir3) at (8.8,-3.15) {Lustre~\cite{jiang2026synthesis}};
+\node[box=2.3cm, minimum height=5.5mm] (ir4) at (8.8,-3.8) {Horn clauses};
+\node[ext, minimum height=5.5mm] (k2) at (11.85,-3.15) {Kind2 + Z3};
+\node[ext, minimum height=5.5mm] (chc) at (11.85,-3.8) {Eldarica, Z3};
 % user-supplied reference / specification
 \node[inner sep=1pt] (R) at (5.3,-0.45) {$R$};
 \draw[flow] (R) -- (R|-rb.north);
-\node[inner sep=1pt] (R2) at (5.3,-4.3) {$R$};
+\node[inner sep=1pt] (R2) at (5.3,-4.45) {$R$};
 \draw[flow] (R2) -- (R2|-rc.south);
 % verdict
-\node[box=2.15cm, minimum height=3.7cm] (v) at (14.3,-2.05)
+\node[box=2.15cm, minimum height=3.85cm] (v) at (14.3,-2.1)
   {\textcolor{green!45!black}{\textbf{PROVED}}\\ exit 0\\[6pt] \textcolor{red!65!black}{\textbf{NOT PROVED}}\\ + witness word\\ exit 2\\[6pt] \textcolor{orange!75!black}{\textbf{UNKNOWN}}\\ timeout, exit 3};
 % input arrows
 \draw[flow] (w.north) |- (lb.west);
@@ -282,23 +289,27 @@ added independently.
 % C-RASP flow
 \draw[flow] (lc) -- (pc);
 \draw[flow] (pc) -- (rc);
-\draw[flow] (rc) -- (ir3);
-\draw[flow] (ir3) -- (k2);
-\draw[flow] (k2.east) -- (k2.east-|v.west);
+\draw[route] (rc.east) -- ++(0.2,0) |- (ir3.west);
+\draw[alt] ([xshift=0.2cm]rc.east) |- (ir4.west);
+\draw[route] (ir3) -- (k2);
+\draw[alt] ([yshift=-1mm]ir4.east) -- ([yshift=-1mm]ir4.east-|chc.west);
+\draw[alt, over] ([yshift=1.5mm]ir4.east) -- ++(0.3,0) |- ([yshift=-1mm]k2.west);
+\foreach \n in {k2, chc} \draw[flow] (\n.east) -- (\n.east-|v.west);
 % legend
-\node[box=3mm, minimum height=2.5mm, inner sep=0] (l1) at (1.2,-4.75) {};
+\node[box=3mm, minimum height=2.5mm, inner sep=0] (l1) at (1.2,-4.85) {};
 \node[anchor=west] at (l1.east) {\tool component};
-\node[ext=3mm, minimum height=2.5mm, inner sep=0] (l2) at (4.4,-4.75) {};
+\node[ext=3mm, minimum height=2.5mm, inner sep=0] (l2) at (4.4,-4.85) {};
 \node[anchor=west] at (l2.east) {external solver};
-\draw[route] (7.3,-4.75) -- ++(0.5,0) node[anchor=west, black] {default route};
-\draw[alt] (10.4,-4.75) -- ++(0.5,0) node[anchor=west, black] {\texttt{-{}-route} alternatives};
+\draw[route] (7.3,-4.85) -- ++(0.5,0) node[anchor=west, black] {default route};
+\draw[alt] (10.4,-4.85) -- ++(0.5,0) node[anchor=west, black] {\texttt{-{}-route} alternatives};
 \end{tikzpicture}}%
 \caption{Architecture of \tool. Front ends (one lane per dialect) produce a program
 $P$; a reference or specification $R$ may be supplied by the user. Every question
 is reduced to emptiness of one bad program, which is compiled into an intermediate
 form and decided by a back end (ABC~\cite{abc}, NuSMV~\cite{nusmv},
 Aalta~\cite{aalta}, Lydia~\cite{degiacomo2021lydia}, Lisa~\cite{bansal2020lisa},
-BLACK~\cite{geatti2019black}, Kind2~\cite{kind2} with Z3~\cite{demoura2008z3}); all routes
+BLACK~\cite{geatti2019black}, Kind2~\cite{kind2} with Z3~\cite{demoura2008z3}, Eldarica~\cite{eldarica},
+Z3's Spacer~\cite{spacer}); all routes
 report the same three verdicts and exit codes.}\label{fig:arch}
 \end{figure}
 
@@ -316,8 +327,8 @@ combine outputs with Boolean connectives.
 \paragraph{Intermediate forms and back ends.} The bad program is compiled into one
 of several standard formats, each read by existing tools. For \brasp, the hub is
 2LTL, from which \tool generates AIGER circuits for ABC (or, translated to SMV, for NuSMV), one-variable LTLf formulas for LTLf satisfiability
-solvers, and SMV models with an LTL specification for NuSMV. For \crasp, the hub
-is Lustre, read by Kind2. The option \texttt{-{}-route} selects the path through
+solvers, and SMV models with an LTL specification for NuSMV. For \crasp, the hubs
+are Lustre, read by Kind2, and Horn clauses in SMT-LIB, read by Eldarica and Z3. The option \texttt{-{}-route} selects the path through
 this graph (Table~\ref{tab:routes}). All routes receive the same bad program and
 therefore answer the same questions, which is what makes them comparable.
 
@@ -327,7 +338,8 @@ states it explicitly; a back end that stops without an answer yields UNKNOWN,
 never PROVED, and LTLf witnesses are replayed through the reference evaluator.
 
 \begin{table}[t]
-\caption{Verification routes of \texttt{rasp brasp verify -{}-route}.}\label{tab:routes}
+\caption{Verification routes of \texttt{rasp brasp verify -{}-route} (top) and
+\texttt{rasp crasp verify -{}-route} (bottom).}\label{tab:routes}
 \centering\scriptsize
 \begin{tabular}{@{}lll@{}}\toprule
 Route & Encoding & Back end\\\midrule
@@ -336,7 +348,11 @@ Route & Encoding & Back end\\\midrule
 \texttt{one-variable}, \texttt{-shared}, \texttt{-realizable} & 2LTL $\to$ one-variable LTL $\to$ circuit & ABC PDR\\
 \texttt{aalta}, \texttt{lydia}, \texttt{lisa}, \texttt{black} & 2LTL $\to$ one-variable LTLf & LTLf solvers~\cite{aalta,degiacomo2021lydia,bansal2020lisa,geatti2019black}\\
 \texttt{nusmv-bdd}, \texttt{nusmv-bmc} & 2LTL $\to$ one-variable LTL & NuSMV~\cite{nusmv}\\
-\texttt{nusmv-circuit-bdd}, \texttt{-kind} & 2LTL $\to$ direct circuit & NuSMV BDD, $k$-ind.\\\bottomrule
+\texttt{nusmv-circuit-bdd}, \texttt{-kind} & 2LTL $\to$ direct circuit & NuSMV BDD, $k$-ind.\\\midrule
+\texttt{kind2} (default) & Lustre, checked at every prefix & Kind2~\cite{kind2} portfolio\\
+\texttt{kind2-ts} & Horn transition system as Lustre & Kind2 portfolio\\
+\texttt{chc} & constrained Horn clauses & Eldarica and Z3, in parallel\\
+\texttt{eldarica}, \texttt{z3} & constrained Horn clauses & Eldarica~\cite{eldarica}, Spacer~\cite{spacer}\\\bottomrule
 \end{tabular}
 \end{table}
 
@@ -458,13 +474,34 @@ definitions map to Boolean operators, a count \texttt{\#}$P$ becomes the
 accumulator $S = b\to b+\mathsf{pre}(S)$ with $b=\mathrm{ite}(P,1,0)$, and
 \texttt{\#<(}$k$\texttt{)} becomes $k$ nested $\mathsf{pre}$ operators initialized
 to false. A checking node assumes, as a contract, that the stream is well formed,
-and asserts that whenever the end marker is read, the output held at the previous
-step. For binary questions, both programs read the same stream and the assertion
+and asserts that the output holds after every nonempty prefix, that is, at every
+letter. This is equivalent to checking the output once before the end
+marker~\cite{jiang2026synthesis}, but unlike that property it can be inductive. For binary questions, both programs read the same stream and the assertion
 compares their outputs. Kind2 decides the resulting invariance property with its
 portfolio of bounded model checking~\cite{biere1999bmc}, $k$-induction~\cite{sheeran2000kinduction}
 and IC3~\cite{bradley2011ic3} over Z3~\cite{demoura2008z3}. Because
 counts remain unbounded integers, inclusion between non-regular languages, such
 as $a^nb^n\subseteq$ Dyck-1, can be proved, while incompleteness is unavoidable.
+
+\subsection{From \crasp to Horn Clauses}\label{sec:chc}
+Kind2 has to discover invariants that relate the counts to one another and to the
+position. \tool can instead encode a \crasp question as constrained Horn clauses
+over one predicate $\mathit{Inv}$ on the states of the lockstep product of both
+programs and pass them to Eldarica~\cite{eldarica} and to Z3's
+Spacer~\cite{demoura2008z3,spacer}, which run in parallel; the first answer wins.
+A solution for $\mathit{Inv}$ is an inductive invariant and proves the property;
+a derivation of false is a counterexample, which \tool decodes into a word. The
+state is kept free of redundancy, which is what makes invariants findable: the
+length, one counter per letter except the first, closed forms for counts that
+depend on the position only (such as $\lceil n/2\rceil$ odd positions among the
+first $n$), one shared counter per distinct truth table of a counted body over the
+letter and the position modulo the body's period, and, for
+\texttt{\#<(}$k$\texttt{)}, the previous values of the body unless they can be
+recomputed from the previous counts. In addition, \tool mines affine equalities
+and lower bounds between the integer state variables from random runs, keeps
+those that Z3 confirms to be jointly inductive, and passes them as lemmas. The
+same transition system, written as one Lustre node with the property checked at
+every prefix, can also be given to Kind2 (route \texttt{kind2-ts}).
 
 \section{Learning}\label{sec:learning}
 Both learners take a finite sample $S=S^+\uplus S^-$ and search for a program
@@ -492,8 +529,11 @@ refer to later rules. Its evaluator tolerates a same-position cycle that is neve
 followed at run time, but Lustre rejects every such cycle (a learned
 \texttt{tomita-1} program was rejected by Kind2).
 \tool now detects same-position cycles statically, gives cyclic candidates the
-worst score and refuses to save one; cycles through earlier positions
-(\texttt{\#<(}$k$\texttt{)}, $k\geq1$) remain allowed.
+worst score and refuses to save one. By default, it also rejects programs in
+which a definition depends on itself at an earlier position through
+\texttt{\#<(}$k$\texttt{)}, so that every learned program compiles to a
+fixed-depth softmax transformer in the style of~\cite{yang2024counting};
+\texttt{-{}-allow-past-recursion} lifts this restriction.
 
 \paragraph{Scoring.} Every search step scores the whole sample, so scoring
 dominates learning time. \tool scores \brasp candidates with a compiled
@@ -520,8 +560,9 @@ which $P$ errs, it is never already in $S$ when $P$ fits $S$; when the learner
 exhausts its budget without fitting $S$, the next round retries with a new seed.
 
 \paragraph{Implementation.} \tool has about 13{,}000 lines of Scala~3 and 5{,}600
-lines of Python; ABC~\cite{abc}, Kind2~3.0.0~\cite{kind2}, Aalta~\cite{aalta} and
-NuSMV~2.7.1~\cite{nusmv} are pinned.
+lines of Python. The versions of ABC~\cite{abc}, Kind2 (3.0.0)~\cite{kind2},
+Eldarica (2.1)~\cite{eldarica}, Aalta~\cite{aalta} and NuSMV (2.7.1)~\cite{nusmv}
+are pinned.
 
 \section{Evaluation}\label{sec:eval}
 In this section, we evaluate \tool on three questions: how the direct encoding
@@ -626,25 +667,30 @@ least 99\% on the test split, which reaches length 500 on FLaRe.
 Table~\ref{tab:cex} lists decoded counterexamples. All five \brasp programs for
 \texttt{first} reject the word $b$: it occurs 121 times in FLaRe's training set,
 but not among the 300 words the learner saw. The \crasp programs for $a^nb^n$,
-$(ba)^*$ and $a^nb^nc^n$ fit their samples and score 99.8--99.9\%, yet accept
-$ababab$, $abba$ and $bac$: they compare counts without checking order. RPNI fits
+$(ba)^*$ and $a^nb^nc^n$ fit their samples and score 99.7--100\%, yet accept
+$aaababab$, $abb$ and $cb$: they combine counts with a test of the previous letter
+only. RPNI fits
 every sample, but its automata generalize only on regular languages (mean test
 accuracy 0.59 on non-regular ones), and all four with a reference are refuted.
-Kind2 returned UNKNOWN within 600\,s for the remaining \LearnFitUnknown{} fitting
-\crasp programs (all five for Dyck-1, three for $\#_a=\#_b$, two for
-\texttt{contains-ab}); \tool then reports the depth up to which Kind2 found no
-counterexample. Each of the ten agrees with its reference on all 131{,}070 words of
-length 1--16, so we count them as \emph{bounded-verified}, not as failures. Seven of
-them test position parity, and their equivalence needs invariants that relate
-counts to the position modulo~2, which Kind2's engines did not find. Verification took at most \LearnVerifyMaxBrasp\,s for
+Kind2 returned UNKNOWN within 120\,s for the remaining \LearnFitUnknown{} fitting
+\crasp programs (four for Dyck-1, three for $\#_a=\#_b$). All of them test position
+parity, and their equivalence needs invariants that relate counts to the position
+modulo~2, which Kind2's engines did not find. The Horn-clause routes prove all
+\ChcLearnKindUnknownProved{}, each within \ChcLearnKindUnknownMax\,s. On all
+\ChcLearnChecked{} learned \crasp programs with a reference, Eldarica decides
+\ChcLearnEldDecided{} (median \ChcLearnEldMedian\,s) and Z3 \ChcLearnZthreeDecided{}
+(median \ChcLearnZthreeMedian\,s) within 120\,s, and no verdict contradicts the other
+solver or Kind2. Given the Horn-clause transition system as a Lustre node (route
+\texttt{kind2-ts}), Kind2 itself proves \ChcLearnKindTsUnknownProved{} of the
+\LearnFitUnknown{}, all for $\#_a=\#_b$, but no Dyck-1 program within 120\,s. Verification took at most \LearnVerifyMaxBrasp\,s for
 \brasp and \LearnVerifyMaxCrasp\,s for decided \crasp checks.
 
 \begin{table}[t]
 \caption{Learning followed by verification on FLaRe and the classic suite (5 seeds
 per language and program learner, one RPNI run). ``Ref.'' counts runs with a
 reference program; ``Fit, refuted'' programs fit their sample but are refuted;
-``Bounded'' programs are UNKNOWN for Kind2 but agree with the reference on all
-words up to length 16; the last column is the mean accuracy on the test
+``UNKN.'' programs are UNKNOWN for Kind2, and the Horn-clause routes prove all of
+them; the last column is the mean accuracy on the test
 split.}\label{tab:flare}
 \centering\scriptsize
 \input{learning-table}
@@ -659,9 +705,9 @@ program.}\label{tab:cex}
 Language & Learner & Word & Learned & Reference\\\midrule
 \texttt{first} (FLaRe) & \brasp, seeds 1--5 & $b$ & reject & accept\\
 \texttt{even-pairs} (FLaRe) & \brasp, seed 2 & $aa$ & reject & accept\\
-$a^nb^n$ & \crasp & $ababab$ & accept & reject\\
-$(ba)^*$ (Tomita 2) & \crasp & $abba$ & accept & reject\\
-$a^nb^nc^n$ & \crasp & $bac$ & accept & reject\\\bottomrule
+$a^nb^n$ & \crasp & $aaababab$ & accept & reject\\
+$(ba)^*$ (Tomita 2) & \crasp & $abb$ & accept & reject\\
+$a^nb^nc^n$ & \crasp & $cb$ & accept & reject\\\bottomrule
 \end{tabular}
 \end{table}
 
@@ -675,7 +721,7 @@ program does not have. With 300 words over larger alphabets it overgeneralizes
 (test accuracy 0.52 on \texttt{contains-abc} and 0.54 on \texttt{cycle-navigation},
 where \brasp reaches 0.99 and 0.93), and it cannot represent counting: on the
 \RpniNonregRuns{} non-regular languages its mean test accuracy is \RpniNonregAcc{},
-against 0.95 for \crasp, and all \RpniNonregRef{} with a reference are refuted
+against 0.94 for \crasp, and all \RpniNonregRef{} with a reference are refuted
 (e.g.\ by $aaa$ for $a^nb^n$ and $bbb$ for Dyck-1). Its automata (2--59 states)
 are also not transformer programs, which is the object a user of \tool wants.
 
@@ -688,22 +734,22 @@ Since these datasets exclude the empty word, \brasp equivalence was checked with
 Table~\ref{tab:sweep} summarizes the results. Of the \SweepRuns{} runs over
 \SweepLanguages{} languages, \SweepFits{} produced a program consistent with its
 sample, \SweepProved{} programs were proved equivalent to the reference, and
-\SweepFitWrong{} programs fit their sample but were refuted. Strikingly, 13 learned
+\SweepFitWrong{} programs fit their sample but were refuted. Strikingly, 12 learned
 programs score 100\% on the held-out test split and are nevertheless wrong. Their
 errors lie exactly where held-out data cannot see them: the learned \brasp program
 for \texttt{dwyer-universality} accepts the one-letter word $n$, and the learned
-\crasp program for \texttt{dwyer-absence} misclassifies two of the three one-letter
-words while agreeing with the ground truth on all other 9{,}838 words up to length
-8. Verification took at most 1.7\,s for \brasp. For \crasp, two of 87 checks
-reached the time limit and returned UNKNOWN, and all others finished within 2\,s.
+\crasp program for \texttt{tomita-1} misclassifies only 3 of the 32{,}766 words up
+to length 14, the shortest being $aa$. Verification took at most 1.7\,s for
+\brasp. For \crasp, 7 of 87 checks, all on Dyck languages, reached the time limit
+and returned UNKNOWN; all others finished within 77\,s, all but one within 12\,s. The Horn-clause routes, with the same limit, settle four of these seven: they prove the \texttt{dyck1-depth-2} program and refute all three \texttt{dyck1-depth-12} programs, by $a^{13}b^{13}$ and $a^5ba^9b^{13}$; the three Dyck-1 programs remain UNKNOWN.
 
-These errors are short. Evaluating each of the 84 refuted programs on all words
+These errors are short. Evaluating each of the 82 refuted programs on all words
 up to length 6--20, depending on the language (the exhaustive splits), finds a misclassified word for every
-one of them; the shortest has length at most 2 for 44 programs, at most 5 for 81,
-and at most 10 for all 84, and at most 4 for the 13 programs that are perfect on
+one of them; the shortest has length at most 2 for 32 programs, at most 5 for 76,
+and at most 10 for all 82, and at most 4 for the 12 programs that are perfect on
 the test split. On these benchmarks exhaustive testing of short words would also
 have exposed the errors; it is the held-out test split, sampled at lengths
-21--60, that misses them. Verification gives in addition what testing cannot: the
+21--60, that misses them. The exceptions are the three \texttt{dyck1-depth-12} programs refuted by the Horn-clause routes: the counterexamples found have 26 and 28 letters, more than any word of the exhaustive split (at most 14). Verification gives in addition what testing cannot: the
 \SweepProved{} PROVED programs are correct on words of every length, which no
 finite test can establish (Section~\ref{sec:crasp-eval}).
 
@@ -715,9 +761,9 @@ sample; the last column is the mean accuracy on the held-out test split.}\label{
 \begin{tabular}{@{}llrrrrr@{}}\toprule
 Learner & Language class & Runs & Fit & PROVED & Fit, refuted & Test acc.\\\midrule
 \brasp & star-free & 63 & 45 & 37 & 8 & 0.962\\
-\crasp & star-free & 63 & 37 & 22 & 14 & 0.960\\
-\crasp & regular, not star-free & 9 & 9 & 3 & 6 & 0.950\\
-\crasp & non-regular & 15 & 12 & 2 & 9 & 0.965\\\bottomrule
+\crasp & star-free & 63 & 36 & 21 & 11 & 0.954\\
+\crasp & regular, not star-free & 9 & 9 & 3 & 6 & 0.939\\
+\crasp & non-regular & 15 & 12 & 0 & 9 & 0.958\\\bottomrule
 \end{tabular}
 \end{table}
 
@@ -738,27 +784,27 @@ counterexample often lets the search fit a sample on which it had exhausted its
 budget.
 
 For \crasp (\SynthCLanguages{} languages), \SynthCProved{} of \SynthCRuns{} runs end
-PROVED, \SynthCRefined{} of them after adding counterexamples: $abba$ for
-\texttt{a-before-b}, $bab$ for $a^*b^*$, three or four words such as $abba$, $abbb$
-and $bbaa$ for $(ba)^*$, and six words for one $a^nb^n$ run. The \SynthCRefuted{}
-refuted runs are $a^nb^nc^n$: after 10 rounds the learned programs still accept
-misordered words, and the learner, which compares counts, keeps failing to fit the
-added words. In the \SynthCUnknown{} UNKNOWN runs, Kind2 neither proved nor refuted
-the current candidate within 600\,s; these are the bounded-verified programs of
-Table~\ref{tab:flare} for $\#_a=\#_b$ and Dyck-1, and four $a^nb^n$ runs after
-three to eight rounds of refinement. Runs on Tomita~4 and~7 had a 10-minute
-wall-clock limit (\SynthCTimeout{} timeouts: all five on Tomita~4, after two or
-three rounds, and one on Tomita~7, whose other four runs are proved in the first
-round). The other languages had a 4-hour limit per run; only the
-\SynthCOverTenMinutes{} UNKNOWN runs took longer than 10 minutes, by at most
-2.2 minutes, since each Kind2 call stops after 600\,s.
+PROVED, \SynthCRefined{} of them after more than one round: one added word for
+\texttt{a-before-b} ($abaa$), $(aa)^*$ ($ababab$) and \texttt{first} ($b$), two to
+six words such as $abba$ and $bbaa$ for $(ba)^*$, and, for three $\#_a=\#_b$ runs
+and one Dyck-1 run, retries after UNKNOWN checks: a check that ends UNKNOWN is
+retried with the next seed on the same sample, at most twice per run. The
+\SynthCRefuted{} refuted runs are five $a^nb^nc^n$ runs, whose learned programs
+still accept misordered words after 10 rounds because the learner, which compares
+counts, keeps failing to fit the added words, and one $a^nb^n$ run. In the \SynthCUnknown{} UNKNOWN runs (four on Dyck-1, four on
+$a^nb^n$), Kind2 neither proved nor refuted the last candidate within 600\,s. The Horn-clause routes prove all \ChcSynthUnknownRunsProved{} final
+programs, each within \ChcSynthMax\,s, so that \ChcSynthProvedRuns{} of the
+\SynthCRuns{} runs end PROVED; Kind2 on the Horn-clause transition system proves
+\ChcSynthKindTsUnknownProved{} of them, all for $a^nb^n$. Runs on Tomita~4 and~7 had a 10-minute
+wall-clock limit (\SynthCTimeout{} timeouts, all on Tomita~4 after four to nine
+rounds; all Tomita~7 runs are proved in the first round). The other languages had
+a 4-hour limit per run, which no run reached; the \SynthCOverTenMinutes{} runs that
+took longer than 10 minutes all contain UNKNOWN checks, and the longest took
+31 minutes.
 \paragraph{Seeding.} The \crasp learner accepts hand-written warm-start programs.
 On the 14 targets for which the learner ships seeds (nine
 piecewise-testable families, Tomita~4 and~7, $a^nb^nc^n$ and two next-symbol
-tasks), seeded runs fit their samples in under 2\,s each, while unseeded runs
-with the same budget fit only \texttt{piecewise-testtable-2} (180\,s) and reach
-the 300\,s limit on the other 13. Seeds therefore carry most of the difficulty on
-these targets; the sweep and the synthesis runs above use no seeds.
+tasks), seeded runs fit their samples in under 0.3\,s each. Unseeded runs with the same budget (80{,}000 iterations, 300\,s) fit only four targets, in 29--75\,s: \texttt{piecewise-testtable-2}, \texttt{-8} and \texttt{-10}, and Tomita~7. On the other ten they exhaust the iteration budget within 112\,s without fitting the sample (train accuracy 89--99.8\%), and no run reaches the time limit. Seeds therefore carry most of the difficulty on these targets; the sweep and the synthesis runs above use no seeds.
 
 \begin{table}[t]
 \caption{Counterexample-guided synthesis on the FLaRe and classic languages with
@@ -841,8 +887,8 @@ clock, so absolute times are only indicative; verdicts and accuracies do not
 depend on timing, except where a 600\,s verification limit was reached. The
 reference programs were written by us and checked against ground truths on short
 words only; equivalence with a reference is therefore correctness with respect
-to that reference. Bounded-verified programs agree with their references on all
-words up to length 16, which is not a proof.
+to that reference. The Horn-clause proofs rest on Eldarica and Z3; the two never
+disagreed, and neither contradicted a Kind2 verdict.
 
 \section{Related Work}\label{sec:related}
 \emph{Transformer programs.} RASP~\cite{weiss2021rasp} introduced programs as a
@@ -883,7 +929,7 @@ trained transformers.
 \section*{Data Availability}
 The artifact~\todo{Zenodo DOI} contains the source code of \tool (Scala~3 and
 Python), a Dockerfile that builds an image with ABC, Kind2~3.0.0 with Z3,
-Aalta and NuSMV~2.7.1 (BLACK, Lisa and Lydia, used only by three alternative
+Eldarica~2.1, Aalta and NuSMV~2.7.1 (BLACK, Lisa and Lydia, used only by three alternative
 routes, are not in the image), the 36 literature languages and the 19 classic
 languages with datasets and reference programs, the generator of the classic
 suite (checked against committed SHA-256 checksums), the FLaRe download script,

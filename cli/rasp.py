@@ -20,6 +20,10 @@ LTLF_ROUTES = ('aalta', 'lydia', 'lisa', 'black')
 NUSMV_ROUTES = ('nusmv-bdd', 'nusmv-bmc')
 NUSMV_CIRCUIT_ROUTES = ('nusmv-circuit-bdd', 'nusmv-circuit-kind')
 BRASP_ROUTES = ('circuit', *CIRCUIT_ROUTES, *LTLF_ROUTES, *NUSMV_ROUTES, *NUSMV_CIRCUIT_ROUTES)
+CRASP_ROUTES = ('kind2', 'kind2-ts', 'chc', 'eldarica', 'z3')
+CRASP_ROUTE_HELP = ('kind2 (default): Lustre -> Kind2; kind2-ts: the Horn-clause transition system as one '
+                    'Lustre node -> Kind2; chc: Horn clauses -> Eldarica and Z3 (Spacer) in '
+                    'parallel, first answer wins; eldarica / z3: Horn clauses -> that solver only')
 # brasp.synthesis.VerificationModel exit code: the bad language contains the empty word.
 EMPTY_WORD_COUNTEREXAMPLE = 2
 
@@ -96,6 +100,7 @@ def parser():
         else:
             synth.add_argument('--bools', type=nonnegative, default=4)
             synth.add_argument('--counts', type=nonnegative, default=3)
+            synth.add_argument('--route', choices=CRASP_ROUTES, default='kind2', help=CRASP_ROUTE_HELP)
             synth.add_argument('--allow-past-recursion', action='store_true',
                                help='allow rules that depend on themselves at an earlier position through #<; '
                                     'such programs have no fixed-depth transformer')
@@ -148,6 +153,9 @@ def parser():
             verify.add_argument('--other-output-rule', default='Out')
             verify.add_argument('--config', type=absolute, help='Kind2 TOML configuration')
             verify.add_argument('--kind2', help='Kind2 executable; overrides --config (default: KIND2_BIN, workspace kind2/bin/kind2, or PATH)')
+            verify.add_argument('--route', choices=CRASP_ROUTES, default='kind2', help=CRASP_ROUTE_HELP)
+            verify.add_argument('--eldarica', help='Eldarica executable (default: ELDARICA_BIN, workspace eldarica/eld, or PATH)')
+            verify.add_argument('--z3', help='Z3 executable for the chc and z3 routes (default: Z3_BIN or PATH)')
     return p
 
 
@@ -617,7 +625,117 @@ def kind2_bounded_depth(text):
     return min(depths) if depths else None
 
 
+def chc_executable(args, solver):
+    if solver == 'eldarica':
+        local = ROOT / 'eldarica/eld'
+        return getattr(args, 'eldarica', None) or os.environ.get('ELDARICA_BIN', str(local) if local.is_file() else 'eld')
+    return getattr(args, 'z3', None) or os.environ.get('Z3_BIN', 'z3')
+
+
+def race(commands, timeout, input, decided):
+    """Run the commands side by side on the same input; return (name, completed
+    process) of the first whose output decided() accepts, else of the last to
+    finish. The others are stopped with everything they started."""
+    import queue
+    import threading
+    finished = queue.Queue()
+    processes = {name: subprocess.Popen(command, text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                        stderr=subprocess.PIPE) for name, command in commands}
+
+    def wait(name, process):
+        try:
+            out, err = process.communicate(input)
+        except (OSError, ValueError):
+            out, err = '', ''
+        finished.put((name, subprocess.CompletedProcess(process.args, process.returncode, out, err)))
+    for name, process in processes.items():
+        threading.Thread(target=wait, args=(name, process), daemon=True).start()
+    result = None
+    try:
+        import time
+        deadline = time.monotonic() + timeout
+        for _ in processes:
+            result = finished.get(timeout=max(0.0, deadline - time.monotonic()))
+            if decided(result[1].stdout):
+                break
+    except queue.Empty:
+        if result is None:
+            raise subprocess.TimeoutExpired([c for _, c in commands], timeout)
+    finally:
+        for process in processes.values():
+            if process.poll() is None:
+                kill_tree(process)
+    return result
+
+
+def verify_crasp_chc(args):
+    """Verify with constrained Horn clauses (rasptranslation.chc): sat is an
+    inductive invariant of the lockstep product, so PROVED; unsat is NOT PROVED."""
+    sys.path.insert(0, str(ROOT / 'crasp/rasp-translation'))
+    try:
+        from rasptranslation.api import parse
+        from rasptranslation import chc
+    except ImportError as error:
+        raise RuntimeError('C-RASP translation requires lark: python3 -m pip install "lark>=1.3.1"') from error
+    a = parse(Path(args.input))
+    b = parse(Path(args.other)) if args.relation != 'check' else None
+    try:
+        encoder = chc.Encoder(a, b, args.output_rule, args.other_output_rule)
+        # Equalities between counters, mined from sample runs and proved inductive
+        # with Z3, spare the solvers the hardest part of the invariant.
+        lemmas = chc.linear_lemmas(encoder, chc_executable(args, 'z3'))
+        clauses = encoder.smtlib(args.relation, lemmas)
+    except chc.ChcError as error:
+        raise RuntimeError(f'outside the Horn-clause encoding: {error}') from error
+    solvers = ['z3', 'eldarica'] if args.route == 'chc' else [args.route]
+    commands = [(s, chc.solver_command(s, args.timeout, chc_executable(args, s))) for s in solvers]
+    solver, solved = race(commands, args.timeout + 5, clauses, lambda out: chc.classify(out) != 'UNKNOWN')
+    print(f'{solver}:\n' + solved.stdout + solved.stderr, file=sys.stderr, end='')
+    verdict = chc.classify(solved.stdout)
+    code = {'PROVED': 0, 'NOT PROVED': 2}.get(verdict, 3)
+    if code == 2 and args.operation == 'verify':
+        # Eldarica's derivation fixes the word; Z3 gives none, so search short words.
+        witness = chc.witness(encoder, solved.stdout, args.relation) if solver == 'eldarica' else None
+        if witness is None:
+            witness = chc.shortest_violation(a, b, args.relation, args.output_rule, args.other_output_rule,
+                                             max_length=8, limit=100_000)
+        if witness is None and solver != 'eldarica':
+            try:  # a longer word: ask Eldarica for the derivation
+                traced = run_limited(chc.solver_command('eldarica', args.timeout, chc_executable(args, 'eldarica')),
+                                     args.timeout + 5, input=clauses)
+                if chc.classify(traced.stdout) == 'NOT PROVED':
+                    witness = chc.witness(encoder, traced.stdout, args.relation)
+            except (RuntimeError, OSError, subprocess.TimeoutExpired):
+                pass
+        if witness is not None:
+            args.witness = list(witness)
+            print('counterexample: ' + ' '.join(witness), file=sys.stderr)
+    print(verdict)
+    return code
+
+
+def kind2_symbol_witness(text, alphabet):
+    """The word of a falsified property of the kind2-ts node: its input stream S
+    holds one symbol index per instant, up to the violating prefix."""
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError:
+        return None
+    for p in root.findall('.//Property'):
+        if p.get('isCandidate') == 'true' or (p.findtext('Answer') or '').strip().lower() != 'falsifiable':
+            continue
+        for stream in p.iter('Stream'):
+            if stream.get('name') == 'S' and stream.get('class') == 'input':
+                values = sorted((int(v.get('instant')), int(v.text.strip())) for v in stream.findall('Value'))
+                if all(0 <= x < len(alphabet) for _, x in values):
+                    return [alphabet[x] for _, x in values]
+    return None
+
+
 def verify_crasp(args):
+    route = getattr(args, 'route', 'kind2')
+    if route not in ('kind2', 'kind2-ts'):
+        return verify_crasp_chc(args)
     configuration = tomllib.loads(Path(args.config).read_text()) if args.config else {}
     local_kind2 = ROOT / 'kind2/bin/kind2'
     default = str(local_kind2) if local_kind2.is_file() else 'kind2'
@@ -625,7 +743,18 @@ def verify_crasp(args):
     executable = shutil.which(executable)
     if not executable:
         raise RuntimeError('Kind2 not found; pass --kind2 /path/to/kind2, --config FILE, or set KIND2_BIN')
-    lustre = crasp_lustre(args)
+    if route == 'kind2-ts':
+        sys.path.insert(0, str(ROOT / 'crasp/rasp-translation'))
+        from rasptranslation.api import parse
+        from rasptranslation import chc
+        try:
+            encoder = chc.Encoder(parse(Path(args.input)), parse(Path(args.other)) if args.relation != 'check' else None,
+                                  args.output_rule, args.other_output_rule)
+            lustre = chc.lustre(encoder, args.relation, chc.linear_lemmas(encoder, chc_executable(args, 'z3')))
+        except chc.ChcError as error:
+            raise RuntimeError(f'outside the transition-system encoding: {error}') from error
+    else:
+        lustre = crasp_lustre(args)
     solved = run_limited([executable, '-xml', '--exit_code_mode', 'only_errors', '--timeout', str(args.timeout)],
                          args.timeout + 2, input=lustre)
     # Preserve raw diagnostics and counterexamples on stderr.
@@ -633,7 +762,8 @@ def verify_crasp(args):
     verdict, code = classify_kind2(solved.returncode, solved.stdout)
     if code == 2 and args.operation == 'verify':
         try:
-            witness = kind2_witness(solved.stdout, crasp_property(args))
+            witness = kind2_symbol_witness(solved.stdout, encoder.alphabet) if route == 'kind2-ts' else \
+                kind2_witness(solved.stdout, crasp_property(args))
         except Exception:  # decoding is best effort; the verdict stands
             witness = None
         if witness is not None:
@@ -710,7 +840,8 @@ def synthesize(args):
                     verify.nonempty, verify.route = args.nonempty, 'circuit'
                 else:
                     verify.output_rule = verify.other_output_rule = 'Out'
-                    verify.config = verify.kind2 = None
+                    verify.config = verify.kind2 = verify.eldarica = verify.z3 = None
+                    verify.route = args.route
                 start = time.monotonic()
                 with open(os.devnull, 'w') as quiet:  # keep solver transcripts out of the synthesis log
                     saved = sys.stdout, sys.stderr

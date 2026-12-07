@@ -80,9 +80,10 @@ class TestCRASPTranslation:
         lustre = translate_crasp_to_lustre(prog, "MAIN", "I", "P1")
         lustre_str = str(lustre)
         assert "__COUNT_TRUE__((I = 0))" in lustre_str
-        assert "__ONE_IF__(pre(pre(pre((I = 1)))))" in lustre_str
-        assert "(__ONE_IF__(pre((I = 2))) + __ONE_IF__(pre(pre((I = 2)))))" \
+        assert "__ONE_IF__((false -> pre((false -> pre((false -> pre((I = 1))))))))" \
             in lustre_str
+        assert ("(__ONE_IF__((false -> pre((I = 2)))) + "
+                "__ONE_IF__((false -> pre((false -> pre((I = 2)))))))") in lustre_str
 
 
 if __name__ == "__main__":

@@ -128,9 +128,9 @@ def translate_check(
             ),
             Equation(
                 CHECK_VAR,
-                check_at_eos(
+                check_every_prefix(
                     IN_VAR,
-                    alphabet_map[END_OF_STREAM],
+                    alphabet_map,
                     Variable(OUT_VAR1),
                 ),
             ),
@@ -564,9 +564,9 @@ def get_compare_node(
             ),
             Equation(
                 CHECK_VAR,
-                check_at_eos(
+                check_every_prefix(
                     IN_VAR,
-                    alphabet_map[END_OF_STREAM],
+                    alphabet_map,
                     compare_expr,
                 ),
             ),
@@ -690,6 +690,24 @@ def get_hamming_distance_nodes(
     )
 
     return [count_true_fun, check_hamming]
+
+def check_every_prefix(in_var : str, alphabet_map : Dict[str, int], expr : ASTNode) -> ASTNode:
+    """Check expr at every letter, that is, on every nonempty prefix of the
+    word. This is the same property as check_at_eos (expr one step before the
+    end marker), since every nonempty prefix is itself a word, but it is
+    inductive whenever an invariant of the programs implies expr, whereas
+    check_at_eos says nothing about the states in between."""
+    in_v = Variable(in_var)
+    return BinaryOp(
+        BinaryOperator.OR,
+        BinaryOp(
+            BinaryOperator.OR,
+            BinaryOp(BinaryOperator.EQ, in_v, IntLiteral(alphabet_map[END_OF_STREAM])),
+            BinaryOp(BinaryOperator.EQ, in_v, IntLiteral(alphabet_map[ETERNITY])),
+        ),
+        expr,
+    )
+
 
 def check_at_eos(in_var : str, eos : int, expr : ASTNode) -> ASTNode:
     """Check expr holds at step before end of stream"""

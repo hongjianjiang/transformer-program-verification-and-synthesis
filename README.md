@@ -6,7 +6,8 @@ and internal APIs; the shared command line lives in `cli/rasp.py`.
 
 Requirements: Python 3.11+, Java, and sbt. C-RASP translation and verification
 also require `lark>=1.3.1` in the Python environment running `rasp`.
-Verification requires ABC for B-RASP or Kind2 (with its SMT solver) for C-RASP.
+Verification requires ABC for B-RASP, and Kind2 (with its SMT solver) or the
+Horn-clause solvers Eldarica and Z3 for C-RASP.
 No solver is required for learning or concrete evaluation.
 
 ```sh
@@ -114,7 +115,23 @@ assembly jar, which the CLI rebuilds when sources change.
 ./rasp crasp verify equivalent reference.crasp learned.crasp --kind2 /path/to/kind2
 ./rasp crasp verify subset candidate.crasp specification.crasp --config kind2.toml
 ./rasp crasp verify check reference.crasp --output-rule Out --kind2 /path/to/kind2
+
+./rasp crasp verify equivalent reference.crasp learned.crasp --route chc
+./rasp crasp verify subset candidate.crasp specification.crasp --route eldarica
+./rasp crasp synthesize ... --route chc
 ```
+
+C-RASP has two encodings. `--route kind2` (the default) translates to Lustre
+and runs Kind2. `--route chc` encodes the relation as constrained Horn
+clauses (`crasp/rasp-translation/rasptranslation/chc.py`): one invariant over
+the lockstep product of the two programs (length, symbol counts, the other
+prefix counts, and the last values of windowed bodies), so `sat` means an
+inductive invariant exists (PROVED) and `unsat` means NOT PROVED. It runs
+Eldarica and Z3 (Spacer) side by side and takes the first answer;
+`--route eldarica` and `--route z3` use one solver. On NOT PROVED the CLI
+prints a counterexample word, read off Eldarica's derivation or found by
+searching short words. Programs whose rules depend on themselves at the same
+position are rejected; dependencies through earlier positions (`#<`) are fine.
 
 C-RASP uses the existing Lustre translation API and reads explicit Kind2 XML
 property answers. `check` means the chosen output is always true at end of
@@ -122,7 +139,7 @@ stream; `disjoint` is also available. Binary comparisons accept
 `--output-rule` and `--other-output-rule`. The languages cannot be compared
 across one another by this CLI. C-RASP comparison requires matching alphabets.
 
-Set `ABC_BIN` or `KIND2_BIN` instead of passing executable paths each time.
+Set `ABC_BIN`, `KIND2_BIN`, `ELDARICA_BIN` or `Z3_BIN` instead of passing executable paths each time.
 The CLI also automatically finds a workspace-local ABC at `abc/abc` and
 Kind2 at `kind2/bin/kind2`.
 ABC is included as a git submodule pinned to a tested commit. To build it:
@@ -144,6 +161,14 @@ make -C kind2                      # produces kind2/bin/kind2
 
 Alternatively, copy a prebuilt Kind2 v3.0.0 binary (from the GitHub release)
 to `kind2/bin/kind2`; that directory is git-ignored by the submodule.
+
+Eldarica 2.1 (Horn-clause routes) is a Java jar; the CLI finds `eldarica/eld`
+(git-ignored). Z3 is the one Kind2 uses.
+
+```sh
+curl -fsSLO https://github.com/uuverifiers/eldarica/releases/download/v2.1/eldarica-bin-2.1.zip
+unzip eldarica-bin-2.1.zip && chmod +x eldarica/eld   # creates eldarica/
+```
 
 ### Baseline solvers (B-RASP one-variable LTL route)
 

@@ -5,10 +5,13 @@ present, the synthesis runs).
   python3 benchmarks/learning/summarize_paper.py \\
       --sweep benchmarks/learning/results/full-20261127 \\
       [--crasp-sweep benchmarks/learning/results/nopast-20261203] \\
-      --synth benchmarks/learning/results/synth-20261128 --out paper
+      --synth benchmarks/learning/results/synth-20261128 \\
+      [--chc benchmarks/learning/results/chc-20261206] --out paper
 
 --synth takes directories and/or single .jsonl files, e.g. B-RASP from
-synth-20261128 and C-RASP from synth-20261203.
+synth-20261128 and C-RASP from synth-20261203. --chc takes the output of
+verify_chc.py (the recorded C-RASP programs re-verified by the Horn-clause
+routes) and adds \\Chc... macros.
 
 writes paper/learning-numbers.tex (\\newcommand macros), paper/learning-table.tex
 and, with --synth, paper/synth-table.tex. Nothing is typed by hand.
@@ -66,6 +69,81 @@ def num(n):
     return f'{n:,}'.replace(',', '{,}')
 
 
+CHC_SOLVERS = (('eldarica', 'Eld'), ('z3', 'Zthree'))
+
+
+def chc_macros(directory):
+    """Macros for the Horn-clause re-verification (verify_chc.py). A program is
+    decided when either solver decides it (the chc route runs both and takes the
+    first answer); its time is the faster deciding solver's."""
+    def decided(r):
+        return [r[s] for s, _ in CHC_SOLVERS if r.get(s, {}).get('verdict') in ('PROVED', 'NOT PROVED')]
+
+    def answer(r):
+        verdicts = {x['verdict'] for x in decided(r)}
+        if len(verdicts) > 1:
+            raise SystemExit(f"Eldarica and Z3 disagree on {r['program']}")
+        return verdicts.pop() if verdicts else 'UNKNOWN'
+
+    def seconds(r):
+        return min(x['seconds'] for x in decided(r))
+
+    def recorded(r):
+        # Older files kept the recorded Kind2 verdict under 'kind2'.
+        return r['kind2_recorded'] if 'kind2_recorded' in r else r.get('kind2')
+
+    def proved_by(r, route):
+        return isinstance(r.get(route), dict) and r[route]['verdict'] == 'PROVED'
+    out = ''
+    for name, P in (('learned', 'ChcLearn'), ('synth', 'ChcSynth')):
+        rs = [json.loads(l) for l in (directory / f'{name}.jsonl').read_text().splitlines() if l.strip()]
+        if name == 'learned':
+            # The recorded Kind2 verdict is about this very program.
+            bad = [r['program'] for r in rs if recorded(r) in ('PROVED', 'NOT PROVED')
+                   and answer(r) not in ('UNKNOWN', recorded(r))]
+            if bad:
+                raise SystemExit(f'Horn-clause and Kind2 verdicts contradict on {bad}')
+            kind2_unknown = [r for r in rs if recorded(r) not in ('PROVED', 'NOT PROVED')]
+            out += macro(P + 'KindAgree', sum(answer(r) == recorded(r) for r in rs))
+            out += macro(P + 'KindTsUnknownProved', sum(proved_by(r, 'kind2-ts') for r in kind2_unknown))
+            out += macro(P + 'KindUnknown', len(kind2_unknown))
+            out += macro(P + 'KindUnknownProved', sum(answer(r) == 'PROVED' for r in kind2_unknown))
+            out += macro(P + 'KindUnknownMax', f"{max((seconds(r) for r in kind2_unknown if decided(r)), default=0):.1f}")
+        else:
+            # Final program of each synthesis run. A run that ended UNKNOWN (or timed
+            # out) may have saved a program its last verification never finished on.
+            unknown_runs = [r for r in rs if r['outcome'] == 'UNKNOWN']
+            out += macro(P + 'UnknownRuns', len(unknown_runs))
+            out += macro(P + 'UnknownRunsProved', sum(answer(r) == 'PROVED' for r in unknown_runs))
+            out += macro(P + 'KindTsUnknownProved', sum(proved_by(r, 'kind2-ts') for r in unknown_runs))
+            out += macro(P + 'ProvedRuns', sum(r['outcome'] == 'PROVED' for r in rs)
+                         + sum(answer(r) == 'PROVED' for r in unknown_runs))
+            bad = [r['program'] for r in rs if r['outcome'] in ('PROVED', 'NOT PROVED')
+                   and answer(r) not in ('UNKNOWN', r['outcome'])]
+            if bad:
+                raise SystemExit(f'Horn-clause verdicts contradict the synthesis outcome on {bad}')
+        for route in ('kind2-ts', 'kind2'):
+            # Kind2 rerun on the same programs (verify_chc.py --routes ... kind2-ts kind2).
+            runs = [(r, r[route]) for r in rs if isinstance(r.get(route), dict)]
+            if any(x['verdict'] in ('PROVED', 'NOT PROVED') and answer(r) not in ('UNKNOWN', x['verdict'])
+                   for r, x in runs):
+                raise SystemExit(f'Horn-clause and {route} verdicts contradict')
+        out += macro(P + 'KindTsDecided', sum(r.get('kind2-ts', {}).get('verdict') in ('PROVED', 'NOT PROVED')
+                                              for r in rs))
+        times = [seconds(r) for r in rs if decided(r)]
+        out += macro(P + 'Checked', len(rs))
+        out += macro(P + 'Decided', sum(answer(r) != 'UNKNOWN' for r in rs))
+        out += macro(P + 'Proved', sum(answer(r) == 'PROVED' for r in rs))
+        out += macro(P + 'Median', f'{median(times):.1f}' if times else '--')
+        out += macro(P + 'Max', f'{max(times):.1f}' if times else '--')
+        for solver, S in CHC_SOLVERS:
+            own = [r[solver] for r in rs if r.get(solver, {}).get('verdict') in ('PROVED', 'NOT PROVED')]
+            out += macro(P + S + 'Decided', len(own))
+            out += macro(P + S + 'Median', f"{median(x['seconds'] for x in own):.1f}" if own else '--')
+            out += macro(P + S + 'Max', f"{max(x['seconds'] for x in own):.1f}" if own else '--')
+    return out
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--sweep', type=Path, default=HERE / 'results/full-20261127')
@@ -73,6 +151,7 @@ def main():
                    help='take the C-RASP learning records from this sweep instead of --sweep')
     p.add_argument('--synth', type=Path, nargs='+',
                    help='synthesis result directories (every *.jsonl in them) and/or .jsonl files')
+    p.add_argument('--chc', type=Path, help='verify_chc.py output directory (learned.jsonl, synth.jsonl)')
     p.add_argument('--out', type=Path, default=HERE.parents[1] / 'paper')
     args = p.parse_args()
     rs = load(args.sweep)
@@ -96,7 +175,8 @@ def main():
         d = d.resolve()
         return d.relative_to(HERE) if d.is_relative_to(HERE) else d
     sources = [f'--sweep {rel(args.sweep)}'] + ([f'--crasp-sweep {rel(args.crasp_sweep)}'] if args.crasp_sweep else []) \
-        + ([f'--synth ' + ' '.join(str(rel(d)) for d in args.synth)] if args.synth else [])
+        + ([f'--synth ' + ' '.join(str(rel(d)) for d in args.synth)] if args.synth else []) \
+        + ([f'--chc {rel(args.chc)}'] if args.chc else [])
     out = '% Generated by benchmarks/learning/summarize_paper.py ' + ' '.join(sources) + '\n'
     out += macro('LearnRuns', num(len(rs)))
     out += macro('LearnLanguages', len(langs))
@@ -141,7 +221,7 @@ def main():
                         f'{sum(verdict(r) == "UNKNOWN" for r in gref)} & {mean(accs):.3f}\\\\')
     table = ('% Generated by benchmarks/learning/summarize_paper.py\n'
              '\\begin{tabular}{@{}llrrrrrrr@{}}\\toprule\n'
-             'Learner & Language class & Runs & Fit & Ref. & PROVED & Fit, refuted & Bounded & Test acc.\\\\\\midrule\n'
+             'Learner & Language class & Runs & Fit & Ref. & PROVED & Fit, refuted & UNKN. & Test acc.\\\\\\midrule\n'
              + '\n'.join(rows) + '\n\\bottomrule\n\\end{tabular}\n')
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / 'learning-table.tex').write_text(table)
@@ -191,6 +271,8 @@ def main():
         for name in ('SynthRuns', 'SynthProved', 'SynthFirstProved', 'SynthMaxRounds'):
             out += macro(name, '\\textbf{??}')
         (args.out / 'synth-table.tex').write_text('\\textbf{(synthesis runs pending)}\n')
+    if args.chc:
+        out += chc_macros(args.chc)
     (args.out / 'learning-numbers.tex').write_text(out)
     print(out + table)
 

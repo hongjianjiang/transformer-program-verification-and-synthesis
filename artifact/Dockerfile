@@ -5,7 +5,7 @@
 #   docker run --rm -it raspv bash artifact/smoke.sh      # ~5 minutes
 #
 # Included solvers: ABC (submodule commit), Kind2 v3.0.0 (release binary) with
-# Z3, Aalta (submodule, patched for current compilers), NuSMV 2.7.1 (release
+# Z3, Eldarica 2.1 (release jar), Aalta (submodule, patched for current compilers), NuSMV 2.7.1 (release
 # binary). Not included: BLACK, Lisa and Lydia (routes black / lisa / lydia),
 # whose build (brasp/scripts/ltlf_solvers/install.sh) needs Spot, MONA, CUDD
 # and a C++20 LLVM toolchain; those routes report an error in the container.
@@ -33,6 +33,11 @@ RUN mkdir -p /tmp/kind2 kind2/bin \
        | tar xz -C /tmp/kind2 \
     && find /tmp/kind2 -type f -name kind2 -exec cp {} kind2/bin/kind2 \; \
     && chmod +x kind2/bin/kind2 && kind2/bin/kind2 --version
+
+# Eldarica 2.1 for the C-RASP Horn-clause routes; the CLI finds eldarica/eld.
+RUN curl -fsSL -o /tmp/eld.zip https://github.com/uuverifiers/eldarica/releases/download/v2.1/eldarica-bin-2.1.zip \
+    && python3 -m zipfile -e /tmp/eld.zip . && rm /tmp/eld.zip && chmod +x eldarica/eld \
+    && printf '(set-logic HORN)\n(check-sat)\n' | eldarica/eld -in | grep -qx sat
 
 # Aalta: MiniSat mkLit fix and a 64 MiB input buffer (the stock 100 kB buffer
 # truncates large exported formulas, which aaltaf reports as a syntax error);

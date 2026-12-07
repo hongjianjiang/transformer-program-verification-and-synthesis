@@ -48,6 +48,8 @@ benchmarks/learning/results/programs/
 
 # Third-party solver binary (download NuSMV 2.7.1 from nusmv.fbk.eu)
 nusmv/
+# Third-party solver binary (Eldarica 2.1 release zip, see README)
+eldarica/
 
 # Generated literature benchmark data (recreate with benchmarks/literature/generate.py)
 benchmarks/literature/data/*

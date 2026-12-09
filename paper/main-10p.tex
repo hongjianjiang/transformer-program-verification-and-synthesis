@@ -81,8 +81,7 @@ masked unique hard-attention transformer and vice versa, and \brasp defines
 exactly the star-free languages~\cite{yang2024masked,hao2022formal,barcelo2024logical};
 \crasp adds counting and corresponds to a class of softmax
 transformers~\cite{yang2024counting,strobl2024survey}. A program in these
-languages is thus a finite, readable object that describes one transformer on
-words of every length.
+languages thus describes one transformer on words of every length.
 
 Such programs are written by hand or learned from labelled
 words~\cite{friedman2023learning,jiang2026synthesis}, and they are judged by their
@@ -154,8 +153,8 @@ runs, against 116 without counterexamples. Cross-checking the backends also
 uncovered wrong verdicts of our earlier tool chain and wrong reference
 programs; both are fixed in \tool and its benchmarks.
 
-Section~\ref{sec:prelim} recalls transformers and defines \brasp and \crasp, Section~\ref{sec:arch}
-presents the architecture of \tool, Section~\ref{sec:eval} reports the evaluation,
+Section~\ref{sec:prelim} defines \brasp and \crasp, Section~\ref{sec:arch}
+presents the architecture of \tool, Section~\ref{sec:eval} the evaluation,
 and Section~\ref{sec:concl} concludes.
 
 \section{Preliminaries}\label{sec:prelim}
@@ -168,13 +167,12 @@ A transformer~\cite{vaswani2017attention}, viewed as a language
 recognizer~\cite{strobl2024survey}, maps $w$ to one vector $x_i\in\mathbb{R}^d$
 per position~$i$, the embedding of the symbol at~$i$, and applies a fixed number
 of layers. Each layer adds to every $x_i$ the output of its attention heads and
-then that of a position-wise feed-forward network (we omit layer
-normalization). A head at query position~$i$
+then that of a position-wise feed-forward network. A head at query position~$i$
 scores every key position $j\le i$ ($j<i$ under strict masking) by
 $s_{ij}=\langle W_Qx_i,W_Kx_j\rangle$ and returns $\sum_j\alpha_{ij}W_Vx_j$:
 \emph{softmax attention} sets $\alpha_{ij}=e^{s_{ij}}/\sum_{j'}e^{s_{ij'}}$,
 which averages uniformly over equal scores, and \emph{unique hard attention} puts
-all weight on the leftmost or rightmost key of maximal score. The transformer
+all weight on the leftmost or rightmost key of maximal score. It
 accepts~$w$ if a linear function of its final vector at position~$n$ is positive.
 
 \paragraph{Transformer Programs}
@@ -266,7 +264,7 @@ $w=a_1\cdots a_n$ with $n\geq1$, $\varphi$ denotes a
 predicate and $t$ an integer function on $\{1,\dots,n\}$: $Q_a$ holds at~$i$ if
 $a_i=a$, $\texttt{\%}\,m\,\texttt{=}\,r$ holds at~$i$ if $(i-1)\bmod m=r$,
 connectives, comparisons and arithmetic act position-wise, and $
-\texttt{\#}\varphi(i)=\bigl|\{\,j\le i \mid \varphi(j)\,\}\bigr|$, $\texttt{\#<(}k,l\texttt{)}\,\varphi(i)=\bigl|\{\,j\ge1 \mid i-l\le j\le i-k,\ \varphi(j)\,\}\bigr|$,
+\texttt{\#}\varphi(i)=|\{\,j\le i \mid \varphi(j)\,\}|$, $\texttt{\#<(}k,l\texttt{)}\,\varphi(i)=|\{\,j\ge1 \mid i-l\le j\le i-k,\ \varphi(j)\,\}|$,
 with $\texttt{\#<(}k\texttt{)}=\texttt{\#<(}k,k\texttt{)}$. 
 %The empty word is
 %rejected. 
@@ -299,17 +297,17 @@ C_a = \texttt{\#}Q_a \qquad C_b = \texttt{\#}Q_b \qquad V = (C_a < C_b) \qquad
 expresses non-regular languages such as Dyck-1, $a^nb^n$ and $a^nb^nc^n$, and also
 star-free languages such as $(ab)^+$. Equivalence is decidable for \brasp, whose
 programs translate into past LTL~\cite{yang2024masked}, but not for \crasp:
-emptiness is undecidable already for \crasp programs of depth two, by a reduction
-from Hilbert's tenth problem~\cite{yang2026length}, and it reduces to inclusion
+emptiness is undecidable already for \crasp programs of depth
+two~\cite{yang2026length}, and it reduces to inclusion
 and equivalence. A verifier for \crasp must therefore be allowed to answer
 UNKNOWN.
 
 \section{Architecture of \tool}\label{sec:arch}
 The \tool framework integrates learning and formal verification of transformer
 programs. It learns \brasp and \crasp programs from labelled words, decides
-emptiness, inclusion and equivalence of programs with several formal backends, and
-combines both in a counterexample-guided synthesis loop.
-Figure~\ref{fig:arch} shows the overall architecture.
+emptiness, inclusion and equivalence with several formal backends, and
+combines both in a counterexample-guided synthesis loop
+(Figure~\ref{fig:arch}).
 
 \begin{figure}[htb]
 \centering
@@ -409,27 +407,39 @@ first rewritten into rightmost ones by a case split on what its score reads
 at~$i$. Let $\varphi_P$ be the resulting formula, $T$ the set of its strict-past
 operators and, for $t\in T$, $A_t$ the set of unary subformulas that the operands
 of~$t$ read at~$i$. The two families differ in how they treat~$j$. The direct
-circuit keeps it: it reads a word letter by letter and holds, for every
+circuit keeps~$j$ bound and stores no position: it reads a word letter by letter
+and holds, for every
 $t=\chi\,\mathsf{S}_j\,\xi$ and every valuation~$\beta$ of~$A_t$, a latch
-$\ell_{t,\beta}$ with the update
+$\ell_{t,\beta}$ that summarizes the positions read so far for a later query
+position at which $A_t$ has the values~$\beta$. Its update is
 $\ell_{t,\beta}'=\xi[\beta]\lor(\chi[\beta]\land\ell_{t,\beta})$, where
 $\chi[\beta]$ takes the reads at~$i$ from~$\beta$ and evaluates the reads at~$j$
 at the current letter. The value of~$t$ at the current letter is the old latch
-selected by the current valuation of~$A_t$. Only valuations that a position can
-realize need a latch, at most $|\Sigma|+1$ if $A_t$ consists of letter tests.
+selected by the current valuation of~$A_t$, which depends only on operators
+before~$t$ in the program.
 \begin{proposition}\label{prop:circuit}
-The direct circuit of~$P$ has at most $\sum_{t\in T}2^{|A_t|}$ latches and size
-$O(|\Sigma|+2^{g}\,|\varphi_P|)$, where $g=|\bigcup_{t\in T}A_t|$. Its output is
-true on the last letter of a nonempty word~$w$ iff $w\in L(P)$; hence $P$ accepts
-a nonempty word iff the output can become true.
+The direct circuit of~$P$ has at most $1+\sum_{t\in T}2^{|A_t|}$ latches and
+$O(|\Sigma|+2^{m}\,|\varphi_P|)$ gates, where $m=\max_{t\in T}|A_t|$ and
+$|\varphi_P|$ is the total size of the translated operators. Its output is true on the last
+letter of a nonempty word~$w$ iff $w\in L(P)$; hence $P$ accepts a nonempty word
+iff the output can become true.
 \end{proposition}
-\noindent This follows by induction on the positions~$h$: after~$h$,
-$\ell_{t,\beta}$ holds iff $\xi[\beta]$ held at some $j\le h$ and $\chi[\beta]$ at
-all $j<k\le h$, which is the value of~$t$ at $h+1$ if $A_t$ evaluates to~$\beta$
-there. The elimination routes instead remove~$j$ by a case split over the
-valuations of~$A_t$, whose copies cannot be shared, so the formula can grow
+\noindent For correctness, induction on~$h$ shows that after the letters
+$a_1\cdots a_h$ (the resets cover $h=0$),
+$\ell_{t,\beta}$ holds iff $\xi[\beta]$ holds at some $j\le h$ and $\chi[\beta]$
+at all~$k$ with $j<k\le h$. If $\beta$ is the valuation of~$A_t$ at $h+1$, this is
+the value of~$t$ at $h+1$, which the circuit selects there. For the size, each
+latch takes $O(|t|)$ gates for its update and its selection, where
+$|A_t|\le|t|$ and $\sum_{t}|t|\le|\varphi_P|$, and the letter decoder
+$O(|\Sigma|)$; one more latch records an invalid letter code. The
+implementation prunes latches without changing the output: on the members
+of~$A_t$ without strict-past operators, whose values the letter determines, it
+keeps only the at most $|\Sigma|+1$ valuations that BOS or a letter induces, each
+with every valuation of the other members, at the cost of at most $|\Sigma|$ gates
+per operator for the selection. The
+elimination routes instead remove~$j$ by a case split: each operator becomes a
+disjunction with one copy per valuation of~$A_t$, so the LTL formula can grow
 exponentially.
-Section~\ref{sec:eval} lists the solvers behind both families.
 
 \emph{\crasp routes.} Since emptiness, inclusion and equivalence are undecidable
 for \crasp~\cite{yang2026length}, these routes may answer UNKNOWN. In the Lustre
@@ -445,9 +455,9 @@ counterexample.
 The execution of \tool proceeds in three phases:
 \begin{enumerate}
 \item \textbf{Initialization.} The user calls \texttt{rasp} \textit{dialect
-operation}, where the operation is one of \texttt{learn}, \texttt{eval},
-\texttt{score}, \texttt{translate}, \texttt{verify} and \texttt{synthesize},
-optionally with a route.
+operation} with one of the operations \texttt{learn}, \texttt{eval},
+\texttt{score}, \texttt{translate}, \texttt{verify} and \texttt{synthesize}
+and, optionally, a route.
 \item \textbf{Reduction to Emptiness.} \tool renames the operators of $P$ and $R$
 apart, concatenates the two programs and adds one output that combines
 $\mathit{out}_P$ and $\mathit{out}_R$. The resulting bad program belongs to the same dialect. \crasp is defined on
@@ -455,11 +465,10 @@ nonempty words only; for \brasp, whose encodings do not see the empty word,
 \tool first evaluates the bad program on it.
 \item \textbf{Verdicts and Synthesis.} Every route answers PROVED (exit code~0),
 NOT PROVED with a counterexample (2) or UNKNOWN (3). \tool decodes each
-counterexample from the solver's trace into a word and replays it on both
-programs. The operation \texttt{synthesize} closes the loop: it learns $P$ from $S$, checks
+counterexample from the solver's trace and replays it on both
+programs. The operation \texttt{synthesize} learns $P$ from $S$, checks
 $L(P)=L(R)$, adds the counterexample $w$ to $S^+$ if $w\in L(R)$ and to $S^-$
-otherwise, and learns again with the next seed, until $P$ is proved or the rounds
-run out.
+otherwise, and learns again with the next seed, until $P$ is proved or the rounds end.
 \end{enumerate}
 
 \begin{example}\label{ex:session}
@@ -523,7 +532,7 @@ ran on an Intel Core i7-1068NG7 (4 cores) with 16\,GB of memory. Each \brasp
 verification instance had a 900\,s limit per route, and we report the median of
 three runs; the \crasp reference instances had a 300\,s limit and ran once. We ran
 \learnB and \learnC with 5 seeds on FLaRe and Classic and with 3 seeds on
-Expressivity, each on 300 training words with the default budget, and checked
+Expressivity, each on 300 training words, and checked
 every learned program that has a reference for equivalence with it (for \crasp,
 120\,s per backend on FLaRe and Classic and 300\,s on Expressivity); this is the
 first round of synthesis. Synthesis ran at most 10 rounds and 4 hours per run
@@ -536,7 +545,7 @@ D routes check the direct circuit with ABC's property-directed reachability
 (PDR)~\cite{een2011pdr} or with NuSMV's BDD-based reachability or $k$-induction;
 the E routes check the eliminated formula with ABC, with NuSMV using BDDs or
 bounded model checking (BMC)~\cite{biere1999bmc}, which only refutes, or with the
-LTLf solvers Aalta and Lisa on the reversed word. We omit the latch-per-valuation
+LTLf solvers Aalta and Lisa on the reversed word. We omit the unpruned direct
 circuit, two variants of the eliminated circuit, and Lydia and BLACK.
 
 \begin{figure}[hbpt]

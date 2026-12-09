@@ -1,7 +1,7 @@
 # RASPV artifact
 
-Artifact for the paper *Accurate Is Not Correct: Verifying Learned Transformer
-Programs with RASPV* (`paper/main-10p.tex`). It contains the source code of
+Artifact for the paper *Learning and Verifying Transformer Programs with
+RASPV* (`paper/main-10p.tex`). It contains the source code of
 RASPV, a Dockerfile with the pinned solvers, all benchmarks and reference
 programs, the inputs of the route comparison, and the raw results of every
 experiment in the paper together with the commands that produced them.

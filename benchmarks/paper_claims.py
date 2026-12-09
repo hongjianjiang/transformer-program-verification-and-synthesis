@@ -113,6 +113,18 @@ def routes():
     claim('Abstract', 'D + ABC decides 99 of 102', counts['direct-abc'], 99, 'decides 99 of 102 \\brasp benchmark')
     claim('Introduction', 'at most 97 for the eliminating routes',
           max(c for e, c in counts.items() if e.startswith(('elim', 'aalta', 'lisa'))), 97, 'at most 97 for the routes')
+    union = set().union(*decided.values())
+    claim('Fig. 2', 'instances decided by at least one route', len(union), 100,
+          'together they decide 100 instances')
+    single = {t: [e for e in decided if t in decided[e]] for t in union}
+    single = {t: es[0] for t, es in single.items() if len(es) == 1}
+    claim('Fig. 2', 'instances decided by exactly one route', single,
+          {'eq__14': 'direct-abc', 'eq__15': 'direct-abc', 'eq__16': 'direct-abc', 'mono__1000': 'elim-abc'})
+    claim('Fig. 2', 'routes that are the fastest on at least one instance',
+          len({min((e for e in decided if t in decided[e]), key=lambda e: decided[e][t]) for t in union}), 6,
+          'six different routes are the fastest on some instance')
+    claim('Abstract', 'all routes together decide', len(union), 100, 'yet all routes together decide 100')
+    claim('Introduction', 'all routes together decide', len(union), 100, 'but all routes together decide 100')
     d, e = sorted(decided['direct-abc'].values()), sorted(decided['elim-abc'].values())
     claim('Fig. 2', '97th instance, D + ABC (s)', round(d[96]), 56, 'takes 56\\,s with the')
     claim('Fig. 2', '97th instance, E + ABC (s)', round(e[96]), 879, 'and 879\\,s after elimination')
@@ -126,15 +138,15 @@ def routes():
     claim('Fig. 2', 'families where both ABC routes reach the same largest instance',
           sum(largest('direct-abc', f) == largest('elim-abc', f) for f in families), 8,
           'the same largest instance in eight of the ten families')
-    claim('Fig. 2', 'equivalence: first size limit after elimination (k)',
-          min(int(t.split('__')[1]) for t, s in first['elim-abc'].items() if t.startswith('eq__') and s == 'size_limit'),
-          14, 'exceeds the size limit at $k=14$')
+    others = [e for e in decided if e != 'direct-abc']
+    claim('Fig. 2', 'equivalence: largest k decided by any route but the direct circuit with ABC',
+          max(largest(e, 'eq') or 0 for e in others), 13, 'only the direct circuit decides equivalence beyond $k=13$')
     claim('Fig. 2', 'equivalence: instances decided by the direct circuit',
-          sum(t.startswith('eq__') for t in decided['direct-abc']), 16, 'the direct circuit decides all 16')
-    claim('Fig. 2', 'monotone-past: largest k after elimination', largest('elim-abc', 'mono'), 1000,
-          'elimination reaches $k=1{,}000$')
-    claim('Fig. 2', 'monotone-past: largest k with the direct circuit', largest('direct-abc', 'mono'), 256,
-          'the direct circuit only $k=256$')
+          sum(t.startswith('eq__') for t in decided['direct-abc']), 16)
+    claim('Fig. 2', 'monotone-past: largest k after elimination with ABC', largest('elim-abc', 'mono'), 1000,
+          'only elimination monotone-past at $k=1{,}000$')
+    claim('Fig. 2', 'monotone-past: largest k decided by any other route',
+          max(largest(e, 'mono') or 0 for e in decided if e != 'elim-abc'), 256)
     cactus = (ROOT / 'paper/routes-cactus.tex').read_text()
     with tempfile.TemporaryDirectory() as out:
         subprocess.run([sys.executable, str(ROOT / 'paper/make-routes-cactus.py'), str(run), f'{out}/c.tex'],

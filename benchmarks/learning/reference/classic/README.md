@@ -39,6 +39,6 @@ reference-fix commit):
   label words with it, so the CEGIS runners can no longer report them verified.
 * For the RunPL targets D2 … D12, the oracle files describe bounded-depth
   Dyck, but the dataset generator (`Dataset.generateDnWithRange`) emits a
-  single positive word, aⁿ⁻¹bⁿ⁻¹, repeated. The "eval accuracy" reported for
-  them in `crasp/result.md` is therefore accuracy on one positive word plus
+  single positive word, aⁿ⁻¹bⁿ⁻¹, repeated. The "eval accuracy" that RunPL
+  reports for them is therefore accuracy on one positive word plus
   random negatives, not on Dₙ.

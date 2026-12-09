@@ -1,6 +1,0 @@
-ALPHABET: a b
-
-B1 = #(%2=0) = #(a)
-C1 = 0
-Out = B1 & a
-

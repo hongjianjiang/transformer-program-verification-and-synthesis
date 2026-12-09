@@ -1,0 +1,33 @@
+{"language": "even-pairs", "learner": "brasp", "seed": 2, "test_accuracy": 0.9998003992015968, "shortest_witness": "aa", "shortest_length": 2, "words_to_first_error": 3, "max_length_checked": 16}
+{"language": "first", "learner": "brasp", "seed": 1, "test_accuracy": 0.9996007984031936, "shortest_witness": "b", "shortest_length": 1, "words_to_first_error": 2, "max_length_checked": 16}
+{"language": "first", "learner": "brasp", "seed": 2, "test_accuracy": 0.9996007984031936, "shortest_witness": "b", "shortest_length": 1, "words_to_first_error": 2, "max_length_checked": 16}
+{"language": "first", "learner": "brasp", "seed": 3, "test_accuracy": 0.9996007984031936, "shortest_witness": "b", "shortest_length": 1, "words_to_first_error": 2, "max_length_checked": 16}
+{"language": "first", "learner": "brasp", "seed": 4, "test_accuracy": 0.9996007984031936, "shortest_witness": "b", "shortest_length": 1, "words_to_first_error": 2, "max_length_checked": 16}
+{"language": "first", "learner": "brasp", "seed": 5, "test_accuracy": 0.9996007984031936, "shortest_witness": "b", "shortest_length": 1, "words_to_first_error": 2, "max_length_checked": 16}
+{"language": "a-before-b", "learner": "crasp", "seed": 1, "test_accuracy": 0.9979959919839679, "shortest_witness": "abaa", "shortest_length": 4, "words_to_first_error": 19, "max_length_checked": 16}
+{"language": "aa-star", "learner": "crasp", "seed": 3, "test_accuracy": 1.0, "shortest_witness": "aaabbb", "shortest_length": 6, "words_to_first_error": 70, "max_length_checked": 16}
+{"language": "anbn", "learner": "crasp", "seed": 1, "test_accuracy": 0.998991935483871, "shortest_witness": "aaababab", "shortest_length": 8, "words_to_first_error": 276, "max_length_checked": 16}
+{"language": "anbn", "learner": "crasp", "seed": 2, "test_accuracy": 1.0, "shortest_witness": "abab", "shortest_length": 4, "words_to_first_error": 20, "max_length_checked": 16}
+{"language": "anbn", "learner": "crasp", "seed": 3, "test_accuracy": 1.0, "shortest_witness": "baab", "shortest_length": 4, "words_to_first_error": 24, "max_length_checked": 16}
+{"language": "anbn", "learner": "crasp", "seed": 4, "test_accuracy": 0.998991935483871, "shortest_witness": "aabaab", "shortest_length": 6, "words_to_first_error": 72, "max_length_checked": 16}
+{"language": "anbn", "learner": "crasp", "seed": 5, "test_accuracy": 1.0, "shortest_witness": "abaa", "shortest_length": 4, "words_to_first_error": 19, "max_length_checked": 16}
+{"language": "anbncn", "learner": "crasp", "seed": 1, "test_accuracy": 0.9969758064516129, "shortest_witness": "cb", "shortest_length": 2, "words_to_first_error": 11, "max_length_checked": 10}
+{"language": "anbncn", "learner": "crasp", "seed": 2, "test_accuracy": 0.9969758064516129, "shortest_witness": "cb", "shortest_length": 2, "words_to_first_error": 11, "max_length_checked": 10}
+{"language": "anbncn", "learner": "crasp", "seed": 3, "test_accuracy": 0.9969758064516129, "shortest_witness": "cb", "shortest_length": 2, "words_to_first_error": 11, "max_length_checked": 10}
+{"language": "anbncn", "learner": "crasp", "seed": 4, "test_accuracy": 0.9969758064516129, "shortest_witness": "cb", "shortest_length": 2, "words_to_first_error": 11, "max_length_checked": 10}
+{"language": "anbncn", "learner": "crasp", "seed": 5, "test_accuracy": 0.998991935483871, "shortest_witness": "bac", "shortest_length": 3, "words_to_first_error": 24, "max_length_checked": 10}
+{"language": "dyck-1", "learner": "crasp", "seed": 1, "test_accuracy": 0.9979919678714859, "shortest_witness": "aaaa", "shortest_length": 4, "words_to_first_error": 15, "max_length_checked": 16}
+{"language": "first", "learner": "crasp", "seed": 1, "test_accuracy": 0.9995999199839968, "shortest_witness": "b", "shortest_length": 1, "words_to_first_error": 2, "max_length_checked": 16}
+{"language": "first", "learner": "crasp", "seed": 5, "test_accuracy": 0.9995999199839968, "shortest_witness": "b", "shortest_length": 1, "words_to_first_error": 2, "max_length_checked": 16}
+{"language": "tomita-2", "learner": "crasp", "seed": 1, "test_accuracy": 1.0, "shortest_witness": "abb", "shortest_length": 3, "words_to_first_error": 10, "max_length_checked": 16}
+{"language": "tomita-2", "learner": "crasp", "seed": 2, "test_accuracy": 0.9939759036144579, "shortest_witness": "abab", "shortest_length": 4, "words_to_first_error": 20, "max_length_checked": 16}
+{"language": "tomita-2", "learner": "crasp", "seed": 3, "test_accuracy": 0.998995983935743, "shortest_witness": "abba", "shortest_length": 4, "words_to_first_error": 21, "max_length_checked": 16}
+{"language": "tomita-2", "learner": "crasp", "seed": 4, "test_accuracy": 1.0, "shortest_witness": "abba", "shortest_length": 4, "words_to_first_error": 21, "max_length_checked": 16}
+{"language": "tomita-2", "learner": "crasp", "seed": 5, "test_accuracy": 1.0, "shortest_witness": "abba", "shortest_length": 4, "words_to_first_error": 21, "max_length_checked": 16}
+
+refuted fitting programs: 26
+shortest-counterexample length histogram: {1: 7, 2: 5, 3: 2, 4: 9, 6: 2, 8: 1}
+found by exhaustive testing up to length 5: 23 of 26
+found by exhaustive testing up to length 10: 26 of 26
+found by exhaustive testing up to length 15: 26 of 26
+no disagreement up to the cap: 0 []

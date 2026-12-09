@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Run the C-RASP passive-learning benchmark (crasp RunPL, the source of
-crasp/result.md) with and without the hand-written warm-start seeds, so the
+"""Run the C-RASP passive-learning benchmark (crasp RunPL) with and without the hand-written warm-start seeds, so the
 paper can report seeded and unseeded results separately.
 
-Thirteen of the 30 RunPL targets start from a hand-written program
+Fourteen of the 30 RunPL targets start from a hand-written program
 (piecewise-testtable-2..10, tomita-4, tomita-7, anbncn, next_max, next_all).
 This script runs those targets (or --targets) twice, with `--warmStart true`
 and `--warmStart false`, and writes one CSV per mode plus a side-by-side

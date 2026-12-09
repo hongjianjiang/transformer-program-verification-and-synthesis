@@ -238,4 +238,12 @@ some historical B-RASP benchmark scripts target an older translator interface.
 python3 -m unittest discover -s tests -v
 ./rasp test all
 ```
-# transforer-program-verification-and-synthesis
+
+## License
+
+RASPV is released under the MIT License ([LICENSE](LICENSE)). The directory
+`crasp/` is distributed under its own BSD-3-Clause license
+([crasp/LICENSE](crasp/LICENSE)). Third-party solvers (the git submodules `abc/`,
+`kind2/` and `aaltaf/`, and the solvers the Dockerfile downloads) keep their own
+licenses; [artifact/README.md](artifact/README.md#license-and-third-party-components)
+lists them.

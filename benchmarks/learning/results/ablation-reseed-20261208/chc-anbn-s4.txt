@@ -1,0 +1,5 @@
+eldarica:
+sat
+PROVED
+exit code: 0
+wall time: 32s

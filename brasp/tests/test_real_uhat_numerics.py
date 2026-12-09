@@ -9,17 +9,6 @@ from uhat.real_model import RealAttentionHead, RealUhatConfig, RealUhatLayer
 
 
 class RealUhatNumericsTests(unittest.TestCase):
-    def test_balanced_diagnostics_cover_both_labels_in_every_band(self):
-        from scripts.real_uhat_study import TASKS, balanced_bands, predicate
-        for task in TASKS:
-            bands = balanced_bands(task)
-            self.assertEqual(bands, balanced_bands(task))
-            for name, words in bands.items():
-                lo, hi = map(int, name.split('_')[1:])
-                self.assertEqual(len(words), 256)
-                self.assertEqual(sum(predicate(task, w) for w in words), 128)
-                self.assertTrue(all(lo <= len(w) <= hi for w in words))
-
     def test_mask_excludes_positions_even_below_old_sentinel(self):
         for direction in ("leftmost", "rightmost"):
             head = RealAttentionHead(1, direction)

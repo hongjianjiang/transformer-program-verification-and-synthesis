@@ -5,7 +5,7 @@ and verification: `../rasp crasp --help`.
 
 ## Introduction
 
-This project provides tools for learning, synthesizing, and verifying C-RASP (Constraint-based Regular Automata Synthesis Programs) using simulated annealing and other stochastic local search techniques. C-RASP programs describe automata with constraints and are used for program synthesis, verification, and optimization. The code is written in Scala and uses the sbt build system.
+This project learns, synthesizes and verifies C-RASP programs (RASP with prefix counting, which corresponds to a class of softmax transformers) by simulated annealing over program syntax. The learners are written in Scala (sbt); the translation to Lustre for Kind2 is in `rasp-translation/` (Python).
 
 ---
 
@@ -13,7 +13,7 @@ This project provides tools for learning, synthesizing, and verifying C-RASP (Co
 
 1. **Enter the project:**
    ```sh
-   cd rasp-learning
+   cd crasp
    ```
 2. **Compile the code:**
    ```sh
@@ -27,6 +27,9 @@ This project provides tools for learning, synthesizing, and verifying C-RASP (Co
 ---
 
 ## Common Commands
+
+Programs under `./cegis/` are written by the learning runners below (the
+directory is empty in a fresh checkout); run, e.g., `optimize --targets dyck` first.
 
 ### Membership Query
 Test if a string is accepted by a C-RASP program:
@@ -169,11 +172,11 @@ for the other properties. See `rasp-translation/README.md` for details.
 
 ## Project Structure
 
-- `cegis/` — C-RASP automata files
+- `cegis/` — programs written by the learning runners (empty in a fresh checkout)
 - `examples/` — Example automata and test cases
 - `src/` — Scala source code
 - `rasp-translation/` — C-RASP to Lustre translation and Kind2 verification (Python)
-- `learned_*` — Output directories for learned automata
+- `learned_*/` — default output directories of `pl`, `optimize` and `cl` (empty in a fresh checkout)
 
 ---
 

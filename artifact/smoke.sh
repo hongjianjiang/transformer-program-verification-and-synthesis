@@ -35,6 +35,8 @@ for route in eldarica z3; do
   expect "PROVED" ./rasp crasp verify subset $L/crasp/anbn.crasp $L/crasp/dyck-1.crasp --route $route
   expect "NOT PROVED" ./rasp crasp verify subset $L/crasp/dyck1-depth-3.crasp $L/crasp/dyck1-depth-2.crasp --route $route
 done
+expect "PROVED" ./rasp crasp verify subset $L/crasp/dyck1-depth-2.crasp $L/crasp/dyck1-depth-3.crasp --route chc
+expect "NOT PROVED" ./rasp crasp verify subset $L/crasp/dyck1-depth-3.crasp $L/crasp/dyck1-depth-2.crasp --route kind2-ts
 
 echo "== learning"
 ./rasp brasp learn --data benchmarks/literature/data/tomita-1/train.csv --alphabet a,b --out /tmp/t1.brasp \
@@ -44,6 +46,10 @@ expect "PROVED" ./rasp brasp verify equivalent $L/brasp/tomita-1.brasp /tmp/t1.b
 echo "== reference programs agree with the ground truth"
 python3 benchmarks/literature/check.py tomita-4 dyck1-depth-2 anbn > /dev/null && echo "ok    check.py" \
   || { echo "FAIL  check.py"; fail=1; }
+
+echo "== paper numbers from the recorded results"
+if claims=$(python3 benchmarks/paper_claims.py 2>&1); then echo "ok    paper_claims.py: $(echo "$claims" | tail -1)"
+else echo "FAIL  paper_claims.py:"; echo "$claims"; fail=1; fi
 
 [ $fail = 0 ] && echo "smoke test passed" || echo "smoke test FAILED"
 exit $fail

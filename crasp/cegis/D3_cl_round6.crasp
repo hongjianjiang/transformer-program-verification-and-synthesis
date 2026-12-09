@@ -1,5 +1,0 @@
-ALPHABET: a b
-
-B1 = %2=1 & b
-C1 = 2
-Out = 2 <= #(a) & B1

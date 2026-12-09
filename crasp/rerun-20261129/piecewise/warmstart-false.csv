@@ -1,6 +1,0 @@
-target,ok,train_acc,eval_acc,learn_ms,program_size,timeout,seeded,fits_train
-piecewise-testtable-2,true,1.0,1.0,140756,175,false,false,true
-piecewise-testtable-3,false,0.0,0.0,0,0,true,false,false
-piecewise-testtable-4,false,0.0,0.0,0,0,true,false,false
-piecewise-testtable-8,false,0.0,0.0,0,0,true,false,false
-piecewise-testtable-10,false,0.0,0.0,0,0,true,false,false

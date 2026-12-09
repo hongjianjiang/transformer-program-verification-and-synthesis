@@ -248,5 +248,86 @@ class CliTests(unittest.TestCase):
             self.assertEqual(printed.getvalue().strip(), 'UNSUPPORTED')
 
 
+    def test_crasp_route_defaults_to_kind2_and_reaches_synthesis(self):
+        args = rasp.parser().parse_args(['crasp', 'verify', 'equivalent', 'a.crasp', 'b.crasp'])
+        self.assertEqual(args.route, 'kind2')
+        for route in ('chc', 'eldarica', 'z3'):
+            self.assertEqual(rasp.parser().parse_args(['crasp', 'verify', 'check', 'a.crasp', '--route', route]).route,
+                             route)
+        with tempfile.TemporaryDirectory() as directory:
+            data = Path(directory) / 'd.csv'
+            data.write_text('+,a\n-,b\n')
+            args = rasp.parser().parse_args(['crasp', 'synthesize', '--data', str(data), '--alphabet', 'a,b',
+                                             '--reference', 'ref.crasp', '--out', str(Path(directory) / 'o.crasp'),
+                                             '--route', 'chc'])
+            with patch.object(rasp, 'learn_command', return_value=['learner']), \
+                    patch.object(rasp.subprocess, 'run', return_value=rasp.subprocess.CompletedProcess([], 0, '', '')), \
+                    patch.object(rasp, 'verify_crasp', return_value=0) as verify, \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(rasp.synthesize(args), 0)
+            self.assertEqual(verify.call_args.args[0].route, 'chc')
+
+    def test_chc_route_verdicts_and_eldarica_witness(self):
+        with tempfile.TemporaryDirectory() as directory:
+            a, b = Path(directory) / 'a.crasp', Path(directory) / 'b.crasp'
+            a.write_text('ALPHABET: a b\nOut = CA = CB\nCA = #a\nCB = #b\n')
+            b.write_text('ALPHABET: a b\nOut = CA <= CB\nCA = #a\nCB = #b\n')
+            args = rasp.parser().parse_args(['crasp', 'verify', 'equivalent', str(a), str(b), '--route', 'chc'])
+            args.witness = None
+            answers = [('z3', 'sat\n', 0, 'PROVED'), ('z3', 'unknown\n', 3, 'UNKNOWN'),
+                       # State (len, #b) after the empty prefix; the query step reads b.
+                       ('eldarica', 'unsat\n\n0: FALSE -> 1\n1: Inv(0, 0)\n', 2, 'NOT PROVED')]
+            for solver, stdout, code, verdict in answers:
+                printed = io.StringIO()
+                done = rasp.subprocess.CompletedProcess([], 0, stdout, '')
+                with patch.object(rasp, 'race', return_value=(solver, done)) as race, \
+                        patch.object(rasp.shutil, 'which', side_effect=lambda exe: '/bin/' + exe), \
+                        contextlib.redirect_stdout(printed), contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(rasp.verify_crasp(args), code)
+                self.assertEqual(printed.getvalue().strip(), verdict)
+                self.assertEqual([name for name, _ in race.call_args.args[0]], ['z3', 'eldarica'])
+                self.assertIn('(set-logic HORN)', race.call_args.args[2])
+            self.assertEqual(args.witness, ['b'])
+
+    def test_race_returns_the_first_decided_answer_and_stops_the_rest(self):
+        python = rasp.sys.executable
+        slow_sat = [python, '-c', 'import time; time.sleep(1); print("sat")']
+        fast_unknown = [python, '-c', 'print("unknown")']
+        name, done = rasp.race([('u', fast_unknown), ('s', slow_sat)], 30, '', lambda out: 'sat' in out.split())
+        self.assertEqual((name, done.stdout.strip()), ('s', 'sat'))
+        hang = [python, '-c', 'import time; time.sleep(60)']
+        start = time.monotonic()
+        name, _ = rasp.race([('h', hang), ('s', [python, '-c', 'print("sat")'])], 30, '', lambda out: 'sat' in out)
+        self.assertEqual(name, 's')
+        self.assertLess(time.monotonic() - start, 20)
+        name, done = rasp.race([('u', fast_unknown)], 30, '', lambda out: False)
+        self.assertEqual(done.stdout.strip(), 'unknown')
+        with self.assertRaises(rasp.subprocess.TimeoutExpired):
+            rasp.race([('h', hang)], 1, '', lambda out: True)
+
+
+    def test_kind2_ts_route_sends_one_lustre_node_and_decodes_the_symbol_stream(self):
+        with tempfile.TemporaryDirectory() as directory:
+            a, b = Path(directory) / 'a.crasp', Path(directory) / 'b.crasp'
+            a.write_text('ALPHABET: a b\nOut = CA = CB\nCA = #a\nCB = #b\n')
+            b.write_text('ALPHABET: a b\nOut = CA <= CB\nCA = #a\nCB = #b\n')
+            args = rasp.parser().parse_args(['crasp', 'verify', 'equivalent', str(a), str(b), '--route', 'kind2-ts',
+                                             '--kind2', 'kind2'])
+            args.witness = None
+            xml = ('<Results><Property name="P"><Answer>falsifiable</Answer><CounterExample><Node name="top">'
+                   '<Stream name="S" type="int" class="input"><Value instant="0">0</Value>'
+                   '<Value instant="1">1</Value><Value instant="2">1</Value></Stream></Node></CounterExample>'
+                   '</Property></Results>')
+            done = rasp.subprocess.CompletedProcess([], 0, xml, '')
+            printed = io.StringIO()
+            with patch.object(rasp, 'run_limited', return_value=done) as run, \
+                    patch.object(rasp.shutil, 'which', side_effect=lambda exe: None if exe == 'z3' else '/bin/' + exe), \
+                    contextlib.redirect_stdout(printed), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(rasp.verify_crasp(args), 2)
+            self.assertIn('node top (S: int)', run.call_args.kwargs['input'])
+            self.assertEqual(printed.getvalue().strip(), 'NOT PROVED')
+            self.assertEqual(args.witness, ['a', 'b', 'b'])
+
+
 if __name__ == '__main__':
     unittest.main()

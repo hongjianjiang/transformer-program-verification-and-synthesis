@@ -1,6 +1,0 @@
-ALPHABET: a b
-
-B1 = 1 <= #(a)
-C1 = 4
-Out = #(a) < #(B1)
-

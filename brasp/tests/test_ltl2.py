@@ -3,15 +3,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from ltl2.ast import *
-from ltl2.eval import accepts
-from ltl2.parser import parse
-from ltl2.print import ascii
-from ltl2.eliminate import eliminate
-from ltl2.pltl import eval_pltl
-from ltl2.dfa import compile_dfa, minimize
-from ltl2.build import build
-from ltl2.families.core import core_benchmarks
+from ltl2_generator.ast import *
+from ltl2_generator.eval import accepts
+from ltl2_generator.parser import parse
+from ltl2_generator.print import ascii
+from ltl2_generator.eliminate import eliminate
+from ltl2_generator.pltl import eval_pltl
+from ltl2_generator.dfa import compile_dfa, minimize
+from ltl2_generator.build import build
+from ltl2_generator.families.core import core_benchmarks
 
 
 class Ltl2Tests(unittest.TestCase):

@@ -17,6 +17,7 @@ target/
 project/project/
 
 # Scratch output from solver runs
+.chc-tmp/
 *.history
 cnf.dimacs*
 brasp/tmp/
@@ -34,6 +35,21 @@ brasp/results/**
 !brasp/results/**/*.sh
 brasp/results/**/logs/
 brasp/results/**/inputs/
+# Route comparison of the 10-page paper (Fig. 2): per-run records and the instance lists
+# that brasp/scripts/rerun_figure2.sh reads. The 194 MB of generated inputs are not
+# tracked; see artifact/route-inputs.sha256 and artifact/pack_route_inputs.sh.
+!brasp/results/figure2_rerun_20261117/instances.tsv
+!brasp/results/figure2_rerun_20261117/reference.jsonl
+!brasp/results/figure2_rerun_20261117/machine*.txt
+!brasp/results/figure2_rerun_20261117/*/rep*.jsonl
+!brasp/results/figure2_rerun_20261117/*/decided_rep1.tsv
+brasp/results/figure2_rerun_20261117/superseded_*/
+!brasp/results/nusmv_figure3_20260923/instances.tsv
+!brasp/results/nusmv_figure3_20260923/reference.jsonl
+!brasp/results/alphabet_1k_3k_20260924/instances.tsv
+!brasp/results/alphabet_1k_3k_20260924/reference.jsonl
+!brasp/results/eq_family_20260924/instances.tsv
+!brasp/results/elim_cover_20260924/reference.jsonl
 
 # Unrelated paper draft (not part of the tool)
 brasp/circuit/

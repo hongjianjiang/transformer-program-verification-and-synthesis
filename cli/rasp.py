@@ -91,6 +91,9 @@ def parser():
         synth.add_argument('--unknown-retries', type=nonnegative, default=2,
                            help='after an UNKNOWN verification, learn again with the next seed at most this '
                                 'many times before giving up (default 2; 0 stops at the first UNKNOWN)')
+        synth.add_argument('--no-counterexamples', action='store_true',
+                           help='ablation: never add a counterexample to the samples, so that every round '
+                                'only changes the seed (reseed-only baseline for the synthesis loop)')
         if language == 'brasp':
             synth.add_argument('--slots', type=positive, default=6)
             synth.add_argument('--depth', type=nonnegative, default=2)
@@ -876,6 +879,8 @@ def synthesize(args):
                         print(f'UNKNOWN: verification inconclusive in {unknown} round(s)')
                         return 3
                     continue  # same samples, next seed
+                if getattr(args, 'no_counterexamples', False):
+                    continue  # ablation: the counterexample is logged but not added; next seed
                 if witness is None:
                     raise RuntimeError('verification refuted the program but no counterexample word was recovered')
                 line = f"{record['label']},{''.join(witness)}"

@@ -14,7 +14,9 @@ for each route (default eldarica and z3, run one after the other, so each time
 is one solver's own). The recorded Kind2 verdict is kept next to them, under
 kind2_recorded, so that a rerun of the kind2 route does not overwrite it.
 Writes <out>/learned.jsonl and <out>/synth.jsonl; an existing line for the same
-program is kept, so an interrupted run resumes.
+program is kept, so an interrupted run resumes. Without --sweep only synth.jsonl
+is written; --outcomes UNKNOWN restricts it to the runs whose last check was
+undecided (as for the reseed-only ablation, ablation-reseed-20261208/chc).
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -92,17 +94,21 @@ def backfill_recorded(path, jobs):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument('--sweep', type=Path, required=True)
+    p.add_argument('--sweep', type=Path, help='learning sweep (omit to skip the learned programs)')
     p.add_argument('--synth', type=Path, required=True)
+    p.add_argument('--outcomes', nargs='+',
+                   help='only synthesis runs with these outcomes, e.g. UNKNOWN (default: all)')
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--routes', nargs='+', default=['eldarica', 'z3'])
     p.add_argument('--timeout', type=int, default=120)
     p.add_argument('--jobs', type=int, default=2)
     args = p.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
-    for name, jobs in (('learned', learned_jobs(args.sweep)), ('synth', synth_jobs(args.synth))):
+    synth = [j for j in synth_jobs(args.synth) if not args.outcomes or j['outcome'] in args.outcomes]
+    for name, jobs in (('learned', list(learned_jobs(args.sweep)) if args.sweep else None), ('synth', synth)):
+        if jobs is None:
+            continue
         path = args.out / f'{name}.jsonl'
-        jobs = list(jobs)
         if path.exists():
             backfill_recorded(path, jobs)
         done = {json.loads(l)['program'] for l in path.read_text().splitlines() if l.strip()} if path.exists() else set()

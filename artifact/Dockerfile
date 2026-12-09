@@ -5,7 +5,7 @@
 #   docker run --rm -it raspv bash artifact/smoke.sh      # ~5 minutes
 #
 # Included solvers: ABC (submodule commit), Kind2 v3.0.0 (release binary) with
-# Z3, Eldarica 2.1 (release jar), Aalta (submodule, patched for current compilers), NuSMV 2.7.1 (release
+# Z3 (pinned z3-solver wheel), Eldarica 2.1 (release jar), Aalta (submodule, patched for current compilers), NuSMV 2.7.1 (release
 # binary). Not included: BLACK, Lisa and Lydia (routes black / lisa / lydia),
 # whose build (brasp/scripts/ltlf_solvers/install.sh) needs Spot, MONA, CUDD
 # and a C++20 LLVM toolchain; those routes report an error in the container.
@@ -15,11 +15,13 @@ ENV DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
 RUN apt-get update && apt-get install -y --no-install-recommends \
       openjdk-21-jdk-headless python3 python3-pip git make gcc g++ bison flex \
       zlib1g-dev libreadline-dev curl ca-certificates xz-utils patch \
-      z3 libxml2 libedit2 libgmp10 \
+      libxml2 libedit2 libgmp10 \
     && rm -rf /var/lib/apt/lists/*
 RUN curl -fsSL https://github.com/sbt/sbt/releases/download/v1.12.0/sbt-1.12.0.tgz | tar xz -C /opt \
     && ln -s /opt/sbt/bin/sbt /usr/local/bin/sbt
-RUN pip3 install --break-system-packages lark==1.3.1
+# Z3 for Kind2 and the Horn-clause routes: the z3-solver wheel installs the z3 binary on PATH.
+ARG Z3_VERSION=4.15.4.0
+RUN pip3 install --break-system-packages lark==1.3.1 numpy==1.26.4 z3-solver==${Z3_VERSION} && z3 --version
 
 WORKDIR /rasp
 COPY . /rasp

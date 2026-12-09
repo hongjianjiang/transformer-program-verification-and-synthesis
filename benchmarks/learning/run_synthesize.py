@@ -46,6 +46,9 @@ def main():
     p.add_argument('--timeout', type=int, default=4 * 3600, help='seconds per synthesize run')
     p.add_argument('--results', type=Path, required=True)
     p.add_argument('--programs', type=Path)
+    p.add_argument('--no-counterexamples', action='store_true',
+                   help='ablation: run the same loop without adding counterexamples (every round only '
+                        'changes the seed)')
     args = p.parse_args()
     manifest = json.loads((args.data / 'manifest.json').read_text())
     languages = args.languages or sorted(manifest['languages'])
@@ -71,6 +74,8 @@ def main():
                            '--reference', str(reference), '--out', str(program), '--log', str(log),
                            '--seed', str(seed), '--iters', str(args.iters), '--restarts', str(args.restarts),
                            '--rounds', str(args.rounds), '--timeout', str(args.verify_timeout)]
+                    if args.no_counterexamples:
+                        cmd.append('--no-counterexamples')
                     start = time.monotonic()
                     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
                                             start_new_session=True)
@@ -90,7 +95,8 @@ def main():
                               'seconds': round(time.monotonic() - start, 2),
                               'first_round': rounds[0] if rounds else None, 'log': rounds,
                               'reference': str(reference.relative_to(ROOT)), 'tail': tail,
-                              'iters': args.iters, 'restarts': args.restarts, 'train_words': len(rows[:args.train_size])}
+                              'iters': args.iters, 'restarts': args.restarts, 'train_words': len(rows[:args.train_size]),
+                              'no_counterexamples': args.no_counterexamples}
                     out.write(json.dumps(record) + '\n')
                     out.flush()
                     print(f"{lang:24} {learner} s{seed} {outcome:10} rounds={len(rounds)} "

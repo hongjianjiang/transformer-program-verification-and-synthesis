@@ -17,6 +17,8 @@ nusmv/
 benchmarks/literature/data/
 benchmarks/literature/results/work/
 benchmarks/learning/flare/*/
+# Docker drops the trailing slash above, so the pattern also matches files; keep the manifest.
+!benchmarks/learning/flare/manifest.json
 brasp/results/**/logs/
 brasp/results/**/artifacts/
 brasp/tmp/

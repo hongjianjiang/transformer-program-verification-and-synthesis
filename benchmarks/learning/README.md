@@ -153,8 +153,8 @@ python3 benchmarks/learning/summarize.py --data benchmarks/learning/classic resu
 
 ## C-RASP: seeded and unseeded
 
-The C-RASP passive-learning table in `crasp/result.md` comes from `RunPL`,
-where 13 of 30 targets start from a hand-written seed program. `RunPL` now
+The C-RASP passive-learning benchmark `RunPL` starts 14 of its 30 targets
+from a hand-written seed program. `RunPL` now
 takes `--warmStart false` and writes `seeded` and `fits_train` columns (its
 `ok` column only says a program was returned). `run_crasp_seeding.py` runs
 the seeded targets both ways, one JVM per target with a hard time limit
@@ -164,6 +164,8 @@ the seeded targets both ways, one JVM per target with a hard time limit
 ```sh
 python3 benchmarks/learning/run_crasp_seeding.py --timeout 300 --out benchmarks/learning/results/crasp_seeding
 ```
+
+The paper's numbers are in `results/crasp_seeding-20261206/`.
 
 ## Reproducing the paper tables
 

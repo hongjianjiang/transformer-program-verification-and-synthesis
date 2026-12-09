@@ -1,6 +1,0 @@
-ALPHABET: a b
-
-B1 = #(a) <= #(b)
-C1 = 5
-Out = B1
-

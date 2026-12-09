@@ -218,99 +218,42 @@ added independently.
 \begin{figure}[t]
 \centering
 \resizebox{\linewidth}{!}{%
-\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=1.4mm]},
-  box/.style={draw=black!70, fill=white, rounded corners=2pt, align=center,
-              inner sep=2pt, minimum height=7mm, text width=#1},
-  box/.default=2.0cm,
-  ext/.style={box=#1, fill=black!12},
-  ext/.default=1.8cm,
-  main/.style={box=#1, draw=blue!65!black, fill=blue!10, very thick},
-  main/.default=2.0cm,
-  flow/.style={->, black!70},
-  alt/.style={->, black!45},
-  over/.style={preaction={draw=white, line width=2.2pt}},
-  route/.style={->, blue!65!black, very thick},
-  lane/.style={draw=black!20, fill=black!3, rounded corners=4pt},
-  head/.style={font=\scriptsize\itshape, text=black!55, align=center, anchor=south}]
-% column headers (one per layer)
-\node[head] at (3.0,0.0) {front end\\(learn, evaluate)};
-\node[head] at (6.0,0.0) {reduce to\\emptiness};
-\node[head] at (8.8,0.0) {intermediate\\form};
-\node[head] at (11.85,0.0) {back end};
-\node[head] at (14.3,0.0) {verdict};
-% lanes
-\draw[lane] (1.0,-0.1) rectangle (12.95,-2.6);
-\draw[lane] (1.0,-2.8) rectangle (12.95,-4.15);
-\node[anchor=north west, font=\scriptsize\bfseries, inner sep=2pt] at (1.0,-0.1) {\brasp};
-\node[anchor=north west, font=\scriptsize\bfseries, inner sep=2pt] at (1.0,-2.8) {\crasp};
-% input
-\node[align=center] (w) at (0.35,-2.7) {labelled\\ words\\[2pt] \texttt{+,w}\\ \texttt{-,w}};
-% B-RASP lane
-\node[box] (lb) at (2.25,-1.35) {local search,\\ balanced error};
-\node[box=0.8cm] (pb) at (4.0,-1.35) {$P$};
-\node[box=2.2cm] (rb) at (6.0,-1.35) {$P$, $P\setminus R$, $P\mathbin{\triangle}R$\\ + empty word};
-\node[main=2.3cm] (ir1) at (8.8,-0.75) {2LTL $\to$ AIGER\\ (keeps $i$, $j$)};
-\node[box=2.3cm] (ir2) at (8.8,-1.95) {eliminate $j$:\\ LTL, LTLf, SMV};
-\node[ext, minimum height=5.5mm] (abc) at (11.85,-0.7) {ABC (PDR)};
-\node[ext, minimum height=5.5mm] (nusmv) at (11.85,-1.35) {NuSMV};
-\node[ext, minimum height=6.5mm] (ltlf) at (11.85,-2.05) {Aalta, Lydia,\\ Lisa, BLACK};
-% C-RASP lane
-\node[box] (lc) at (2.25,-3.45) {annealing~\cite{jiang2026synthesis},\\ acyclic};
-\node[box=0.8cm] (pc) at (4.0,-3.45) {$P$};
-\node[box=2.2cm] (rc) at (6.0,-3.45) {$P\setminus R$, $P\mathbin{\triangle}R$,\\ $P\cap R$, $\overline{P}$};
-\node[main=2.3cm, minimum height=5.5mm] (ir3) at (8.8,-3.15) {Lustre~\cite{jiang2026synthesis}};
-\node[box=2.3cm, minimum height=5.5mm] (ir4) at (8.8,-3.8) {Horn clauses};
-\node[ext, minimum height=5.5mm] (k2) at (11.85,-3.15) {Kind2 + Z3};
-\node[ext, minimum height=5.5mm] (chc) at (11.85,-3.8) {Eldarica, Z3};
-% user-supplied reference / specification
-\node[inner sep=1pt] (R) at (5.3,-0.45) {$R$};
-\draw[flow] (R) -- (R|-rb.north);
-\node[inner sep=1pt] (R2) at (5.3,-4.45) {$R$};
-\draw[flow] (R2) -- (R2|-rc.south);
-% verdict
-\node[box=2.15cm, minimum height=3.85cm] (v) at (14.3,-2.1)
-  {\textcolor{green!45!black}{\textbf{PROVED}}\\ exit 0\\[6pt] \textcolor{red!65!black}{\textbf{NOT PROVED}}\\ + witness word\\ exit 2\\[6pt] \textcolor{orange!75!black}{\textbf{UNKNOWN}}\\ timeout, exit 3};
-% input arrows
-\draw[flow] (w.north) |- (lb.west);
-\draw[flow] (w.south) |- (lc.west);
-% B-RASP flow
-\draw[flow] (lb) -- (pb);
-\draw[flow] (pb) -- (rb);
-\draw[route] (rb.east) -- ++(0.2,0) |- (ir1.west);
-\draw[alt] ([xshift=0.2cm]rb.east) |- (ir2.west);
-% IR -> back ends: the circuit goes to ABC (default) and NuSMV; eliminating j feeds all three
-\draw[route] ([yshift=0.5mm]ir1.east) -- ([yshift=0.5mm]ir1.east-|abc.west);
-\draw[alt] ([yshift=1.5mm]ir2.east) -- ++(0.75,0) coordinate (bus) |- ([yshift=-1.5mm]abc.west);
-\draw[alt] (bus) |- ([yshift=-1mm]nusmv.west);
-\draw[alt] ([yshift=-1mm]ir2.east) -- ([yshift=-1mm]ir2.east-|ltlf.west);
-\draw[alt, over] ([yshift=-2.5mm]ir1.east) -- ++(0.3,0) |- ([yshift=1mm]nusmv.west);
-\fill[black!45] (bus|-nusmv.west) ++(0,-1mm) circle (0.7pt);
-\foreach \n in {abc, nusmv, ltlf} \draw[flow] (\n.east) -- (\n.east-|v.west);
-% C-RASP flow
-\draw[flow] (lc) -- (pc);
-\draw[flow] (pc) -- (rc);
-\draw[route] (rc.east) -- ++(0.2,0) |- (ir3.west);
-\draw[alt] ([xshift=0.2cm]rc.east) |- (ir4.west);
-\draw[route] (ir3) -- (k2);
-\draw[alt] ([yshift=-1mm]ir4.east) -- ([yshift=-1mm]ir4.east-|chc.west);
-\draw[alt, over] ([yshift=1.5mm]ir4.east) -- ++(0.3,0) |- ([yshift=-1mm]k2.west);
-\foreach \n in {k2, chc} \draw[flow] (\n.east) -- (\n.east-|v.west);
-% legend
-\node[box=3mm, minimum height=2.5mm, inner sep=0] (l1) at (1.2,-4.85) {};
-\node[anchor=west] at (l1.east) {\tool component};
-\node[ext=3mm, minimum height=2.5mm, inner sep=0] (l2) at (4.4,-4.85) {};
-\node[anchor=west] at (l2.east) {external solver};
-\draw[route] (7.3,-4.85) -- ++(0.5,0) node[anchor=west, black] {default route};
-\draw[alt] (10.4,-4.85) -- ++(0.5,0) node[anchor=west, black] {\texttt{-{}-route} alternatives};
+\begin{tikzpicture}[>={Stealth[length=1.5mm]}, font=\footnotesize,
+  box/.style={draw, rounded corners=3pt, align=center, inner sep=3pt, minimum height=6mm},
+  io/.style={box, font=\footnotesize\bfseries},
+  group/.style={draw, rounded corners=4pt},
+  lbl/.style={font=\scriptsize, inner sep=2pt}]
+\draw[group] (2.05,0.3) rectangle (11.5,-3.1);
+\node[anchor=north west, font=\small] at (2.05,0.3) {\textsf{RASPV}};
+\draw[group] (2.25,-0.15) rectangle (11.3,-1.0);
+\node[anchor=west] at (2.3,-0.575) {\textbf{Learners} (simulated annealing)};
+\node[box, minimum width=1.6cm] (lb) at (8.3,-0.575) {\brasp};
+\node[box, minimum width=1.6cm] (lc) at (10.25,-0.575) {\crasp};
+\node[box, text width=2.6cm, minimum height=8.5mm] (enc1) at (3.54,-2.3) {2LTL $\to$ circuit,\\ LTL, LTLf};
+\node[box, text width=1.9cm, minimum height=8.5mm] (red) at (7.07,-2.3) {Reduction to\\ emptiness};
+\node[box, text width=2.0cm, minimum height=8.5mm] (enc2) at (10.3,-2.3) {Lustre,\\ Horn clauses};
+\node[io] (data) at (0.85,-0.575) {Labelled\\ words};
+\node[io] (spec) at (0.85,-1.5) {Reference\\ $\boldsymbol{R}$};
+\node[box, text width=2.0cm] (out) at (12.9,-2.0)
+  {\textbf{Verdict}\\[2pt]{\scriptsize PROVED}\\ {\scriptsize NOT~PROVED}\\ {\scriptsize UNKNOWN}};
+\node[box, minimum width=4.5cm, minimum height=6.5mm, anchor=north, font=\footnotesize\bfseries] (s1) at (4.3,-4.1) {Hardware and LTLf Solvers};
+\node[box, minimum width=4.5cm, minimum height=6.5mm, anchor=north, font=\footnotesize\bfseries] (s2) at (9.25,-4.1) {Lustre and Horn Solvers};
+\draw[->] (data.east) -- (2.25,-0.575);
+\draw[->, rounded corners=6pt] (spec.east) -- (6.75,-1.5) -- (6.75,-2.3|-red.north);
+\draw[->] (7.4,-1.0) -- node[lbl, right] {program $P$} (7.4,-2.3|-red.north);
+\draw[->] (red) -- node[lbl, above] {\brasp} (enc1);
+\draw[->] (red) -- node[lbl, above] {\crasp} (enc2);
+\draw[->] (11.5,-2.3) -- (11.5,-2.3-|out.west);
+\foreach \e/\s/\q in {enc1/s1/{AIGER, SMV, LTLf}, enc2/s2/{Lustre, SMT-LIB}} {
+  \draw[->] ([xshift=-1.5mm]\e.south) -- node[lbl, left] {\q} ([xshift=-1.5mm]\e.south|-\s.north);
+  \draw[<-] ([xshift=1.5mm]\e.south) -- node[lbl, right] {verdict, witness} ([xshift=1.5mm]\e.south|-\s.north);
+}
 \end{tikzpicture}}%
-\caption{Architecture of \tool. Front ends (one lane per dialect) produce a program
-$P$; a reference or specification $R$ may be supplied by the user. Every question
-is reduced to emptiness of one bad program, which is compiled into an intermediate
-form and decided by a back end (ABC~\cite{abc}, NuSMV~\cite{nusmv},
-Aalta~\cite{aalta}, Lydia~\cite{degiacomo2021lydia}, Lisa~\cite{bansal2020lisa},
-BLACK~\cite{geatti2019black}, Kind2~\cite{kind2} with Z3~\cite{demoura2008z3}, Eldarica~\cite{eldarica},
-Z3's Spacer~\cite{spacer}); all routes
-report the same three verdicts and exit codes.}\label{fig:arch}
+\caption{Architecture of \tool. A learner produces a program $P$ from labelled
+words, and the user may supply a reference or specification $R$. Every question is
+reduced to emptiness of one bad program, which is encoded for a hardware, LTLf,
+Lustre or Horn-clause back end. All routes report the same three verdicts and exit
+codes.}\label{fig:arch}
 \end{figure}
 
 \paragraph{Front ends.} A front end implements one RASP dialect: a parser, a

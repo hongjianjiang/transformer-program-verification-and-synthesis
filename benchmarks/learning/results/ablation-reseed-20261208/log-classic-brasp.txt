@@ -1,0 +1,55 @@
+a-before-b               brasp s1 PROVED     rounds=1 cex=[] 3.98s
+a-before-b               brasp s2 PROVED     rounds=1 cex=[] 2.74s
+a-before-b               brasp s3 PROVED     rounds=1 cex=[] 2.26s
+a-before-b               brasp s4 PROVED     rounds=1 cex=[] 2.48s
+a-before-b               brasp s5 PROVED     rounds=1 cex=[] 1.39s
+a-star-b-star            brasp s1 PROVED     rounds=1 cex=[] 6.52s
+a-star-b-star            brasp s2 PROVED     rounds=1 cex=[] 26.21s
+a-star-b-star            brasp s3 PROVED     rounds=1 cex=[] 16.8s
+a-star-b-star            brasp s4 PROVED     rounds=1 cex=[] 6.97s
+a-star-b-star            brasp s5 PROVED     rounds=1 cex=[] 6.49s
+contains-ab              brasp s1 PROVED     rounds=1 cex=[] 3.7s
+contains-ab              brasp s2 PROVED     rounds=1 cex=[] 3.3s
+contains-ab              brasp s3 PROVED     rounds=1 cex=[] 4.64s
+contains-ab              brasp s4 PROVED     rounds=1 cex=[] 3.98s
+contains-ab              brasp s5 PROVED     rounds=1 cex=[] 5.39s
+contains-aba             brasp s1 PROVED     rounds=1 cex=[] 46.56s
+contains-aba             brasp s2 PROVED     rounds=1 cex=[] 14.3s
+contains-aba             brasp s3 PROVED     rounds=1 cex=[] 12.76s
+contains-aba             brasp s4 PROVED     rounds=2 cex=['aba'] 47.27s
+contains-aba             brasp s5 PROVED     rounds=1 cex=[] 7.25s
+contains-abc             brasp s1 PROVED     rounds=1 cex=[] 7.94s
+contains-abc             brasp s2 PROVED     rounds=1 cex=[] 46.08s
+contains-abc             brasp s3 PROVED     rounds=4 cex=['abc', 'abc', 'abc'] 134.93s
+contains-abc             brasp s4 PROVED     rounds=3 cex=['abc', 'abc'] 82.71s
+contains-abc             brasp s5 PROVED     rounds=2 cex=['abc'] 47.55s
+ends-ab                  brasp s1 PROVED     rounds=1 cex=[] 1.45s
+ends-ab                  brasp s2 PROVED     rounds=1 cex=[] 1.64s
+ends-ab                  brasp s3 PROVED     rounds=1 cex=[] 1.19s
+ends-ab                  brasp s4 PROVED     rounds=1 cex=[] 1.15s
+ends-ab                  brasp s5 PROVED     rounds=1 cex=[] 1.6s
+starts-ab                brasp s1 PROVED     rounds=1 cex=[] 5.02s
+starts-ab                brasp s2 PROVED     rounds=5 cex=['ab', 'ab', 'ab', 'ab'] 102.05s
+starts-ab                brasp s3 PROVED     rounds=4 cex=['ab', 'ab', 'ab'] 82.19s
+starts-ab                brasp s4 PROVED     rounds=3 cex=['ab', 'ab'] 58.54s
+starts-ab                brasp s5 PROVED     rounds=2 cex=['ab'] 33.72s
+tomita-1                 brasp s1 PROVED     rounds=1 cex=[] 1.85s
+tomita-1                 brasp s2 PROVED     rounds=1 cex=[] 4.17s
+tomita-1                 brasp s3 PROVED     rounds=1 cex=[] 1.45s
+tomita-1                 brasp s4 PROVED     rounds=1 cex=[] 1.3s
+tomita-1                 brasp s5 PROVED     rounds=1 cex=[] 1.19s
+tomita-2                 brasp s1 PROVED     rounds=2 cex=['aba'] 17.5s
+tomita-2                 brasp s2 PROVED     rounds=1 cex=[] 5.94s
+tomita-2                 brasp s3 PROVED     rounds=1 cex=[] 9.02s
+tomita-2                 brasp s4 PROVED     rounds=1 cex=[] 6.13s
+tomita-2                 brasp s5 PROVED     rounds=4 cex=['bba', 'bba', 'bba'] 41.87s
+tomita-4                 brasp s1 PROVED     rounds=1 cex=[] 9.51s
+tomita-4                 brasp s2 PROVED     rounds=2 cex=[''] 79.62s
+tomita-4                 brasp s3 PROVED     rounds=1 cex=[] 34.92s
+tomita-4                 brasp s4 PROVED     rounds=1 cex=[] 28.97s
+tomita-4                 brasp s5 PROVED     rounds=2 cex=[''] 69.71s
+tomita-7                 brasp s1 PROVED     rounds=5 cex=['', '', '', ''] 181.0s
+tomita-7                 brasp s2 PROVED     rounds=4 cex=['', '', ''] 153.88s
+tomita-7                 brasp s3 PROVED     rounds=3 cex=['', ''] 111.79s
+tomita-7                 brasp s4 PROVED     rounds=2 cex=[''] 74.32s
+tomita-7                 brasp s5 PROVED     rounds=1 cex=[] 33.47s

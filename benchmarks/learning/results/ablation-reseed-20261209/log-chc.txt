@@ -1,0 +1,6 @@
+synth: 5 to check, 0 already done
+synth anbn s4: recorded kind2 UNKNOWN, eldarica PROVED (30.6s), z3 UNKNOWN (120.62s)
+synth dyck-1 s1: recorded kind2 UNKNOWN, eldarica PROVED (23.45s), z3 PROVED (0.96s)
+synth dyck-1 s2: recorded kind2 UNKNOWN, eldarica PROVED (19.93s), z3 PROVED (0.73s)
+synth dyck-1 s3: recorded kind2 UNKNOWN, eldarica PROVED (19.14s), z3 PROVED (0.68s)
+synth dyck-1 s4: recorded kind2 UNKNOWN, eldarica PROVED (18.94s), z3 PROVED (0.73s)

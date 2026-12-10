@@ -6,7 +6,7 @@
 #   LIMIT=2 REPS=1 TIMEOUT=60 bash scripts/rerun_figure2.sh /tmp/smoke   # quick smoke test
 #
 # 102 instances (results/{nusmv_figure3_20260923,alphabet_1k_3k_20260924,
-# eq_family_20260924}/instances.tsv), 8 engines, REPS independent passes per
+# eq_family_20260924}/instances.tsv), 10 engines, REPS independent passes per
 # engine (pass 1 runs every instance; later passes re-time only what that engine
 # decided in pass 1 unless REPEAT_UNDECIDED=1), TIMEOUT seconds end to end per run,
 # larger family members skipped after a timeout or size limit within a pass.
@@ -116,6 +116,11 @@ run_engines() {
   wait_lanes
   engine elim-nusmv-bmc "python3 scripts/nusmv_baseline.py --manifest \$MAN --nusmv $NUSMV --jar $JAR --engine bmc \
       --repetitions 1 --heap $HEAP $COMMON --out \$REC" &
+  wait_lanes
+  # Added 2026-12-09: the two remaining LTLf solvers (binaries in ~/opt/ltlf-solvers/prefix/bin).
+  engine lydia "python3 scripts/ltlf_solver_baseline.py \$INS --jar $JAR --solver lydia --repetitions 1 $COMMON --out \$REC" &
+  wait_lanes
+  engine black "python3 scripts/ltlf_solver_baseline.py \$INS --jar $JAR --solver black --repetitions 1 --witness $COMMON --out \$REC" &
   wait
 }
 wait_lanes() { while [ "$(jobs -rp | wc -l)" -ge "$LANES" ]; do sleep 5; done; }

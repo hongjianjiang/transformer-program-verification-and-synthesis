@@ -13,11 +13,12 @@ paper that changes a number fails here too. Exits 0 if all claims hold, 1 if not
 Sources (all under benchmarks/ or brasp/results/):
   Fig. 2 (routes)         brasp/results/figure2_rerun_20261117 (rerun_figure2.sh, make-routes-cactus.py)
   C-RASP references       literature/results/pairs.jsonl, literature/results/scaling/kind2.jsonl
-  Table 1 (C-RASP routes) learning/results/chc-20261206b (via learning/crasp_routes_table.py)
-  Table 2, round 1        learning/results/full-20261127 (B), nopast-20261203 (C), chc-20261206b,
+  Table 1 (C-RASP routes) learning/results/chc-20261209 (via learning/crasp_routes_table.py)
+  Table 2, round 1        learning/results/full-20261127 (B), nopast-20261203 (C), chc-20261209,
                           literature/results/learning-20261203.jsonl, literature/results/chc-20261206.jsonl
-  Table 2, final          learning/results/synth-20261128 (B), synth-20261203/paper-input (C),
-                          ablation-reseed-20261208 (Seed), chc-20261206b + ablation-reseed-20261208/chc (Horn)
+  Table 2, final          learning/results/synth-20261128 (B), synth-20261209 (C),
+                          ablation-reseed-20261208 (Seed, B), ablation-reseed-20261209 (Seed, C),
+                          chc-20261209 + ablation-reseed-20261209/chc (Horn)
   Testing baseline        learning/results/shortest-errors-20261208.jsonl,
                           literature/results/witness_lengths-20261203.jsonl
   Tool-chain bugs         brasp/results/uhat_empty_word_audit.{md,csv}
@@ -68,7 +69,7 @@ def benchmarks():
     claim('Benchmarks', 'B-RASP verification instances', len(tasks), 102, '102 instances from 10 parameterized families')
     claim('Benchmarks', 'families', len({t.split('__')[0] for t in tasks}), 10)
     claim('Benchmarks', 'largest size parameter', max(int(t.split('__')[1]) for t in tasks), 64000,
-          'size parameters of up to 64{,}000')
+          '(up to 64{,}000)')
     flare = json.loads((LEARN / 'flare/manifest.json').read_text())['languages']
     classic = json.loads((LEARN / 'classic/manifest.json').read_text())['languages']
     claim('Benchmarks', 'FLaRe languages', len(flare), 18, 'the 18 languages of the FLaRe benchmark')
@@ -88,7 +89,7 @@ def benchmarks():
 
 ROUTES = {'direct-abc': 'D + ABC', 'elim-abc': 'E + ABC', 'direct-nusmv': 'D + NuSMV BDD',
           'circuit-nusmv-kind': 'D + NuSMV k-ind.', 'aalta': 'E + Aalta', 'elim-nusmv-bdd': 'E + NuSMV BDD',
-          'lisa': 'E + Lisa', 'elim-nusmv-bmc': 'E + NuSMV BMC'}
+          'lisa': 'E + Lisa', 'elim-nusmv-bmc': 'E + NuSMV BMC', 'black': 'E + BLACK', 'lydia': 'E + Lydia'}
 
 
 def routes():
@@ -105,14 +106,16 @@ def routes():
                            and passes[0].get(n, {}).get('status') in ('empty', 'nonempty')}
         first[engine] = {names[n]: r.get('status') for n, r in passes[0].items() if n in names}
     counts = {e: len(d) for e, d in decided.items()}
-    claim('Fig. 2', 'decided by D + ABC', counts['direct-abc'], 99, 'the direct circuit with ABC decides 99')
-    claim('Fig. 2', 'decided by E + ABC', counts['elim-abc'], 97, 'against 97 for ABC after elimination')
-    others = [c for e, c in counts.items() if e not in ('direct-abc', 'elim-abc')]
-    claim('Fig. 2', 'fewest decided, other routes', min(others), 46, 'between 46 and 83 for the other routes')
-    claim('Fig. 2', 'most decided, other routes', max(others), 83)
+    claim('Fig. 2', 'decided by D + ABC', counts['direct-abc'], 99, 'the direct circuit decides 99 instances with ABC')
+    claim('Fig. 2', 'decided by D + NuSMV BDD', counts['direct-nusmv'], 83, "and 83 with NuSMV's BDDs")
+    claim('Fig. 2', 'decided by E + ABC, E + NuSMV BDD', (counts['elim-abc'], counts['elim-nusmv-bdd']), (97, 54),
+          'against 97 and 54 after elimination')
+    others = [c for e, c in counts.items() if e not in ('direct-abc', 'elim-abc', 'direct-nusmv', 'elim-nusmv-bdd')]
+    claim('Fig. 2', 'fewest and most decided, other routes', (min(others), max(others)), (46, 76),
+          'between 46 and 76')
     claim('Abstract', 'D + ABC decides 99 of 102', counts['direct-abc'], 99, 'decides 99 of 102 \\brasp benchmark')
     claim('Introduction', 'at most 97 for the eliminating routes',
-          max(c for e, c in counts.items() if e.startswith(('elim', 'aalta', 'lisa'))), 97, 'at most 97 for the routes')
+          max(c for e, c in counts.items() if e.startswith(('elim', 'aalta', 'lisa', 'lydia', 'black'))), 97, 'at most 97 for the routes')
     union = set().union(*decided.values())
     claim('Fig. 2', 'instances decided by at least one route', len(union), 100,
           'together they decide 100 instances')
@@ -140,11 +143,10 @@ def routes():
           'the same largest instance in eight of the ten families')
     others = [e for e in decided if e != 'direct-abc']
     claim('Fig. 2', 'equivalence: largest k decided by any route but the direct circuit with ABC',
-          max(largest(e, 'eq') or 0 for e in others), 13, 'only the direct circuit decides equivalence beyond $k=13$')
+          max(largest(e, 'eq') or 0 for e in others), 13)
     claim('Fig. 2', 'equivalence: instances decided by the direct circuit',
           sum(t.startswith('eq__') for t in decided['direct-abc']), 16)
-    claim('Fig. 2', 'monotone-past: largest k after elimination with ABC', largest('elim-abc', 'mono'), 1000,
-          'only elimination monotone-past at $k=1{,}000$')
+    claim('Fig. 2', 'monotone-past: largest k after elimination with ABC', largest('elim-abc', 'mono'), 1000)
     claim('Fig. 2', 'monotone-past: largest k decided by any other route',
           max(largest(e, 'mono') or 0 for e in decided if e != 'elim-abc'), 256)
     cactus = (ROOT / 'paper/routes-cactus.tex').read_text()
@@ -157,6 +159,19 @@ def routes():
     for engine, name in ROUTES.items():
         key = name.replace('k-ind.', '$k$-ind.')
         claim('Fig. 2', f'legend count {name} (paper/routes-cactus.tex)', legend.get(key), counts[engine])
+    # Route cross-check on the learned B-RASP programs (benchmarks/learning/crosscheck_brasp_routes.py).
+    cross = jsonl(RES / 'brasp-routes-20261209/routes.jsonl')
+    by = {}
+    for r in cross:
+        by.setdefault(r['key'], {})[r['route']] = r['verdict']
+    agree = sum(len(v) == 4 and len(set(v.values())) == 1 for v in by.values())
+    proved = sum(set(v.values()) == {'PROVED'} for v in by.values())
+    claim('Fig. 2', 'learned B-RASP pairs: pairs, all four routes agree, proved, refuted',
+          (len(by), agree, proved, len(by) - proved), (108, 108, 94, 14), 'On the 108 distinct pairs')
+    claim('Fig. 2', 'learned B-RASP pairs: slowest check (s)', round(max(r['seconds'] for r in cross), 1), 2.3,
+          'each within 2.3\\,s')
+    claim('Fig. 2', 'learned B-RASP pairs: verdicts in the paper', (proved, len(by) - proved), (94, 14),
+          '(94 proved, 14 refuted)')
 
 
 # --- C-RASP references --------------------------------------------------------------------------
@@ -188,15 +203,15 @@ def crasp_references():
 def crasp_routes():
     rows, seen = [], set()
     for name in ('learned', 'synth'):
-        for r in jsonl(RES / f'chc-20261206b/{name}.jsonl'):
+        for r in jsonl(RES / f'chc-20261209/{name}.jsonl'):
             key = (r['reference'], digest(r['program']))
             if key not in seen:
                 seen.add(key)
                 rows.append(r)
-    claim('Table 1', 'distinct checks', len(rows), 62, 'the 62 distinct equivalence checks')
-    paper = {'Lustre & Kind2': ((27, 27, 8, 1.3), ['kind2']), 'Horn & Kind2': ((33, 27, 2, 1.4), ['kind2-ts']),
-             'Eldarica': ((34, 27, 1, 6.7), ['eldarica']), 'Spacer': ((35, 26, 1, 0.6), ['z3']),
-             'race': ((35, 27, 0, 0.6), ['eldarica', 'z3'])}
+    claim('Table 1', 'distinct checks', len(rows), 61, 'the 61 distinct equivalence checks')
+    paper = {'Lustre & Kind2': ((27, 26, 8, 1.4), ['kind2']), 'Horn & Kind2': ((33, 26, 2, 1.5), ['kind2-ts']),
+             'Eldarica': ((34, 26, 1, 7.4), ['eldarica']), 'Spacer': ((35, 25, 1, 0.7), ['z3']),
+             'race': ((35, 26, 0, 0.7), ['eldarica', 'z3'])}
     for label, (expected, keys) in paper.items():
         got, times = [0, 0, 0], []
         for r in rows:
@@ -218,7 +233,7 @@ def crasp_routes():
     claim('Table 1', 'Eldarica misses one proof; Spacer misses one refutation, shortest counterexample length',
           ([horn_answer(r) for r in missed['eldarica']], horn_answer(spacer) if spacer else None,
            short[(spacer['language'], spacer['seed'])]['shortest_length'] if spacer else None),
-          (['PROVED'], 'NOT PROVED', 8), 'whose shortest counterexample has length eight')
+          (['PROVED'], 'NOT PROVED', 8))
 
 
 # --- Table 2 and the synthesis text -------------------------------------------------------------
@@ -238,7 +253,7 @@ def synthesis():
         r['class'] = 'sf' if star_free[r['language']] else 'other'
 
     # Round 1: Kind2 UNKNOWNs decided by the Horn-clause routes.
-    horn_fc = {r['program']: horn_answer(r) for r in jsonl(RES / 'chc-20261206b/learned.jsonl')}
+    horn_fc = {r['program']: horn_answer(r) for r in jsonl(RES / 'chc-20261209/learned.jsonl')}
     horn_lit = {(r['language'], r['seed']): r['chc']['verdict'] for r in jsonl(LIT / 'results/chc-20261206.jsonl')}
 
     def fc_verdict(r):
@@ -277,13 +292,23 @@ def synthesis():
         return sum(r['outcome'] == 'PROVED' or (r['outcome'] == 'UNKNOWN' and horn.get(
             (r['language'], r['seed'])) == 'PROVED') for r in runs)
     synth_b = jsonl(RES / 'synth-20261128/flare.brasp.jsonl') + jsonl(RES / 'synth-20261128/classic.brasp.jsonl')
-    synth_c = [r for f in sorted((RES / 'synth-20261203/paper-input').glob('*.jsonl')) for r in jsonl(f)
+    synth_c = [r for f in sorted((RES / 'synth-20261209').glob('*.crasp*.jsonl')) for r in jsonl(f)
                if r['learner'] == 'crasp']
-    horn_synth = {(r['language'], r['seed']): horn_answer(r) for r in jsonl(RES / 'chc-20261206b/synth.jsonl')}
-    abl = RES / 'ablation-reseed-20261208'
-    abl_runs = [r for f in sorted(abl.glob('*.jsonl')) for r in jsonl(f)]
-    abl_b = [r for r in abl_runs if r['learner'] == 'brasp']
-    abl_c = [r for r in abl_runs if r['learner'] == 'crasp']
+    horn_synth = {(r['language'], r['seed']): horn_answer(r) for r in jsonl(RES / 'chc-20261209/synth.jsonl')}
+    # Seed only: B-RASP from 2026-12-08; C-RASP rerun on 2026-12-09 with the uniform limits
+    # (20 minutes per run, 120 s per check), like the C-RASP runs with counterexamples.
+    abl = RES / 'ablation-reseed-20261209'
+    abl_b = [r for f in sorted((RES / 'ablation-reseed-20261208').glob('*.brasp.jsonl')) for r in jsonl(f)]
+    abl_c = [r for f in sorted(abl.glob('*.crasp*.jsonl')) for r in jsonl(f)]
+    abl_runs = abl_b + abl_c
+    claim('Setup', 'longest synthesis run in seconds (limit: 20 minutes)',
+          max(r['seconds'] for r in synth_b + synth_c + abl_runs) < 1200
+          and not any(r['outcome'] == 'timeout' for r in synth_b + synth_c + abl_runs), True,
+          'at most 10 rounds and 20~minutes per run')
+    claim('Setup', 'C-RASP synthesis checks stay within the 120 s limit; decided ones within 30 s',
+          (max(x['verify_seconds'] for r in synth_c + abl_c for x in r['log']) < 125,
+           max(x['verify_seconds'] for r in synth_c + abl_c for x in r['log'] if x['verify'] != 'UNKNOWN') < 30),
+          (True, True), '(120\\,s per check)')
     horn_abl = {(r['language'], r['seed']): horn_answer(r) for r in jsonl(abl / 'chc/synth.jsonl')} \
         if (abl / 'chc/synth.jsonl').exists() else {}
     claim('Table 2', 'ablation runs used no counterexamples', all(r.get('no_counterexamples') for r in abl_runs), True)
@@ -316,6 +341,8 @@ def synthesis():
     claim('Synthesis', 'FLaRe/Classic refuted fitting programs with >= 99% test accuracy',
           (sum(sp.test_acc(r) >= 0.99 for r in fc_refuted), len(fc_refuted)), (26, 26),
           'all 26 on FLaRe and Classic reach at least 99\\% test accuracy')
+    claim('Synthesis', 'FLaRe/Classic refuted fitting programs with 100% test accuracy',
+          sum(sp.test_acc(r) == 1.0 for r in fc_refuted), 7, 'seven reach 100\\%')
     claim('Synthesis', 'Expressivity refuted fitting programs with 100% test accuracy',
           sum(r['test']['accuracy'] == 1.0 for r in lit_refuted), 15, '15 on Expressivity reach 100\\%')
 
@@ -365,9 +392,9 @@ def synthesis():
           'from 40 to 54 of 65 for \\learnC')
     rest = Counter((r['language'], r['outcome']) for r in synth_c if r['outcome'] != 'PROVED' and not (
         r['outcome'] == 'UNKNOWN' and horn_synth.get((r['language'], r['seed'])) == 'PROVED'))
-    claim('Synthesis', 'C-RASP runs not proved: refuted (anbncn, anbn) / timed out (tomita-4)',
-          dict(rest), {('anbncn', 'NOT PROVED'): 5, ('anbn', 'NOT PROVED'): 1, ('tomita-4', 'timeout'): 5},
-          'whose other runs end refuted (six, for $a^nb^nc^n$ and $a^nb^n$) or time out (five, for Tomita~4)')
+    claim('Synthesis', 'C-RASP runs not proved: all refuted (anbncn, anbn, tomita-4)',
+          dict(rest), {('anbncn', 'NOT PROVED'): 5, ('anbn', 'NOT PROVED'): 1, ('tomita-4', 'NOT PROVED'): 5},
+          'whose other eleven runs end refuted (for $a^nb^nc^n$, $a^nb^n$ and Tomita~4)')
     claim('Synthesis', 'reseeding alone proves (B, C)', (table[('fc', 'brasp')][6], table[('fc', 'crasp')][6]), (65, 51),
           'reseeding alone proves 65 and 51 runs')
     first_abl = [r for r in abl_b if r['language'] == 'first']
@@ -392,7 +419,7 @@ def synthesis():
     pairs = int(re.search(r'(\d+) \(learned, spec\) pairs', audit).group(1))
     unsound = int(re.search(r'(\d+) PROVED rows are unsound', audit).group(1))
     claim('Synthesis', 'wrong PROVED verdicts / pairs (empty-word audit)', (unsound, pairs), (25, 9448),
-          '25 wrong PROVED verdicts in 9{,}448 pairs')
+          '25 wrong PROVED verdicts in 9{,}448 \\brasp pairs')
 
 
 # --- Example 3 and generated macros ---------------------------------------------------------------
@@ -414,8 +441,8 @@ def example_and_macros():
     with tempfile.TemporaryDirectory() as out:
         cmd = [sys.executable, str(LEARN / 'summarize_paper.py'), '--sweep', str(RES / 'full-20261127'),
                '--crasp-sweep', str(RES / 'nopast-20261203'), '--synth', str(RES / 'synth-20261128/flare.brasp.jsonl'),
-               str(RES / 'synth-20261128/classic.brasp.jsonl'), str(RES / 'synth-20261203/paper-input'),
-               '--chc', str(RES / 'chc-20261206b'), '--out', out]
+               str(RES / 'synth-20261128/classic.brasp.jsonl'), str(RES / 'synth-20261209'),
+               '--chc', str(RES / 'chc-20261209'), '--out', out]
         subprocess.run(cmd, check=True, capture_output=True, cwd=ROOT)
         fresh = (Path(out) / 'learning-numbers.tex').read_text().splitlines()[1:]
     used = (ROOT / 'paper/learning-numbers.tex').read_text().splitlines()[1:]

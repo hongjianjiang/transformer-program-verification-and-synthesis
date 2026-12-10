@@ -1,0 +1,5 @@
+first                    crasp s1 PROVED     rounds=2 cex=['b'] 38.43s
+first                    crasp s2 PROVED     rounds=1 cex=[] 21.58s
+first                    crasp s3 PROVED     rounds=1 cex=[] 6.63s
+first                    crasp s4 PROVED     rounds=1 cex=[] 12.41s
+first                    crasp s5 PROVED     rounds=2 cex=['b'] 18.41s

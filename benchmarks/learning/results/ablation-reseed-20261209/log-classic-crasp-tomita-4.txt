@@ -1,0 +1,5 @@
+tomita-4                 crasp s1 NOT PROVED rounds=10 cex=['abaa', 'abaa', 'abaa', 'abaa', 'abaa', 'aaba', 'aa', 'aa', 'aa', 'aa'] 474.57s
+tomita-4                 crasp s2 NOT PROVED rounds=10 cex=['abaa', 'abaa', 'abaa', 'abaa', 'aaba', 'aa', 'aa', 'aa', 'aa', 'aa'] 398.13s
+tomita-4                 crasp s3 NOT PROVED rounds=10 cex=['abaa', 'abaa', 'abaa', 'aaba', 'aa', 'aa', 'aa', 'aa', 'aa', 'baa'] 577.99s
+tomita-4                 crasp s4 NOT PROVED rounds=10 cex=['abaa', 'abaa', 'aaba', 'aa', 'aa', 'aa', 'aa', 'aa', 'baa', 'baa'] 585.6s
+tomita-4                 crasp s5 NOT PROVED rounds=10 cex=['abaa', 'aaba', 'aa', 'aa', 'aa', 'aa', 'aa', 'baa', 'baa', 'baa'] 611.63s

@@ -1,0 +1,5 @@
+tomita-7                 crasp s1 PROVED     rounds=1 cex=[] 72.05s
+tomita-7                 crasp s2 PROVED     rounds=1 cex=[] 38.29s
+tomita-7                 crasp s3 PROVED     rounds=1 cex=[] 32.06s
+tomita-7                 crasp s4 PROVED     rounds=1 cex=[] 33.56s
+tomita-7                 crasp s5 PROVED     rounds=1 cex=[] 22.6s

@@ -1,0 +1,14 @@
+date: 2026-12-09T22:36:08Z
+git: d29ce15d5557624124df235f0799ee5c2d316b51 14 uncommitted path(s)
+os: Darwin 24.6.0 x86_64
+cpu: Intel(R) Core(TM) i7-1068NG7 CPU @ 2.30GHz, 4 physical / 8 logical cores
+memory: 16 GiB
+os version: 15.7.7
+java: java version "24" 2025-03-18
+jar sha256: 271494cdf180375554e7d4194fdfb570137cf110a0b3974a88219c0b7aca4697
+abc: bde1659cf7bf2b355624c3599cb58e9b6e474f13
+aaltaf: 858885bc116d96d658c455da38f9529fa6095943
+nusmv: *** This is NuSMV 2.7.1 (compiled on Wed Sep 24 17:29:39 2025)
+settings: REPS=3 TIMEOUT=900 LANES=1 HEAP=4g REPEAT_UNDECIDED=0
+load at start: 2.67 4.12 7.89
+engines: lydia black; memory limit: 6 GB

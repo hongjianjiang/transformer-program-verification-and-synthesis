@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Numbers for the C-RASP routes table of the 10-page paper (tab:crasp-routes).
 
-Reads results/chc-20261206b/{learned,synth}.jsonl (the round-1 and final programs of the
+Reads results/chc-20261209/{learned,synth}.jsonl (the round-1 and final programs of the
 65 FLaRe and Classic C-RASP runs, every route with 120 s), keeps one check per distinct
 (reference, program text) pair, and prints per route: proved, refuted, unknown and the
 median time over decided checks.  The race row is the faster decided answer of Eldarica
@@ -11,7 +11,7 @@ import hashlib, json, os, statistics, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-RES = os.path.join(HERE, 'results', 'chc-20261206b')
+RES = os.path.join(HERE, 'results', 'chc-20261209')
 DEC = ('PROVED', 'NOT PROVED')
 ROUTES = [('Lustre', 'Kind2', ['kind2']), ('Horn', 'Kind2', ['kind2-ts']),
           ('Horn', 'Eldarica', ['eldarica']), ('Horn', 'Spacer', ['z3']),

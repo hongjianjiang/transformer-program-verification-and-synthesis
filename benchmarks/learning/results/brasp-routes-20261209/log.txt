@@ -1,0 +1,443 @@
+[1/108] even-pairs.brasp.s1.brasp circuit: PROVED 1.31s
+[1/108] even-pairs.brasp.s1.brasp one-variable: PROVED 2.05s
+[1/108] even-pairs.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.95s
+[1/108] even-pairs.brasp.s1.brasp nusmv-bdd: PROVED 1.93s
+[2/108] even-pairs.brasp.s2.brasp circuit: NOT PROVED 1.19s
+[2/108] even-pairs.brasp.s2.brasp one-variable: NOT PROVED 1.89s
+[2/108] even-pairs.brasp.s2.brasp nusmv-circuit-bdd: NOT PROVED 1.86s
+[2/108] even-pairs.brasp.s2.brasp nusmv-bdd: NOT PROVED 2.01s
+[3/108] even-pairs.brasp.s3.brasp circuit: PROVED 1.24s
+[3/108] even-pairs.brasp.s3.brasp one-variable: PROVED 2.2s
+[3/108] even-pairs.brasp.s3.brasp nusmv-circuit-bdd: PROVED 2.3s
+[3/108] even-pairs.brasp.s3.brasp nusmv-bdd: PROVED 2.15s
+[4/108] even-pairs.brasp.s4.brasp circuit: PROVED 1.27s
+[4/108] even-pairs.brasp.s4.brasp one-variable: PROVED 2.01s
+[4/108] even-pairs.brasp.s4.brasp nusmv-circuit-bdd: PROVED 2.27s
+[4/108] even-pairs.brasp.s4.brasp nusmv-bdd: PROVED 2.07s
+[5/108] even-pairs.brasp.s5.brasp circuit: PROVED 1.25s
+[5/108] even-pairs.brasp.s5.brasp one-variable: PROVED 2.0s
+[5/108] even-pairs.brasp.s5.brasp nusmv-circuit-bdd: PROVED 1.85s
+[5/108] even-pairs.brasp.s5.brasp nusmv-bdd: PROVED 1.86s
+[6/108] first.brasp.s1.brasp circuit: NOT PROVED 1.09s
+[6/108] first.brasp.s1.brasp one-variable: NOT PROVED 1.78s
+[6/108] first.brasp.s1.brasp nusmv-circuit-bdd: NOT PROVED 1.72s
+[6/108] first.brasp.s1.brasp nusmv-bdd: NOT PROVED 1.81s
+[7/108] first.brasp.s2.brasp circuit: NOT PROVED 1.17s
+[7/108] first.brasp.s2.brasp one-variable: NOT PROVED 2.03s
+[7/108] first.brasp.s2.brasp nusmv-circuit-bdd: NOT PROVED 1.82s
+[7/108] first.brasp.s2.brasp nusmv-bdd: NOT PROVED 1.87s
+[8/108] first.brasp.s3.brasp circuit: NOT PROVED 1.18s
+[8/108] first.brasp.s3.brasp one-variable: NOT PROVED 1.9s
+[8/108] first.brasp.s3.brasp nusmv-circuit-bdd: NOT PROVED 1.84s
+[8/108] first.brasp.s3.brasp nusmv-bdd: NOT PROVED 1.89s
+[9/108] first.brasp.s4.brasp circuit: NOT PROVED 1.18s
+[9/108] first.brasp.s4.brasp one-variable: NOT PROVED 1.91s
+[9/108] first.brasp.s4.brasp nusmv-circuit-bdd: NOT PROVED 1.76s
+[9/108] first.brasp.s4.brasp nusmv-bdd: NOT PROVED 1.75s
+[10/108] first.brasp.s5.brasp circuit: NOT PROVED 1.09s
+[10/108] first.brasp.s5.brasp one-variable: NOT PROVED 1.74s
+[10/108] first.brasp.s5.brasp nusmv-circuit-bdd: NOT PROVED 1.64s
+[10/108] first.brasp.s5.brasp nusmv-bdd: NOT PROVED 1.61s
+[11/108] repeat-01.brasp.s1.brasp circuit: PROVED 1.07s
+[11/108] repeat-01.brasp.s1.brasp one-variable: PROVED 1.68s
+[11/108] repeat-01.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.59s
+[11/108] repeat-01.brasp.s1.brasp nusmv-bdd: PROVED 1.7s
+[12/108] repeat-01.brasp.s2.brasp circuit: PROVED 1.09s
+[12/108] repeat-01.brasp.s2.brasp one-variable: PROVED 1.62s
+[12/108] repeat-01.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.64s
+[12/108] repeat-01.brasp.s2.brasp nusmv-bdd: PROVED 1.81s
+[13/108] repeat-01.brasp.s4.brasp circuit: PROVED 1.09s
+[13/108] repeat-01.brasp.s4.brasp one-variable: PROVED 1.79s
+[13/108] repeat-01.brasp.s4.brasp nusmv-circuit-bdd: PROVED 1.7s
+[13/108] repeat-01.brasp.s4.brasp nusmv-bdd: PROVED 1.74s
+[14/108] repeat-01.brasp.s5.brasp circuit: PROVED 1.11s
+[14/108] repeat-01.brasp.s5.brasp one-variable: PROVED 1.71s
+[14/108] repeat-01.brasp.s5.brasp nusmv-circuit-bdd: PROVED 1.59s
+[14/108] repeat-01.brasp.s5.brasp nusmv-bdd: PROVED 1.74s
+[15/108] first.brasp.s1.brasp circuit: PROVED 1.09s
+[15/108] first.brasp.s1.brasp one-variable: PROVED 1.71s
+[15/108] first.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.66s
+[15/108] first.brasp.s1.brasp nusmv-bdd: PROVED 1.73s
+[16/108] first.brasp.s2.brasp circuit: PROVED 1.05s
+[16/108] first.brasp.s2.brasp one-variable: PROVED 1.77s
+[16/108] first.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.68s
+[16/108] first.brasp.s2.brasp nusmv-bdd: PROVED 1.7s
+[17/108] first.brasp.s3.brasp circuit: PROVED 1.09s
+[17/108] first.brasp.s3.brasp one-variable: PROVED 1.84s
+[17/108] first.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.69s
+[17/108] first.brasp.s3.brasp nusmv-bdd: PROVED 1.9s
+[18/108] first.brasp.s4.brasp circuit: PROVED 1.15s
+[18/108] first.brasp.s4.brasp one-variable: PROVED 1.83s
+[18/108] first.brasp.s4.brasp nusmv-circuit-bdd: PROVED 1.76s
+[18/108] first.brasp.s4.brasp nusmv-bdd: PROVED 1.97s
+[19/108] first.brasp.s5.brasp circuit: PROVED 1.24s
+[19/108] first.brasp.s5.brasp one-variable: PROVED 2.06s
+[19/108] first.brasp.s5.brasp nusmv-circuit-bdd: PROVED 2.02s
+[19/108] first.brasp.s5.brasp nusmv-bdd: PROVED 1.76s
+[20/108] contains-abc.brasp.s1.brasp circuit: PROVED 1.11s
+[20/108] contains-abc.brasp.s1.brasp one-variable: PROVED 1.82s
+[20/108] contains-abc.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.74s
+[20/108] contains-abc.brasp.s1.brasp nusmv-bdd: PROVED 1.73s
+[21/108] contains-abc.brasp.s2.brasp circuit: PROVED 1.18s
+[21/108] contains-abc.brasp.s2.brasp one-variable: PROVED 1.87s
+[21/108] contains-abc.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.71s
+[21/108] contains-abc.brasp.s2.brasp nusmv-bdd: PROVED 1.75s
+[22/108] tomita-2.brasp.s2.brasp circuit: PROVED 1.11s
+[22/108] tomita-2.brasp.s2.brasp one-variable: PROVED 1.78s
+[22/108] tomita-2.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.67s
+[22/108] tomita-2.brasp.s2.brasp nusmv-bdd: PROVED 1.85s
+[23/108] tomita-2.brasp.s3.brasp circuit: PROVED 1.22s
+[23/108] tomita-2.brasp.s3.brasp one-variable: PROVED 1.88s
+[23/108] tomita-2.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.76s
+[23/108] tomita-2.brasp.s3.brasp nusmv-bdd: PROVED 1.81s
+[24/108] tomita-2.brasp.s4.brasp circuit: PROVED 1.11s
+[24/108] tomita-2.brasp.s4.brasp one-variable: PROVED 1.76s
+[24/108] tomita-2.brasp.s4.brasp nusmv-circuit-bdd: PROVED 1.67s
+[24/108] tomita-2.brasp.s4.brasp nusmv-bdd: PROVED 1.75s
+[25/108] starts-ab.brasp.s1.brasp circuit: PROVED 1.12s
+[25/108] starts-ab.brasp.s1.brasp one-variable: PROVED 1.75s
+[25/108] starts-ab.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.69s
+[25/108] starts-ab.brasp.s1.brasp nusmv-bdd: PROVED 1.75s
+[26/108] contains-ab.brasp.s1.brasp circuit: PROVED 1.11s
+[26/108] contains-ab.brasp.s1.brasp one-variable: PROVED 1.79s
+[26/108] contains-ab.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.75s
+[26/108] contains-ab.brasp.s1.brasp nusmv-bdd: PROVED 1.86s
+[27/108] contains-ab.brasp.s2.brasp circuit: PROVED 1.12s
+[27/108] contains-ab.brasp.s2.brasp one-variable: PROVED 1.81s
+[27/108] contains-ab.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.76s
+[27/108] contains-ab.brasp.s2.brasp nusmv-bdd: PROVED 1.96s
+[28/108] contains-ab.brasp.s3.brasp circuit: PROVED 1.15s
+[28/108] contains-ab.brasp.s3.brasp one-variable: PROVED 1.78s
+[28/108] contains-ab.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.7s
+[28/108] contains-ab.brasp.s3.brasp nusmv-bdd: PROVED 1.77s
+[29/108] contains-ab.brasp.s4.brasp circuit: PROVED 1.03s
+[29/108] contains-ab.brasp.s4.brasp one-variable: PROVED 1.76s
+[29/108] contains-ab.brasp.s4.brasp nusmv-circuit-bdd: PROVED 1.68s
+[29/108] contains-ab.brasp.s4.brasp nusmv-bdd: PROVED 1.76s
+[30/108] contains-ab.brasp.s5.brasp circuit: PROVED 1.09s
+[30/108] contains-ab.brasp.s5.brasp one-variable: PROVED 1.81s
+[30/108] contains-ab.brasp.s5.brasp nusmv-circuit-bdd: PROVED 1.62s
+[30/108] contains-ab.brasp.s5.brasp nusmv-bdd: PROVED 1.81s
+[31/108] tomita-7.brasp.s5.brasp circuit: PROVED 1.11s
+[31/108] tomita-7.brasp.s5.brasp one-variable: PROVED 1.77s
+[31/108] tomita-7.brasp.s5.brasp nusmv-circuit-bdd: PROVED 1.58s
+[31/108] tomita-7.brasp.s5.brasp nusmv-bdd: PROVED 1.81s
+[32/108] tomita-1.brasp.s1.brasp circuit: PROVED 1.08s
+[32/108] tomita-1.brasp.s1.brasp one-variable: PROVED 1.73s
+[32/108] tomita-1.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.65s
+[32/108] tomita-1.brasp.s1.brasp nusmv-bdd: PROVED 1.75s
+[33/108] tomita-1.brasp.s2.brasp circuit: PROVED 1.1s
+[33/108] tomita-1.brasp.s2.brasp one-variable: PROVED 1.78s
+[33/108] tomita-1.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.74s
+[33/108] tomita-1.brasp.s2.brasp nusmv-bdd: PROVED 1.71s
+[34/108] tomita-1.brasp.s3.brasp circuit: PROVED 1.1s
+[34/108] tomita-1.brasp.s3.brasp one-variable: PROVED 1.69s
+[34/108] tomita-1.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.6s
+[34/108] tomita-1.brasp.s3.brasp nusmv-bdd: PROVED 1.65s
+[35/108] tomita-1.brasp.s4.brasp circuit: PROVED 1.04s
+[35/108] tomita-1.brasp.s4.brasp one-variable: PROVED 1.67s
+[35/108] tomita-1.brasp.s4.brasp nusmv-circuit-bdd: PROVED 1.58s
+[35/108] tomita-1.brasp.s4.brasp nusmv-bdd: PROVED 1.62s
+[36/108] tomita-1.brasp.s5.brasp circuit: PROVED 1.05s
+[36/108] tomita-1.brasp.s5.brasp one-variable: PROVED 1.72s
+[36/108] tomita-1.brasp.s5.brasp nusmv-circuit-bdd: PROVED 1.7s
+[36/108] tomita-1.brasp.s5.brasp nusmv-bdd: PROVED 1.79s
+[37/108] tomita-4.brasp.s1.brasp circuit: PROVED 1.12s
+[37/108] tomita-4.brasp.s1.brasp one-variable: PROVED 1.89s
+[37/108] tomita-4.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.73s
+[37/108] tomita-4.brasp.s1.brasp nusmv-bdd: PROVED 1.81s
+[38/108] tomita-4.brasp.s3.brasp circuit: PROVED 1.11s
+[38/108] tomita-4.brasp.s3.brasp one-variable: PROVED 1.75s
+[38/108] tomita-4.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.64s
+[38/108] tomita-4.brasp.s3.brasp nusmv-bdd: PROVED 1.68s
+[39/108] tomita-4.brasp.s4.brasp circuit: PROVED 1.09s
+[39/108] tomita-4.brasp.s4.brasp one-variable: PROVED 1.68s
+[39/108] tomita-4.brasp.s4.brasp nusmv-circuit-bdd: PROVED 1.6s
+[39/108] tomita-4.brasp.s4.brasp nusmv-bdd: PROVED 1.61s
+[40/108] contains-aba.brasp.s1.brasp circuit: PROVED 0.95s
+[40/108] contains-aba.brasp.s1.brasp one-variable: PROVED 1.54s
+[40/108] contains-aba.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.46s
+[40/108] contains-aba.brasp.s1.brasp nusmv-bdd: PROVED 1.55s
+[41/108] contains-aba.brasp.s2.brasp circuit: PROVED 1.0s
+[41/108] contains-aba.brasp.s2.brasp one-variable: PROVED 1.66s
+[41/108] contains-aba.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.51s
+[41/108] contains-aba.brasp.s2.brasp nusmv-bdd: PROVED 1.57s
+[42/108] contains-aba.brasp.s3.brasp circuit: PROVED 0.99s
+[42/108] contains-aba.brasp.s3.brasp one-variable: PROVED 1.7s
+[42/108] contains-aba.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.53s
+[42/108] contains-aba.brasp.s3.brasp nusmv-bdd: PROVED 1.66s
+[43/108] contains-aba.brasp.s5.brasp circuit: PROVED 1.07s
+[43/108] contains-aba.brasp.s5.brasp one-variable: PROVED 1.64s
+[43/108] contains-aba.brasp.s5.brasp nusmv-circuit-bdd: PROVED 1.6s
+[43/108] contains-aba.brasp.s5.brasp nusmv-bdd: PROVED 1.65s
+[44/108] a-star-b-star.brasp.s1.brasp circuit: PROVED 1.01s
+[44/108] a-star-b-star.brasp.s1.brasp one-variable: PROVED 1.54s
+[44/108] a-star-b-star.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.47s
+[44/108] a-star-b-star.brasp.s1.brasp nusmv-bdd: PROVED 1.48s
+[45/108] a-star-b-star.brasp.s2.brasp circuit: PROVED 0.97s
+[45/108] a-star-b-star.brasp.s2.brasp one-variable: PROVED 1.54s
+[45/108] a-star-b-star.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.46s
+[45/108] a-star-b-star.brasp.s2.brasp nusmv-bdd: PROVED 1.49s
+[46/108] a-star-b-star.brasp.s3.brasp circuit: PROVED 0.93s
+[46/108] a-star-b-star.brasp.s3.brasp one-variable: PROVED 1.51s
+[46/108] a-star-b-star.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.48s
+[46/108] a-star-b-star.brasp.s3.brasp nusmv-bdd: PROVED 1.55s
+[47/108] a-star-b-star.brasp.s4.brasp circuit: PROVED 0.92s
+[47/108] a-star-b-star.brasp.s4.brasp one-variable: PROVED 1.58s
+[47/108] a-star-b-star.brasp.s4.brasp nusmv-circuit-bdd: PROVED 1.48s
+[47/108] a-star-b-star.brasp.s4.brasp nusmv-bdd: PROVED 1.53s
+[48/108] a-star-b-star.brasp.s5.brasp circuit: PROVED 0.93s
+[48/108] a-star-b-star.brasp.s5.brasp one-variable: PROVED 1.55s
+[48/108] a-star-b-star.brasp.s5.brasp nusmv-circuit-bdd: PROVED 1.45s
+[48/108] a-star-b-star.brasp.s5.brasp nusmv-bdd: PROVED 1.54s
+[49/108] a-before-b.brasp.s1.brasp circuit: PROVED 0.98s
+[49/108] a-before-b.brasp.s1.brasp one-variable: PROVED 1.61s
+[49/108] a-before-b.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.54s
+[49/108] a-before-b.brasp.s1.brasp nusmv-bdd: PROVED 1.6s
+[50/108] a-before-b.brasp.s2.brasp circuit: PROVED 1.08s
+[50/108] a-before-b.brasp.s2.brasp one-variable: PROVED 1.56s
+[50/108] a-before-b.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.48s
+[50/108] a-before-b.brasp.s2.brasp nusmv-bdd: PROVED 1.69s
+[51/108] a-before-b.brasp.s3.brasp circuit: PROVED 1.07s
+[51/108] a-before-b.brasp.s3.brasp one-variable: PROVED 1.6s
+[51/108] a-before-b.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.49s
+[51/108] a-before-b.brasp.s3.brasp nusmv-bdd: PROVED 1.68s
+[52/108] a-before-b.brasp.s4.brasp circuit: PROVED 0.95s
+[52/108] a-before-b.brasp.s4.brasp one-variable: PROVED 1.59s
+[52/108] a-before-b.brasp.s4.brasp nusmv-circuit-bdd: PROVED 1.52s
+[52/108] a-before-b.brasp.s4.brasp nusmv-bdd: PROVED 1.56s
+[53/108] a-before-b.brasp.s5.brasp circuit: PROVED 0.99s
+[53/108] a-before-b.brasp.s5.brasp one-variable: PROVED 1.58s
+[53/108] a-before-b.brasp.s5.brasp nusmv-circuit-bdd: PROVED 1.52s
+[53/108] a-before-b.brasp.s5.brasp nusmv-bdd: PROVED 1.59s
+[54/108] ends-ab.brasp.s1.brasp circuit: PROVED 0.99s
+[54/108] ends-ab.brasp.s1.brasp one-variable: PROVED 1.57s
+[54/108] ends-ab.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.47s
+[54/108] ends-ab.brasp.s1.brasp nusmv-bdd: PROVED 1.52s
+[55/108] ends-ab.brasp.s2.brasp circuit: PROVED 0.99s
+[55/108] ends-ab.brasp.s2.brasp one-variable: PROVED 1.51s
+[55/108] ends-ab.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.48s
+[55/108] ends-ab.brasp.s2.brasp nusmv-bdd: PROVED 1.6s
+[56/108] ends-ab.brasp.s3.brasp circuit: PROVED 0.99s
+[56/108] ends-ab.brasp.s3.brasp one-variable: PROVED 1.5s
+[56/108] ends-ab.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.43s
+[56/108] ends-ab.brasp.s3.brasp nusmv-bdd: PROVED 1.48s
+[57/108] ends-ab.brasp.s4.brasp circuit: PROVED 0.9s
+[57/108] ends-ab.brasp.s4.brasp one-variable: PROVED 1.46s
+[57/108] ends-ab.brasp.s4.brasp nusmv-circuit-bdd: PROVED 1.38s
+[57/108] ends-ab.brasp.s4.brasp nusmv-bdd: PROVED 1.5s
+[58/108] ends-ab.brasp.s5.brasp circuit: PROVED 0.99s
+[58/108] ends-ab.brasp.s5.brasp one-variable: PROVED 1.52s
+[58/108] ends-ab.brasp.s5.brasp nusmv-circuit-bdd: PROVED 1.43s
+[58/108] ends-ab.brasp.s5.brasp nusmv-bdd: PROVED 1.52s
+[59/108] contains-abc.brasp.s3.brasp circuit: PROVED 1.05s
+[59/108] contains-abc.brasp.s3.brasp one-variable: PROVED 1.62s
+[59/108] contains-abc.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.51s
+[59/108] contains-abc.brasp.s3.brasp nusmv-bdd: PROVED 1.68s
+[60/108] starts-ab.brasp.s2.brasp circuit: PROVED 0.98s
+[60/108] starts-ab.brasp.s2.brasp one-variable: PROVED 1.53s
+[60/108] starts-ab.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.48s
+[60/108] starts-ab.brasp.s2.brasp nusmv-bdd: PROVED 1.63s
+[61/108] tomita-2.brasp.s1.brasp circuit: PROVED 1.01s
+[61/108] tomita-2.brasp.s1.brasp one-variable: PROVED 1.56s
+[61/108] tomita-2.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.46s
+[61/108] tomita-2.brasp.s1.brasp nusmv-bdd: PROVED 1.57s
+[62/108] tomita-2.brasp.s5.brasp circuit: PROVED 0.95s
+[62/108] tomita-2.brasp.s5.brasp one-variable: PROVED 1.57s
+[62/108] tomita-2.brasp.s5.brasp nusmv-circuit-bdd: PROVED 1.48s
+[62/108] tomita-2.brasp.s5.brasp nusmv-bdd: PROVED 1.54s
+[63/108] tomita-4.brasp.s5.brasp circuit: PROVED 0.93s
+[63/108] tomita-4.brasp.s5.brasp one-variable: PROVED 1.46s
+[63/108] tomita-4.brasp.s5.brasp nusmv-circuit-bdd: PROVED 1.43s
+[63/108] tomita-4.brasp.s5.brasp nusmv-bdd: PROVED 1.49s
+[64/108] abd-bc.brasp.s1.brasp circuit: PROVED 0.94s
+[64/108] abd-bc.brasp.s1.brasp one-variable: PROVED 1.53s
+[64/108] abd-bc.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.44s
+[64/108] abd-bc.brasp.s1.brasp nusmv-bdd: PROVED 1.52s
+[65/108] abd-bc.brasp.s3.brasp circuit: NOT PROVED 0.88s
+[65/108] abd-bc.brasp.s3.brasp one-variable: NOT PROVED 1.45s
+[65/108] abd-bc.brasp.s3.brasp nusmv-circuit-bdd: NOT PROVED 1.42s
+[65/108] abd-bc.brasp.s3.brasp nusmv-bdd: NOT PROVED 1.48s
+[66/108] dwyer-absence.brasp.s1.brasp circuit: PROVED 0.93s
+[66/108] dwyer-absence.brasp.s1.brasp one-variable: PROVED 1.49s
+[66/108] dwyer-absence.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.43s
+[66/108] dwyer-absence.brasp.s1.brasp nusmv-bdd: PROVED 1.52s
+[67/108] dwyer-absence.brasp.s3.brasp circuit: PROVED 0.93s
+[67/108] dwyer-absence.brasp.s3.brasp one-variable: PROVED 1.55s
+[67/108] dwyer-absence.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.35s
+[67/108] dwyer-absence.brasp.s3.brasp nusmv-bdd: PROVED 1.5s
+[68/108] dwyer-absence.brasp.s2.brasp circuit: PROVED 1.0s
+[68/108] dwyer-absence.brasp.s2.brasp one-variable: PROVED 1.53s
+[68/108] dwyer-absence.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.5s
+[68/108] dwyer-absence.brasp.s2.brasp nusmv-bdd: PROVED 1.51s
+[69/108] dwyer-bounded-existence-2.brasp.s1.brasp circuit: PROVED 0.99s
+[69/108] dwyer-bounded-existence-2.brasp.s1.brasp one-variable: PROVED 1.5s
+[69/108] dwyer-bounded-existence-2.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.42s
+[69/108] dwyer-bounded-existence-2.brasp.s1.brasp nusmv-bdd: PROVED 1.49s
+[70/108] dwyer-bounded-existence-2.brasp.s2.brasp circuit: PROVED 1.01s
+[70/108] dwyer-bounded-existence-2.brasp.s2.brasp one-variable: PROVED 1.52s
+[70/108] dwyer-bounded-existence-2.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.46s
+[70/108] dwyer-bounded-existence-2.brasp.s2.brasp nusmv-bdd: PROVED 1.49s
+[71/108] dwyer-existence.brasp.s1.brasp circuit: PROVED 0.94s
+[71/108] dwyer-existence.brasp.s1.brasp one-variable: PROVED 1.41s
+[71/108] dwyer-existence.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.41s
+[71/108] dwyer-existence.brasp.s1.brasp nusmv-bdd: PROVED 1.41s
+[72/108] dwyer-existence.brasp.s2.brasp circuit: PROVED 0.92s
+[72/108] dwyer-existence.brasp.s2.brasp one-variable: PROVED 1.45s
+[72/108] dwyer-existence.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.35s
+[72/108] dwyer-existence.brasp.s2.brasp nusmv-bdd: PROVED 1.46s
+[73/108] dwyer-precedence.brasp.s1.brasp circuit: NOT PROVED 1.01s
+[73/108] dwyer-precedence.brasp.s1.brasp one-variable: NOT PROVED 1.57s
+[73/108] dwyer-precedence.brasp.s1.brasp nusmv-circuit-bdd: NOT PROVED 1.45s
+[73/108] dwyer-precedence.brasp.s1.brasp nusmv-bdd: NOT PROVED 1.5s
+[74/108] dwyer-existence.brasp.s3.brasp circuit: PROVED 0.98s
+[74/108] dwyer-existence.brasp.s3.brasp one-variable: PROVED 1.48s
+[74/108] dwyer-existence.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.49s
+[74/108] dwyer-existence.brasp.s3.brasp nusmv-bdd: PROVED 1.54s
+[75/108] dwyer-response.brasp.s1.brasp circuit: PROVED 1.01s
+[75/108] dwyer-response.brasp.s1.brasp one-variable: PROVED 1.57s
+[75/108] dwyer-response.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.44s
+[75/108] dwyer-response.brasp.s1.brasp nusmv-bdd: PROVED 1.49s
+[76/108] dwyer-precedence.brasp.s3.brasp circuit: NOT PROVED 0.94s
+[76/108] dwyer-precedence.brasp.s3.brasp one-variable: NOT PROVED 1.55s
+[76/108] dwyer-precedence.brasp.s3.brasp nusmv-circuit-bdd: NOT PROVED 1.51s
+[76/108] dwyer-precedence.brasp.s3.brasp nusmv-bdd: NOT PROVED 1.6s
+[77/108] dwyer-response.brasp.s3.brasp circuit: PROVED 1.02s
+[77/108] dwyer-response.brasp.s3.brasp one-variable: PROVED 1.5s
+[77/108] dwyer-response.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.5s
+[77/108] dwyer-response.brasp.s3.brasp nusmv-bdd: PROVED 1.55s
+[78/108] dwyer-bounded-existence-2.brasp.s3.brasp circuit: PROVED 1.02s
+[78/108] dwyer-bounded-existence-2.brasp.s3.brasp one-variable: PROVED 1.68s
+[78/108] dwyer-bounded-existence-2.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.55s
+[78/108] dwyer-bounded-existence-2.brasp.s3.brasp nusmv-bdd: PROVED 1.73s
+[79/108] dwyer-universality.brasp.s2.brasp circuit: NOT PROVED 0.99s
+[79/108] dwyer-universality.brasp.s2.brasp one-variable: NOT PROVED 1.51s
+[79/108] dwyer-universality.brasp.s2.brasp nusmv-circuit-bdd: NOT PROVED 1.36s
+[79/108] dwyer-universality.brasp.s2.brasp nusmv-bdd: NOT PROVED 1.38s
+[80/108] dwyer-universality.brasp.s1.brasp circuit: PROVED 0.96s
+[80/108] dwyer-universality.brasp.s1.brasp one-variable: PROVED 1.47s
+[80/108] dwyer-universality.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.47s
+[80/108] dwyer-universality.brasp.s1.brasp nusmv-bdd: PROVED 1.29s
+[81/108] dwyer-universality.brasp.s3.brasp circuit: PROVED 0.9s
+[81/108] dwyer-universality.brasp.s3.brasp one-variable: PROVED 1.41s
+[81/108] dwyer-universality.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.29s
+[81/108] dwyer-universality.brasp.s3.brasp nusmv-bdd: PROVED 1.42s
+[82/108] dyck1-depth-1.brasp.s2.brasp circuit: NOT PROVED 0.89s
+[82/108] dyck1-depth-1.brasp.s2.brasp one-variable: NOT PROVED 1.38s
+[82/108] dyck1-depth-1.brasp.s2.brasp nusmv-circuit-bdd: NOT PROVED 1.31s
+[82/108] dyck1-depth-1.brasp.s2.brasp nusmv-bdd: NOT PROVED 1.37s
+[83/108] dwyer-response.brasp.s2.brasp circuit: PROVED 0.84s
+[83/108] dwyer-response.brasp.s2.brasp one-variable: PROVED 1.35s
+[83/108] dwyer-response.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.24s
+[83/108] dwyer-response.brasp.s2.brasp nusmv-bdd: PROVED 1.31s
+[84/108] ends-ac-star.brasp.s1.brasp circuit: PROVED 0.84s
+[84/108] ends-ac-star.brasp.s1.brasp one-variable: PROVED 1.23s
+[84/108] ends-ac-star.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.17s
+[84/108] ends-ac-star.brasp.s1.brasp nusmv-bdd: PROVED 1.22s
+[85/108] ends-ac-star.brasp.s2.brasp circuit: PROVED 0.77s
+[85/108] ends-ac-star.brasp.s2.brasp one-variable: PROVED 1.27s
+[85/108] ends-ac-star.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.21s
+[85/108] ends-ac-star.brasp.s2.brasp nusmv-bdd: PROVED 1.29s
+[86/108] ends-ac-star.brasp.s3.brasp circuit: PROVED 0.83s
+[86/108] ends-ac-star.brasp.s3.brasp one-variable: PROVED 1.29s
+[86/108] ends-ac-star.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.23s
+[86/108] ends-ac-star.brasp.s3.brasp nusmv-bdd: PROVED 1.28s
+[87/108] factor-aba.brasp.s1.brasp circuit: PROVED 0.9s
+[87/108] factor-aba.brasp.s1.brasp one-variable: PROVED 1.32s
+[87/108] factor-aba.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.31s
+[87/108] factor-aba.brasp.s1.brasp nusmv-bdd: PROVED 1.34s
+[88/108] factor-aba.brasp.s2.brasp circuit: PROVED 0.84s
+[88/108] factor-aba.brasp.s2.brasp one-variable: PROVED 1.3s
+[88/108] factor-aba.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.25s
+[88/108] factor-aba.brasp.s2.brasp nusmv-bdd: PROVED 1.3s
+[89/108] factor-aba.brasp.s3.brasp circuit: PROVED 0.83s
+[89/108] factor-aba.brasp.s3.brasp one-variable: PROVED 1.29s
+[89/108] factor-aba.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.2s
+[89/108] factor-aba.brasp.s3.brasp nusmv-bdd: PROVED 1.3s
+[90/108] subseq-ab.brasp.s1.brasp circuit: PROVED 1.1s
+[90/108] subseq-ab.brasp.s1.brasp one-variable: PROVED 1.28s
+[90/108] subseq-ab.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.24s
+[90/108] subseq-ab.brasp.s1.brasp nusmv-bdd: PROVED 1.33s
+[91/108] subseq-ab.brasp.s2.brasp circuit: PROVED 0.82s
+[91/108] subseq-ab.brasp.s2.brasp one-variable: PROVED 1.29s
+[91/108] subseq-ab.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.22s
+[91/108] subseq-ab.brasp.s2.brasp nusmv-bdd: PROVED 1.31s
+[92/108] subseq-ab.brasp.s3.brasp circuit: NOT PROVED 0.83s
+[92/108] subseq-ab.brasp.s3.brasp one-variable: NOT PROVED 1.32s
+[92/108] subseq-ab.brasp.s3.brasp nusmv-circuit-bdd: NOT PROVED 1.23s
+[92/108] subseq-ab.brasp.s3.brasp nusmv-bdd: NOT PROVED 1.35s
+[93/108] subseq-abc.brasp.s1.brasp circuit: PROVED 0.84s
+[93/108] subseq-abc.brasp.s1.brasp one-variable: PROVED 1.31s
+[93/108] subseq-abc.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.21s
+[93/108] subseq-abc.brasp.s1.brasp nusmv-bdd: PROVED 1.35s
+[94/108] subseq-abc.brasp.s2.brasp circuit: PROVED 0.83s
+[94/108] subseq-abc.brasp.s2.brasp one-variable: PROVED 1.32s
+[94/108] subseq-abc.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.27s
+[94/108] subseq-abc.brasp.s2.brasp nusmv-bdd: PROVED 1.36s
+[95/108] subseq-abc.brasp.s3.brasp circuit: PROVED 0.85s
+[95/108] subseq-abc.brasp.s3.brasp one-variable: PROVED 1.33s
+[95/108] subseq-abc.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.26s
+[95/108] subseq-abc.brasp.s3.brasp nusmv-bdd: PROVED 1.43s
+[96/108] subseq-abcd.brasp.s1.brasp circuit: PROVED 0.84s
+[96/108] subseq-abcd.brasp.s1.brasp one-variable: PROVED 1.34s
+[96/108] subseq-abcd.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.28s
+[96/108] subseq-abcd.brasp.s1.brasp nusmv-bdd: PROVED 1.45s
+[97/108] tomita-1.brasp.s1.brasp circuit: PROVED 0.78s
+[97/108] tomita-1.brasp.s1.brasp one-variable: PROVED 1.3s
+[97/108] tomita-1.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.23s
+[97/108] tomita-1.brasp.s1.brasp nusmv-bdd: PROVED 1.24s
+[98/108] tomita-1.brasp.s2.brasp circuit: PROVED 0.76s
+[98/108] tomita-1.brasp.s2.brasp one-variable: PROVED 1.26s
+[98/108] tomita-1.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.18s
+[98/108] tomita-1.brasp.s2.brasp nusmv-bdd: PROVED 1.24s
+[99/108] tomita-1.brasp.s3.brasp circuit: PROVED 0.85s
+[99/108] tomita-1.brasp.s3.brasp one-variable: PROVED 1.29s
+[99/108] tomita-1.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.24s
+[99/108] tomita-1.brasp.s3.brasp nusmv-bdd: PROVED 1.3s
+[100/108] tomita-2.brasp.s1.brasp circuit: NOT PROVED 0.8s
+[100/108] tomita-2.brasp.s1.brasp one-variable: NOT PROVED 1.32s
+[100/108] tomita-2.brasp.s1.brasp nusmv-circuit-bdd: NOT PROVED 1.2s
+[100/108] tomita-2.brasp.s1.brasp nusmv-bdd: NOT PROVED 1.27s
+[101/108] tomita-2.brasp.s3.brasp circuit: NOT PROVED 0.83s
+[101/108] tomita-2.brasp.s3.brasp one-variable: NOT PROVED 1.32s
+[101/108] tomita-2.brasp.s3.brasp nusmv-circuit-bdd: NOT PROVED 1.24s
+[101/108] tomita-2.brasp.s3.brasp nusmv-bdd: NOT PROVED 1.35s
+[102/108] subseq-abcd.brasp.s2.brasp circuit: PROVED 0.93s
+[102/108] subseq-abcd.brasp.s2.brasp one-variable: PROVED 1.41s
+[102/108] subseq-abcd.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.3s
+[102/108] subseq-abcd.brasp.s2.brasp nusmv-bdd: PROVED 1.43s
+[103/108] tomita-4.brasp.s3.brasp circuit: PROVED 0.86s
+[103/108] tomita-4.brasp.s3.brasp one-variable: PROVED 1.39s
+[103/108] tomita-4.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.31s
+[103/108] tomita-4.brasp.s3.brasp nusmv-bdd: PROVED 1.26s
+[104/108] tomita-4.brasp.s1.brasp circuit: PROVED 0.85s
+[104/108] tomita-4.brasp.s1.brasp one-variable: PROVED 1.35s
+[104/108] tomita-4.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.2s
+[104/108] tomita-4.brasp.s1.brasp nusmv-bdd: PROVED 1.28s
+[105/108] tomita-4.brasp.s2.brasp circuit: PROVED 0.83s
+[105/108] tomita-4.brasp.s2.brasp one-variable: PROVED 1.3s
+[105/108] tomita-4.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.24s
+[105/108] tomita-4.brasp.s2.brasp nusmv-bdd: PROVED 1.29s
+[106/108] tomita-7.brasp.s1.brasp circuit: PROVED 0.84s
+[106/108] tomita-7.brasp.s1.brasp one-variable: PROVED 1.27s
+[106/108] tomita-7.brasp.s1.brasp nusmv-circuit-bdd: PROVED 1.23s
+[106/108] tomita-7.brasp.s1.brasp nusmv-bdd: PROVED 1.25s
+[107/108] tomita-7.brasp.s2.brasp circuit: PROVED 0.83s
+[107/108] tomita-7.brasp.s2.brasp one-variable: PROVED 1.32s
+[107/108] tomita-7.brasp.s2.brasp nusmv-circuit-bdd: PROVED 1.25s
+[107/108] tomita-7.brasp.s2.brasp nusmv-bdd: PROVED 1.32s
+[108/108] tomita-7.brasp.s3.brasp circuit: PROVED 0.89s
+[108/108] tomita-7.brasp.s3.brasp one-variable: PROVED 1.41s
+[108/108] tomita-7.brasp.s3.brasp nusmv-circuit-bdd: PROVED 1.25s
+[108/108] tomita-7.brasp.s3.brasp nusmv-bdd: PROVED 1.4s
+
+108 distinct (reference, program) pairs
+| Route | Proved | Refuted | Unknown/timeout | Median s | Max s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| circuit | 94 | 14 | 0 | 1.0 | 1.3 |
+| one-variable | 94 | 14 | 0 | 1.6 | 2.2 |
+| nusmv-circuit-bdd | 94 | 14 | 0 | 1.5 | 2.3 |
+| nusmv-bdd | 94 | 14 | 0 | 1.6 | 2.1 |
+pairs proved by some route: 94; of these proved by at least two routes: 94
+pairs with contradicting verdicts between routes: 0 
+pairs whose circuit verdict differs from the recorded one: 0

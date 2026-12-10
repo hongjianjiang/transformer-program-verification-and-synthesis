@@ -7,6 +7,11 @@ and/or C-RASP that are checked against the ground truth. The FLaRe languages
 (`first`, `parity`, `majority`, `even-pairs`, ...) are in
 [`../learning/`](../learning/README.md) and are not repeated here.
 
+Eleven of the 36 languages (Tomita 1-7, `aa-star`, `anbn`, `anbncn`, `dyck-1`) are also in the
+Classic set of `../learning/`, with other data and reference files. The paper counts them once,
+in Classic: its "Expressivity" set is the other 25 languages, while all 29 C-RASP reference
+programs here serve as verification inputs.
+
 ```sh
 python3 benchmarks/literature/generate.py        # datasets -> data/ (~15 MB, ~1.5 min)
 python3 benchmarks/literature/make_programs.py   # (re)write programs/{brasp,crasp}/

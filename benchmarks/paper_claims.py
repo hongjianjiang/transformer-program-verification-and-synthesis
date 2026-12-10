@@ -63,6 +63,12 @@ def digest(path):
 
 # --- Benchmarks ---------------------------------------------------------------------------------
 
+def duplicates():
+    """Languages of benchmarks/literature that Classic also contains: counted in Classic only."""
+    classic = json.loads((LEARN / 'classic/manifest.json').read_text())['languages']
+    return set(classic) & {l.name for l in LANGUAGES}
+
+
 def benchmarks():
     tasks = [l.split('\t')[0] for l in (ROOT / 'brasp/results/figure2_rerun_20261117/instances.tsv')
              .read_text().splitlines() if l.strip()]
@@ -79,10 +85,27 @@ def benchmarks():
           'the set has 23 reference programs')
     lit = json.loads((LIT / 'data/manifest.json').read_text())
     lit = lit.get('languages', lit)
-    claim('Benchmarks', 'Expressivity languages', len(lit), 36, '36 languages from studies of transformer')
-    claim('Benchmarks', 'Expressivity B-RASP references', len(list((LIT / 'programs/brasp').glob('*.brasp'))), 21,
-          '21 \\brasp and 29 \\crasp reference programs')
-    claim('Benchmarks', 'Expressivity C-RASP references', len(list((LIT / 'programs/crasp').glob('*.crasp'))), 29)
+    # Classic already contains 11 of the 36 languages of benchmarks/literature (with its own data and
+    # reference programs); the paper counts them once, in Classic, so Expressivity has the other 25.
+    dup = duplicates()
+    claim('Benchmarks', 'languages of benchmarks/literature, of which also in Classic', (len(lit), len(dup)), (36, 11))
+    claim('Benchmarks', 'Expressivity languages', len(set(lit) - dup), 25, '25 further languages from studies of transformer')
+    ref_b = {p.stem for p in (LIT / 'programs/brasp').glob('*.brasp')}
+    ref_c = {p.stem for p in (LIT / 'programs/crasp').glob('*.crasp')}
+    claim('Benchmarks', 'Expressivity B-RASP and C-RASP references', (len(ref_b - dup), len(ref_c - dup)), (17, 21),
+          '17 \\brasp and 21 \\crasp reference programs')
+    claim('Benchmarks', 'C-RASP reference programs used as verification inputs', len(ref_c), 29,
+          'among 29 reference programs')
+    star_free = {l.name: l.star_free for l in LANGUAGES}
+    regular = {l.name: l.regular for l in LANGUAGES}
+    kinds = Counter()
+    for name, info in list(flare.items()) + list(classic.items()):
+        kinds['sf' if info['star_free'] else 'reg' if info['chomsky'] == 'R' else 'non'] += 1
+    for name in set(lit) - dup:
+        kinds['sf' if star_free[name] else 'reg' if regular[name] else 'non'] += 1
+    claim('Benchmarks', 'distinct languages: all, star-free, other regular, non-regular',
+          (sum(kinds.values()), kinds['sf'], kinds['reg'], kinds['non']), (62, 34, 9, 19),
+          '62 languages: 34 star-free, 9 other regular and 19 non-regular')
 
 
 # --- Fig. 2: B-RASP routes ----------------------------------------------------------------------
@@ -248,7 +271,7 @@ def synthesis():
     star_free = {l.name: l.star_free for l in LANGUAGES}
     sweep = [r for r in sp.load(RES / 'full-20261127') if r['learner'] == 'brasp'] + \
             [r for r in sp.load(RES / 'nopast-20261203') if r['learner'] == 'crasp']
-    lit = jsonl(LIT / 'results/learning-20261203.jsonl')
+    lit = [r for r in jsonl(LIT / 'results/learning-20261203.jsonl') if r['language'] not in duplicates()]
     for r in lit:
         r['class'] = 'sf' if star_free[r['language']] else 'other'
 
@@ -266,13 +289,13 @@ def synthesis():
 
     fits_b = [sp.fits(r) for r in sweep if r['learner'] == 'brasp' and r['class'] == 'sf'] + \
              [r['learn_status'] == 'fits' for r in lit if r['learner'] == 'brasp' and r['class'] == 'sf']
-    claim('Synthesis', 'L_B fits on star-free runs', (sum(fits_b), len(fits_b)), (98, 133), '98 of 133 runs')
+    claim('Synthesis', 'L_B fits on star-free runs', (sum(fits_b), len(fits_b)), (87, 121), '87 of 121 runs')
     other_b = [sp.fits(r) for r in sweep if r['learner'] == 'brasp' and r['class'] != 'sf'] + \
               [r['learn_status'] == 'fits' for r in lit if r['learner'] == 'brasp' and r['class'] != 'sf']
     claim('Synthesis', 'L_B fits on the other runs', (sum(other_b), len(other_b)), (0, 115), 'none of the other 115')
     other_c = [sp.fits(r) for r in sweep if r['learner'] == 'crasp' and r['class'] != 'sf'] + \
               [r['learn_status'] == 'fits' for r in lit if r['learner'] == 'crasp' and r['class'] != 'sf']
-    claim('Synthesis', 'L_C fits beyond star-free', (sum(other_c), len(other_c)), (51, 139), 'in 51 of 139 runs')
+    claim('Synthesis', 'L_C fits beyond star-free', (sum(other_c), len(other_c)), (39, 127), 'in 39 of 127 runs')
 
     table = {}
     fc = [r for r in sweep if sp.verdict(r) is not None]
@@ -318,22 +341,27 @@ def synthesis():
     table[('fc', 'crasp')] += [final(synth_c, horn_synth), final(abl_c, horn_abl)]
     claim('Table 2', 'synthesis runs (B, C)', (len(synth_b), len(synth_c), len(abl_b), len(abl_c)), (70, 65, 70, 65))
     paper = {('fc', 'brasp'): [70, 53, 47, 6, 0, 70, 65], ('fc', 'crasp'): [65, 60, 40, 20, 0, 54, 51],
-             ('lit', 'brasp'): [63, 45, 37, 8, 0], ('lit', 'crasp'): [87, 57, 25, 29, 3]}
+             ('lit', 'brasp'): [51, 34, 28, 6, 0], ('lit', 'crasp'): [63, 36, 17, 19, 0]}
     tex = {('fc', 'brasp'): 'FLaRe and Classic & \\learnB & ', ('fc', 'crasp'): '& \\learnC & ',
            ('lit', 'brasp'): 'Expressivity & \\learnB & ', ('lit', 'crasp'): '& \\learnC & '}
     for key, expected in paper.items():
-        cells = ' & '.join(str(x) for x in expected) + (' & -- & --' if len(expected) == 5 else '')
+        # The table of the paper has no Unknown column: every Kind2 UNKNOWN is decided by the Horn routes.
+        shown = expected[:4] + expected[5:]
+        cells = ' & '.join(str(x) for x in shown) + (' & -- & --' if len(expected) == 5 else '')
         claim('Table 2', f'{key[0]} {key[1]}: runs, fit, proved, refuted, unknown[, CE, Seed]',
               table[key], expected, tex[key] + cells + '\\\\')
     total = [sum(table[k][i] for k in paper) for i in range(5)] + \
             [sum(table[k][i] for k in paper if len(table[k]) > 5) for i in (5, 6)]
-    claim('Table 2', 'Total', total, [285, 215, 149, 63, 3, 124, 116],
-          'Total & & 285 & 215 & 149 & 63 & 3 & 124 & 116')
+    claim('Table 2', 'Total', total, [249, 183, 132, 51, 0, 124, 116],
+          'Total & & 249 & 183 & 132 & 51 & 124 & 116')
+    claim('Table 2', 'fitting programs left undecided after the Horn-clause routes', total[4], 0,
+          "with Kind2's UNKNOWNs decided by the Horn-clause backends")
+    claim('Synthesis', 'fitting programs proved in round 1', total[2], 132, 'no test length proves the 132 correct programs')
     claim('Abstract', 'proved runs with counterexamples / with a new seed only (of 135)',
           (total[5], total[6], len(synth_b) + len(synth_c)), (124, 116, 135),
           'in 124 of 135 runs, against 116 when each round only changes the seed')
-    claim('Synthesis', 'refuted fitting programs (of all fitting)', (total[3], total[1]), (63, 215),
-          'refutes 63 of the 215 fitting programs')
+    claim('Synthesis', 'refuted fitting programs (of all fitting)', (total[3], total[1]), (51, 183),
+          'refutes 51 of the 183 fitting programs')
 
     # Accuracy of the refuted fitting programs.
     fc_refuted = [r for r in fc if sp.fits(r) and fc_verdict(r) == 'NOT PROVED']
@@ -344,7 +372,7 @@ def synthesis():
     claim('Synthesis', 'FLaRe/Classic refuted fitting programs with 100% test accuracy',
           sum(sp.test_acc(r) == 1.0 for r in fc_refuted), 7, 'seven reach 100\\%')
     claim('Synthesis', 'Expressivity refuted fitting programs with 100% test accuracy',
-          sum(r['test']['accuracy'] == 1.0 for r in lit_refuted), 15, '15 on Expressivity reach 100\\%')
+          sum(r['test']['accuracy'] == 1.0 for r in lit_refuted), 11, '11 on Expressivity reach 100\\%')
 
     # Testing baseline: shortest misclassified word of each refuted fitting program.
     short_fc = {r['program']: r for r in jsonl(RES / 'shortest-errors-20261208.jsonl')}
@@ -360,7 +388,7 @@ def synthesis():
         lengths.append(w['shortest_length'] if w and w.get('shortest_length') is not None
                        else len(cex[(r['language'], r['seed'])]))
     claim('Synthesis', 'refuted programs exposed by testing all words up to length 10',
-          (sum(n <= 10 for n in lengths), len(lengths)), (60, 63), 'would expose 60 of the 63')
+          (sum(n <= 10 for n in lengths), len(lengths)), (48, 51), 'would expose 48 of the 51')
     deep = [r for r in lit_refuted if r['language'] == 'dyck1-depth-12']
     claim('Synthesis', 'depth-12 Dyck programs missed by testing, all with 100% test accuracy',
           (len(deep), all(r['test']['accuracy'] == 1.0 for r in deep), sum(n > 10 for n in lengths)), (3, True, 3),
@@ -377,8 +405,8 @@ def synthesis():
     unknown_lit = [lit_verdict(r) for r in lit
                    if r['learner'] == 'crasp' and r['learn_status'] == 'fits' and r['verify'] == 'UNKNOWN']
     claim('Synthesis', 'fitting programs with Kind2 UNKNOWN decided by the Horn-clause routes',
-          (sum(v in DECIDED for v in unknown_fc + unknown_lit), len(unknown_fc + unknown_lit)), (11, 14),
-          'which decide 11 of the 14 fitting programs on which Kind2 returns UNKNOWN')
+          (sum(v in DECIDED for v in unknown_fc + unknown_lit), len(unknown_fc + unknown_lit)), (11, 11),
+          'which decide all 11 fitting programs on which Kind2 returns UNKNOWN')
     claim('Synthesis', 'L_B programs for first, all rejecting b',
           (len(first), all(short_fc[r['program']]['shortest_witness'] == 'b' for r in first)), (5, True),
           'all five \\learnB programs for \\texttt{first} reject~$b$')

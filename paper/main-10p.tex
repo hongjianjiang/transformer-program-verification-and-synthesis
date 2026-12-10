@@ -59,7 +59,7 @@ Lustre for Kind2; and Horn clauses for Eldarica and Z3. Refutations come with
 counterexample words, which a synthesis loop feeds back into learning. No single
 backend suffices: the direct circuit encoding decides 99 of 102 \brasp benchmark
 instances, more than any other route, yet all routes together decide 100, and
-only a race of two Horn solvers decides all 61 \crasp checks of synthesis. On FLaRe and a new suite of classic
+only a race of two Horn solvers decides all 61 \crasp checks of synthesis. On FLaRe and a new set of classic
 languages, \tool refutes \LearnFitRefuted{} of the \LearnFitWithRef{} learned
 programs that fit their sample, each with at least 99\% held-out accuracy and
 some by a word as short as~$b$. Synthesis ends with a program proved equivalent
@@ -137,15 +137,15 @@ routes and the learner), the Horn-clause routes for \crasp, and the comparison o
 routes, of accuracy with correctness, and of counterexamples with reseeding.
 
 We evaluate \tool on 102 scalable \brasp verification instances and on three
-benchmark sets for synthesis: FLaRe~\cite{butoi2025flare}, a new suite of 19
+benchmark sets for synthesis: FLaRe~\cite{butoi2025flare}, a new set of 19
 classic languages with
-datasets and checked reference programs, and 36 languages from studies of
+datasets and checked reference programs, and 25 further languages from studies of
 transformer expressivity. First, the backends
 complement each other: keeping the key position decides 99 of the 102 \brasp
 instances, against at most 97 for the routes that eliminate it, but all routes
 together decide 100, and only a race of two Horn solvers decides all 61 \crasp
 checks of synthesis. Second, high accuracy
-does not imply correctness: on FLaRe and the classic suite, \tool refutes \LearnFitRefuted{} of the
+does not imply correctness: on FLaRe and the classic languages, \tool refutes \LearnFitRefuted{} of the
 \LearnFitWithRef{} learned programs that fit their sample,
 every one of them with at least 99\% held-out accuracy and some by a word as
 short as~$b$. Third, synthesis ends with a proved program in 124 of \SynthRuns{}
@@ -494,28 +494,29 @@ and learned programs, and the synthesis loop,
 which shows whether learned programs that score well on test data are correct.
 
 \paragraph{Benchmarks}\label{sec:eval-bench}
-We evaluate \tool on four benchmark sets. The first measures verification alone;
-the other three evaluate synthesis.
+The benchmarks follow the two parts of the evaluation.
 \begin{itemize}
-\item \emph{\brasp verification}: 102 instances from 10 parameterized families,
+\item \emph{Verification.} For \brasp, 102 instances from 10 parameterized families,
 which scale the nesting depth of past operators (up to 64{,}000), the alphabet
 size and the nesting depth of ``since''. Two follow succinctness witnesses for two-variable and past temporal
 logics~\cite{etessami2002fo2,laroussinie2002forgettable,markey2003succinct}:
 their 2LTL formulas have linear size, but every equivalent formula without~$j$ is exponentially larger.
-\item \emph{FLaRe}: the 18 languages of the FLaRe benchmark~\cite{butoi2025flare},
-from regular to context-sensitive.
-\item \emph{Classic}: 19 languages that we generated in FLaRe's format: the Tomita
+For \crasp, inclusions among 29 reference programs and synthesis checks.
+\item \emph{Synthesis.} 62 languages: 34 star-free, 9 other regular and 19 non-regular,
+in three sets.
+\emph{FLaRe} consists of the 18 languages of the FLaRe benchmark~\cite{butoi2025flare},
+from regular to context-sensitive. \emph{Classic} consists of
+19 languages that we generated in FLaRe's format: the Tomita
 grammars~\cite{tomita1982,weiss2018extracting}, seven star-free languages,
 $(aa)^*$, and the counting languages Dyck-1, $\#_a=\#_b$, $a^nb^n$ and
 $a^nb^nc^n$~\cite{bhattamishra2020}. Half of the negative words are one edit
 away from a positive word, and the set has 23 reference programs.
-\item \emph{Expressivity}: 36 languages from studies of transformer
+\emph{Expressivity} consists of 25 further languages from studies of transformer
 expressivity~\cite{bhattamishra2020,weiss2021rasp}, verification~\cite{dwyer1999}
-and grammatical inference~\cite{tomita1982,vanderpoel2024mlregtest}, among them
-bounded-depth Dyck languages, counter languages, specification patterns and
-subregular languages. Each language has training (lengths 1--20), test (21--60)
-and exhaustive splits. The set comes with 21 \brasp and 29 \crasp reference
-programs, which also serve as \crasp verification inputs.
+and grammatical inference~\cite{vanderpoel2024mlregtest}: bounded-depth Dyck and counter languages, specification patterns and
+subregular languages. Each has training (lengths 1--20), test (21--60)
+and exhaustive splits, and the set has 17 \brasp and 21 \crasp reference
+programs.
 \end{itemize}
 
 \paragraph{Experimental Setup}\label{sec:eval-setup}
@@ -600,43 +601,45 @@ these counts, it decides six of them. Eldarica misses one proof and Spacer one r
 % C: nopast-20261203) and benchmarks/literature/results/learning-20261203.jsonl;
 % Kind2 UNKNOWNs decided by chc-20261206b (FLaRe/Classic) and
 % benchmarks/literature/results/chc-20261206.jsonl (Expressivity).
+% Expressivity = the 25 languages of benchmarks/literature that Classic does not contain
+% (paper_claims.py, duplicates()); the 11 shared ones are counted once, in Classic.
 
 
 Table~\ref{tab:synth} summarizes synthesis; a check takes a median of
 \LearnVerifyMedian\,s. Over all languages, \learnB
-fits its sample only on star-free ones (98 of 133 runs, none of the other 115),
-as the expressiveness of \brasp predicts, whereas \learnC also fits in 51 of 139 runs beyond them.
+fits its sample only on star-free ones (87 of 121 runs, none of the other 115),
+as the expressiveness of \brasp predicts, whereas \learnC also fits in 39 of 127 runs beyond them.
 
 \begin{table}[tbp]
 	\caption{Synthesis. Round~1: verdicts
-		on programs that fit their sample, with Kind2's UNKNOWNs sent
-		to the Horn-clause backends. Final, on FLaRe and Classic: runs
+		on programs that fit their sample, with Kind2's UNKNOWNs decided
+		by the Horn-clause backends. Final, on FLaRe and Classic: runs
 		proved within 10 rounds with counterexamples (CE) or a new seed only
 		(Seed).}\label{tab:synth}
 	\centering\footnotesize\setlength{\tabcolsep}{4.5pt}
-	\begin{tabular}{@{}llrrrrrrr@{}}\toprule
-		& & & \multicolumn{4}{c}{Round~1} & \multicolumn{2}{c}{Final}\\
-		\cmidrule(lr){4-7}\cmidrule(l){8-9}
-		Suite & Learner & Runs & Fit & Proved & Refuted & Unknown & CE & Seed\\\midrule
-		FLaRe and Classic & \learnB & 70 & 53 & 47 & 6 & 0 & 70 & 65\\
-		& \learnC & 65 & 60 & 40 & 20 & 0 & 54 & 51\\
-		Expressivity & \learnB & 63 & 45 & 37 & 8 & 0 & -- & --\\
-		& \learnC & 87 & 57 & 25 & 29 & 3 & -- & --\\\midrule
-		Total & & 285 & 215 & 149 & 63 & 3 & 124 & 116\\\bottomrule
+	\begin{tabular}{@{}llrrrrrr@{}}\toprule
+		& & & \multicolumn{3}{c}{Round~1} & \multicolumn{2}{c}{Final}\\
+		\cmidrule(lr){4-6}\cmidrule(l){7-8}
+		Benchmark & Learner & Runs & Fit & Proved & Refuted & CE & Seed\\\midrule
+		FLaRe and Classic & \learnB & 70 & 53 & 47 & 6 & 70 & 65\\
+		& \learnC & 65 & 60 & 40 & 20 & 54 & 51\\
+		Expressivity & \learnB & 51 & 34 & 28 & 6 & -- & --\\
+		& \learnC & 63 & 36 & 17 & 19 & -- & --\\\midrule
+		Total & & 249 & 183 & 132 & 51 & 124 & 116\\\bottomrule
 	\end{tabular}
 \end{table}
 
-\tool refutes 63 of the 215 fitting programs,
-although all 26 on FLaRe and Classic reach at least 99\% test accuracy (seven reach 100\%) and 15 on
+\tool refutes 51 of the 183 fitting programs,
+although all 26 on FLaRe and Classic reach at least 99\% test accuracy (seven reach 100\%) and 11 on
 Expressivity reach 100\%. Test sets hardly show these errors because most
 counterexamples are short; e.g.\ all five \learnB
 programs for \texttt{first} reject~$b$, and four of the five \learnC programs
 for $a^nb^nc^n$ accept~$cb$. Testing all words up to length~10 would
-expose 60 of the 63, but no test length proves the 149 correct programs, and it
+expose 48 of the 51, but no test length proves the 132 correct programs, and it
 misses the three \learnC programs for depth-12 Dyck, which
 score 100\% on the test split yet accept $a^{13}b^{13}$. This counterexample comes
-from the Horn-clause backends, which decide 11 of the 14 fitting programs on
-which Kind2 returns UNKNOWN; the other three, for Dyck-1 in Expressivity, stay undecided.
+from the Horn-clause backends, which decide all 11 fitting programs on
+which Kind2 returns UNKNOWN.
 
 
 Later rounds, where a new seed may fit a sample that round~1 did not, raise

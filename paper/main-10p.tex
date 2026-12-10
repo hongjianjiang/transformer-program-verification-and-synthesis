@@ -122,7 +122,7 @@ that learns and verifies \brasp and \crasp programs behind one command line.
 Because both dialects are past-only logics over words, \tool reduces emptiness,
 inclusion and equivalence of programs to emptiness of a single program and sends
 it to a backend along one of several \emph{routes}. For \brasp, a direct encoding
-into an AIGER circuit~\cite{biere2007aiger} keeps the key position and is checked
+into an AIGER circuit keeps the key position and is checked
 by ABC; further routes eliminate the key position and call ABC, NuSMV or an LTLf
 solver. For \crasp, \tool produces Lustre for Kind2 or Horn clauses for Eldarica
 and Z3. Every route answers PROVED, NOT PROVED with a counterexample word, or
@@ -507,7 +507,7 @@ in three sets.
 \emph{FLaRe} consists of the 18 languages of the FLaRe benchmark~\cite{butoi2025flare},
 from regular to context-sensitive. \emph{Classic} consists of
 19 languages that we generated in FLaRe's format: the Tomita
-grammars~\cite{tomita1982,weiss2018extracting}, seven star-free languages,
+grammars~\cite{weiss2018extracting}, seven star-free languages,
 $(aa)^*$, and the counting languages Dyck-1, $\#_a=\#_b$, $a^nb^n$ and
 $a^nb^nc^n$~\cite{bhattamishra2020}. Half of the negative words are one edit
 away from a positive word, and the set has 23 reference programs.
@@ -624,8 +624,8 @@ as the expressiveness of \brasp predicts, whereas \learnC also fits in 39 of 127
 		FLaRe and Classic & \learnB & 70 & 53 & 47 & 6 & 70 & 65\\
 		& \learnC & 65 & 60 & 40 & 20 & 54 & 51\\
 		Expressivity & \learnB & 51 & 34 & 28 & 6 & -- & --\\
-		& \learnC & 63 & 36 & 17 & 19 & -- & --\\\midrule
-		Total & & 249 & 183 & 132 & 51 & 124 & 116\\\bottomrule
+		& \learnC & 63 & 36 & 17 & 19 & -- & --\\\bottomrule
+%		Total & & 249 & 183 & 132 & 51 & 124 & 116\\\bottomrule
 	\end{tabular}
 \end{table}
 

@@ -21,8 +21,11 @@ def replay(jar: Path, input_path: Path, witness: list[str], timeout: float,
     """Return (accepted, how): accepted is None if replay was inconclusive."""
     try:
         if input_path not in _CACHE:
-            p = subprocess.run(["java", f"-Xmx{heap}", "-Xss512m", "-jar", str(jar), str(input_path), "--brasp"],
-                               capture_output=True, text=True, timeout=timeout)
+            # The translator also saves examples/brasp/<stem>.brasp under its working
+            # directory, so run it in _TMP to keep it from touching the repository.
+            p = subprocess.run(["java", f"-Xmx{heap}", "-Xss512m", "-jar", str(Path(jar).resolve()),
+                                str(Path(input_path).resolve()), "--brasp"],
+                               capture_output=True, text=True, timeout=timeout, cwd=_TMP)
             prog = _TMP / (input_path.stem + ".brasp")
             ok = p.returncode == 0 and p.stdout.lstrip().startswith("alphabet")
             if ok:

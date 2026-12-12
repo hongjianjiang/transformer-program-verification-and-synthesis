@@ -1,4 +1,4 @@
-# RASPV artifact: the shared CLI, both Scala projects, and the pinned solvers.
+# RASPV artifact: the command line (Scala 3, cli/), both Scala projects, and the pinned solvers.
 #
 #   docker build -f artifact/Dockerfile -t raspv .        # from the repository root,
 #                                                         # after git submodule update --init
@@ -20,6 +20,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN curl -fsSL https://github.com/sbt/sbt/releases/download/v1.12.0/sbt-1.12.0.tgz | tar xz -C /opt \
     && ln -s /opt/sbt/bin/sbt /usr/local/bin/sbt
 # Z3 for Kind2 and the Horn-clause routes: the z3-solver wheel installs the z3 binary on PATH.
+# lark and numpy are for the benchmark scripts and the Python CLI tests, not the tool.
 ARG Z3_VERSION=4.15.4.0
 RUN pip3 install --break-system-packages lark==1.3.1 numpy==1.26.4 z3-solver==${Z3_VERSION} && z3 --version
 
@@ -61,8 +62,8 @@ RUN mkdir -p /tmp/nusmv nusmv \
     && ! ldd nusmv/bin/NuSMV | grep 'not found' \
     && ! ldd nusmv/bin/ltl2smv | grep 'not found'
 
-# Build both Scala projects and the B-RASP assembly jar once, so runs start warm.
-RUN ./rasp build all && (cd brasp && sbt -batch assembly)
+# Build the command line, both Scala projects and the B-RASP assembly jar once, so runs start warm.
+RUN (cd cli && sbt -batch assembly) && ./rasp build all && (cd brasp && sbt -batch assembly)
 
 # Literature benchmark datasets (deterministic; checksums in data/manifest.json).
 RUN python3 benchmarks/literature/generate.py > /dev/null

@@ -1,4 +1,18 @@
-#!/usr/bin/env python3
-from cli.rasp import main
-import sys
-sys.exit(main())
+#!/bin/sh
+# RASPV command line (Scala 3, cli/). Builds cli/target/scala-3.7.3/raspv.jar
+# with sbt on first use and whenever a source under cli/ is newer than the jar.
+# The previous Python implementation stays runnable as `python3 cli/rasp.py`.
+ROOT=$(cd "$(dirname "$0")" && pwd -P)
+JAR="$ROOT/cli/target/scala-3.7.3/raspv.jar"
+stale() {
+  [ ! -f "$JAR" ] && return 0
+  [ -n "$(find "$ROOT/cli/build.sbt" "$ROOT/cli/project" "$ROOT/cli/src/main" -type f \
+      \( -name '*.scala' -o -name '*.sbt' -o -name '*.properties' \) -newer "$JAR" 2>/dev/null | head -n 1)" ]
+}
+if stale; then
+  (cd "$ROOT/cli" && sbt -batch -no-colors assembly) 1>&2 || { echo "rasp: building cli/ failed" >&2; exit 1; }
+fi
+# Java 23+ warns about the sun.misc.Unsafe calls in scala.runtime.LazyVals;
+# older JVMs do not know the flag and ignore it.
+exec java -XX:+IgnoreUnrecognizedVMOptions --sun-misc-unsafe-memory-access=allow \
+  -Xss64m -Draspv.root="$ROOT" -jar "$JAR" "$@"

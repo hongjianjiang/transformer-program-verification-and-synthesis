@@ -2,10 +2,17 @@
 
 Use `./rasp` to learn, evaluate, translate, and verify **B-RASP** and **C-RASP**
 from this workspace. The two implementations retain their own Scala versions
-and internal APIs; the shared command line lives in `cli/rasp.py`.
+and internal APIs. The shared command line is a Scala 3 project in `cli/`: it
+holds the C-RASP translations (Lustre, Horn clauses, transformer weights), the
+solver drivers and the command routing, and runs the brasp/crasp learners and
+evaluators in JVMs of their own. `./rasp` builds `cli/target/scala-3.7.3/raspv.jar`
+with sbt on first use and whenever a source under `cli/` changes.
 
-Requirements: Python 3.11+, Java, and sbt. C-RASP translation and verification
-also require `lark>=1.3.1` in the Python environment running `rasp`.
+Requirements: Java 21 and sbt. The tool needs no Python; the benchmark,
+plotting and paper-check scripts under `benchmarks/` still use Python 3.11+
+(with `lark>=1.3.1` and `numpy` for the scripts that import the Python C-RASP
+package `crasp/rasp-translation`). The earlier Python command line stays
+runnable as `python3 cli/rasp.py` with the same options.
 Verification requires ABC for B-RASP, and Kind2 (with its SMT solver) or the
 Horn-clause solvers Eldarica and Z3 for C-RASP.
 No solver is required for learning or concrete evaluation.
@@ -221,12 +228,13 @@ as a proof unless the backend explicitly reports one.
 
 | Location | Purpose |
 | --- | --- |
-| `rasp`, `cli/` | Shared launcher and command routing |
+| `rasp`, `cli/` | Shared launcher and command line (Scala 3; `cli/rasp.py` is the earlier Python version) |
 | `brasp/src/main/scala/synthesis/` | B-RASP learner and verification circuit adapter |
 | `crasp/src/main/scala/LS/` | Existing C-RASP local search and CEGIS |
 | `crasp/src/main/scala/cli/` | Dataset learning and evaluation adapters |
-| `crasp/rasp-translation/` | C-RASP parsing and Lustre translation |
-| `tests/` | Shared CLI regression tests |
+| `crasp/rasp-translation/` | Python C-RASP parsing and translation, used by some benchmark scripts |
+| `cli/src/test/` | CLI tests and the parity check against the Python translations |
+| `tests/` | Regression tests of the Python CLI and the benchmark scripts |
 
 Existing experiment runners, constraint learning, and optimization remain
 available through their original entry points. See [C-RASP documentation](crasp/README.md)
@@ -235,8 +243,18 @@ For verification through the current sources, use the shared CLI above;
 some historical B-RASP benchmark scripts target an older translator interface.
 
 ```sh
+(cd cli && sbt test)                  # command line; add the parity check below
 python3 -m unittest discover -s tests -v
 ./rasp test all
+```
+
+The Scala C-RASP translations reproduce the Python ones byte for byte. To check
+this on every `.crasp` file and every program pair of the paper's experiments,
+write the Python outputs first; `sbt test` then compares (about two minutes):
+
+```sh
+PYTHONHASHSEED=0 python3 cli/golden/make_golden.py cli/target/golden-py
+(cd cli && sbt test)
 ```
 
 ## License

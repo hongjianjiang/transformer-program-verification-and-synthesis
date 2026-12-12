@@ -15,7 +15,8 @@ L=benchmarks/literature/programs
 R=benchmarks/learning/reference
 
 echo "== unit tests"
-python3 -m unittest discover -s tests > /dev/null 2>&1 && echo "ok    CLI tests" || { echo "FAIL  CLI tests"; fail=1; }
+(cd cli && sbt -batch test) > /dev/null 2>&1 && echo "ok    CLI tests (Scala)" || { echo "FAIL  CLI tests (Scala)"; fail=1; }
+python3 -m unittest discover -s tests > /dev/null 2>&1 && echo "ok    CLI tests (Python)" || { echo "FAIL  CLI tests (Python)"; fail=1; }
 
 echo "== B-RASP routes (ABC, Aalta, NuSMV)"
 for route in circuit one-variable aalta nusmv-bdd nusmv-circuit-bdd; do
